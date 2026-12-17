@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Table Room Board Games</title>
+<style>
+:root{color-scheme:dark;--bg:#111b21;--panel:#19282f;--line:#35484e;--muted:#aebdc0;--gold:#f5ca79;--paper:#f1e7d5;--ink:#1e302e}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#263c3e,var(--bg) 58%);color:#f9f0df;font:14px system-ui,sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer;background:#273c42;color:inherit;border:1px solid #50666b;border-radius:8px;padding:8px 12px}button:hover{background:#395259}button:disabled{opacity:.42;cursor:default}.primary{background:var(--gold);color:#272418;border-color:var(--gold);font-weight:750}.primary:hover{background:#ffe1a2}.top{max-width:1440px;margin:auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font:700 24px Georgia,serif}.toolbar,.actions,.tokens{display:flex;gap:7px;flex-wrap:wrap}.frame{max-width:1440px;margin:auto;padding:0 24px 24px;display:grid;grid-template-columns:minmax(360px,1fr) minmax(300px,365px);gap:18px;align-items:start}.board{display:grid;grid-template:1.25fr repeat(8,1fr) 1.25fr / 1.25fr repeat(8,1fr) 1.25fr;aspect-ratio:1;background:#b0a48d;gap:1px;border:6px solid #c9b892;border-radius:12px;overflow:hidden}.tile{background:var(--paper);color:var(--ink);border:0;border-radius:0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px 13px;text-align:center;font-weight:750;font-size:clamp(8px,1vw,13px);line-height:1.03;overflow-wrap:anywhere}.tile:hover{background:#fff7e9}.tile.current{box-shadow:inset 0 0 0 3px #1b8578}.tile.has-band{padding-top:12px}.tile small{font-size:.82em;color:#506260;font-weight:700}.tile .band{position:absolute;inset:0 0 auto;height:7px;background:var(--district)}.tile .tokens{position:absolute;bottom:2px;left:2px;right:2px;justify-content:center;gap:2px}.dot{background:var(--token);color:#111c22;border:1px solid #243032;border-radius:100%;width:15px;height:15px;display:inline-grid;place-items:center;font:bold 10px system-ui;flex:none}.corner{background:#d7e1cf}.icon{font-size:1.35em}.center{grid-area:2/2/10/10;display:grid;place-items:center;text-align:center;background:repeating-linear-gradient(145deg,#dce4d0 0px,#dce4d0 27px,#d5dfca 28px,#d5dfca 29px);color:#233c36;min-width:0;padding:12px}.mark{width:90%;padding:12% 2%;border-block:1px solid #78988b}.mark span{font-size:clamp(10px,1.6vw,16px);letter-spacing:.2em;text-transform:uppercase}.mark h1{font:700 clamp(27px,5.8vw,85px)/.9 Georgia,serif;margin:14px 0 20px;letter-spacing:-.06em}.dice{display:flex;justify-content:center;gap:8px}.die{border-radius:8px;background:#faf2df;border:1px solid #597069;min-width:36px;height:36px;display:grid;place-items:center;font:bold 21px Georgia}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}.panel h2{font:700 21px Georgia;margin:0 0 10px}.panel p{margin:7px 0 12px}.muted,small{color:var(--muted)}.player{display:flex;align-items:center;gap:7px;padding:7px 4px;border-bottom:1px solid var(--line)}.player:last-child{border-bottom:0}.player strong{flex:1}.player.active{color:var(--gold)}.player.out{opacity:.5}.log{max-height:150px;overflow:auto;margin:0;padding:0;list-style:none}.log li{padding:6px 0;border-top:1px solid var(--line)}dialog{background:var(--panel);color:inherit;border:1px solid #617374;border-radius:14px;width:min(94vw,650px);max-height:90vh;padding:20px}dialog::backdrop{background:#0b141ad9}dialog h2{font:700 28px Georgia;margin:0 0 12px}dialog p{line-height:1.5}.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.settings label{display:grid;gap:5px}input,select,textarea{border:1px solid #56696e;background:#101e24;color:inherit;border-radius:6px;padding:8px;width:100%}input[type=checkbox]{width:auto}details{margin:12px 0}summary{cursor:pointer}.asset{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.asset .actions button{padding:5px 8px}.checklist{max-height:130px;overflow:auto}.checklist label{display:block;padding:3px}.err{color:#ffb4a8}.toolbar button{white-space:nowrap}@media(max-width:830px){.frame{grid-template-columns:1fr;padding:0 12px 15px}.top{padding:12px;flex-wrap:wrap}.tile{font-size:clamp(8px,1.48vw,13px)}}@media(max-width:450px){.tile{padding-bottom:10px}.tile.has-band{padding-top:7px}.tile .band{height:5px}.tile .dot{width:9px;height:9px;font-size:6px}.board{border-width:3px}.tile small{display:none}}
+
+:root{--panel:#192435;--line:#35465e;--muted:#bcc8d9;--gold:#ffcc72}
+body{background:radial-gradient(ellipse at top left,#294d63,#142137 50%,#101828 82%)}
+.board{border-color:#718092;background:#556473;box-shadow:0 14px 38px #08112480}
+.tile{--district:#c4d4eb;background:#edf0f3;color:#172332;padding-inline:3px;gap:2px}
+.tile.has-band{background:#faf7ef;padding-top:15px}
+.tile:hover,.tile.has-band:hover{background:#fff}
+.tile .band{height:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--district) 54%,#f0eee6);color:#202b36;border-bottom:1px solid #17284635;font:800 8px/1 system-ui;letter-spacing:.13em}
+.tile .icon{color:#2b3c4f;font-size:1.25em;line-height:1}
+.tile.hub,.tile.utility{background:#e9edf2}
+.tile.start,.tile.jail,.tile.park,.tile.send{background:#303e50;color:#f8fafc}
+.tile.start .icon,.tile.jail .icon,.tile.park .icon,.tile.send .icon{color:inherit}
+.tile.start:hover,.tile.jail:hover,.tile.park:hover,.tile.send:hover{background:#40536a}
+.tile.current{outline:2px solid #ffcc72;outline-offset:-3px;box-shadow:inset 0 0 0 3px #182534;z-index:1}
+.tile-name{font-weight:800}.tile .tile-status{font-size:.78em;white-space:nowrap;color:#394c60}
+.tile .owner-mark{display:inline-block;width:.65em;height:.65em;margin-right:3px;border-radius:50%;background:var(--owner);border:1px solid #22334b80}
+.center{color:#eaf3ff;background:radial-gradient(ellipse at 52% 38%,#324050,#222e3e 72%)}
+.mark{padding:6% 2%;border-block-color:#a6bece73;width:85%}.mark h1{color:#fff3db;margin:5px 0 16px}.die{color:#182840;border-color:#a4b9d4}
+.district-key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:16px auto 0;max-width:460px}
+.district-key button{min-width:0;padding:5px 1px;background:#28384a;color:#eef3fa;border:1px solid #617184;border-top:3px solid var(--district);font-size:clamp(8px,1.15vw,13px);font-weight:750}
+.district-key button:hover{background:#3b4c60}
+.directory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.deed-group{border:1px solid #465a74;border-radius:9px;overflow:hidden;min-width:0}
+.deed-group h3,.deed-heading{background:#303e50;color:#fff;border-left:5px solid var(--district);margin:0;padding:7px 10px;font-size:14px;font-weight:800}
+.deed-heading{border-radius:7px;margin-bottom:10px}
+.deed-row{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;gap:8px;border:0;border-radius:0;border-bottom:1px solid #34465e;background:#23324a;padding:8px 10px}
+.deed-row:hover{background:#344866}.deed-row:last-child{border-bottom:0}
+.deed-row .deed-name{font-weight:750;overflow-wrap:anywhere}.deed-row small{display:block}.deed-row strong{flex-shrink:0;color:#ffdda3}
+.managed-group{margin:12px 0}.managed-group .asset{padding-inline:9px}
+@media(max-width:450px){.tile.has-band{padding-top:8px}.tile .band{height:8px;font-size:6px}.tile .icon{font-size:1em}.district-key{margin-top:9px;gap:4px}.mark{width:94%}.directory-grid{grid-template-columns:1fr}.deed-row{padding:7px 10px}}
+
+.die{width:42px;height:42px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;gap:2px;box-shadow:0 3px 0 #111c29}
+.die.empty{display:grid;place-items:center;color:#5b6c7b}
+.pip{width:5px;height:5px;background:#26354a;border-radius:50%;align-self:center;justify-self:center}
+.roll-flash .die{animation:dice-settle 280ms ease-out both}
+.roll-flash .die:nth-child(2){animation-delay:32ms}
+@keyframes dice-settle{0%{opacity:.55;transform:translateY(-7px) rotate(-18deg) scale(.82)}65%{transform:translateY(1px) rotate(6deg) scale(1.06)}100%{transform:none;opacity:1}}
+.tile .dot.travelling{z-index:3;box-shadow:0 0 0 2px #fff8;pointer-events:none}
+.dispatch-card{display:grid;grid-template-columns:30px 1fr;align-items:center;gap:9px;padding:9px 10px;margin:8px 0 12px;background:#283549;border:1px solid #6f6483;border-left:3px solid #b8a2d9;border-radius:8px}
+.dispatch-card span[aria-hidden]{font-size:24px;text-align:center;color:#dec7fa}
+.dispatch-card small{display:block;color:#dec7fa;font-weight:750}
+.preset{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0}
+@media(max-width:450px){.die{width:31px;height:31px;min-width:31px;padding:5px}.pip{width:4px;height:4px}}
+@media(prefers-reduced-motion:reduce){.roll-flash .die{animation:none}}
+
+.table-piles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:330px;margin:14px auto 0}
+.card-pile{--pile:#c2a2ec;min-width:0;display:grid;place-items:center;gap:3px;padding:7px 4px 9px;border:1px solid #8d7aa9;border-radius:7px;background:#353149;color:#f5efff;box-shadow:0 3px 0 #211d2c;font-weight:750}
+.card-pile[data-pile="fund"]{--pile:#a1dcc9;border-color:#648f83;background:#283e42;color:#ecfcf7}
+.card-pile:hover{background:#454358}
+.card-pile[data-pile="fund"]:hover{background:#355251}
+.pile-icon{color:var(--pile);font-size:21px;line-height:1}
+.tile.fund{background:#edf0f3}.tile.fund .icon{color:#2d6657}.tile.card .icon{color:#644a82}
+.table-piles .pile-name{font-size:clamp(9px,1.5vw,14px)}
+.dispatch-card.fund{border-left-color:#a1dcc9}.dispatch-card.fund small,.dispatch-card.fund span[aria-hidden]{color:#a1dcc9}
+.turn-location{margin-top:-5px!important;color:#c7d4e4;font-size:13px}
+@media(max-width:830px){.game-sidebar{display:contents}#turn{order:-1;margin-bottom:0}.frame{gap:10px}}
+@media(max-width:450px){.table-piles{margin-top:7px;gap:6px}.card-pile{padding:4px 2px}.pile-icon{font-size:15px}.district-key{margin-top:8px}.mark h1{margin-bottom:9px}}
+.settings label[hidden],.name-seat[hidden]{display:none}
+.name-seat{display:grid;gap:7px;padding:9px;border:1px solid var(--line);border-radius:8px;min-width:0}
+.name-seat select{padding-inline:5px}
+.dot.token-icon{width:17px;height:17px;font:800 12px/1 "Segoe UI Symbol",sans-serif}
+.tile .tokens{row-gap:1px}
+.tile .owner-mark{width:auto;height:auto;border:0;background:none;color:#172332;margin-right:3px}
+@media(max-width:450px){.tile .dot.token-icon{width:10px;height:10px;font-size:7px}.tile .tokens{left:0;right:0;gap:0}.tile:has(.tokens .dot:nth-child(4)){padding-bottom:20px}}
+
+body{background:radial-gradient(ellipse at top left,#373257 0,#24233e 35%,#111d30 78%)}
+.top .brand{color:#ffe19d}.top .toolbar button{background:#3b3559;border-color:#645784}.top .toolbar button:hover{background:#52446f}
+.game-sidebar .panel{background:#1e2b44;border-color:#455674;border-top:3px solid #73c8df}
+.game-sidebar #turn{border-top-color:#f0bd72;background:linear-gradient(145deg,#36334d,#252d48 70%)}
+.game-sidebar .panel:last-child{border-top-color:#bf9be6;background:#26253f}
+.game-sidebar .panel:last-child h2{color:#ddc4f7}
+.game-sidebar #turn h2{color:#ffe1a4}
+.game-sidebar .turn-location{color:#bde4ee}
+.game-sidebar .player{border-radius:6px;padding-inline:7px}
+.game-sidebar .player.active{background:#46405a}
+.game-sidebar .player strong{color:var(--player-accent,#ecf4ff)}
+.game-sidebar .log li{padding-left:8px;border-left:2px solid #76649b}
+.game-sidebar .log li:first-child{background:#39304d;border-left-color:#d0a8f3}
+#modal{background:#222941;border-color:#736188}
+#modal h2{color:#f2d8ff}
+#modal input:not([type=checkbox]),#modal select,#modal textarea{background:#19223b;border-color:#605d81}
+#modal .deed-group h3,#modal .deed-heading{background:color-mix(in srgb,var(--district) 28%,#25304a)}
+.trade-side{padding:10px;border:1px solid #665674;border-radius:8px;background:#383049}
+.trade-side.receive{background:#233b43;border-color:#466b73}
+.trade-side h3{margin:0 0 5px;color:#ffc8db;font-size:15px}
+.trade-side.receive h3{color:#b3eddc}
+.trade-side .checklist{margin-bottom:8px}
+.trade-side .checklist label{display:flex;align-items:start;gap:6px}
+.trade-side input[type=checkbox]{accent-color:#80d5c1}
+.trade-preview{border:1px solid #665d8b;border-radius:8px;background:#312b4b;padding:10px;margin:8px 0}
+.trade-preview dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:7px 0}
+.trade-preview dt,.trade-preview dd{margin:0}
+.trade-preview dd.gain{color:#9fe6c9}.trade-preview dd.loss{color:#ffb8bc}
+.trade-preview small{display:block}
+
+.store{background:#f4efe5;color:#202d29;min-height:100vh;font-family:system-ui,sans-serif}
+.store *{box-sizing:border-box}
+.store a{color:inherit;text-decoration:none}
+.store-nav{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(18px,5vw,65px);border-bottom:1px solid #ccd0bf;gap:15px}
+.store-logo{font-weight:850;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.store-logo span{font-size:25px;color:#276254}
+.store-nav nav{display:flex;gap:clamp(12px,4vw,42px);font-size:14px;font-weight:700}
+.store-nav nav a:hover{text-decoration:underline}
+.store-hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);max-width:1200px;margin:auto;align-items:center;padding:clamp(20px,5vw,70px) clamp(18px,5vw,65px);gap:clamp(16px,5vw,64px)}
+.store-meta{color:#3d695d;font-size:11px;letter-spacing:.12em;font-weight:850}
+.store h1,.store h2,.store h3{font-family:Georgia,serif}
+.store h1{font-size:clamp(56px,8vw,120px);line-height:.83;letter-spacing:-.078em;margin:12px 0 20px}
+.store-description{font-size:clamp(15px,2vw,19px);line-height:1.5;max-width:34ch;color:#3f514b;margin:0 0 20px}
+.store button{font-weight:750;font-size:14px;border-radius:5px}
+.store .store-primary{background:#225749;color:white;border:1px solid #225749;padding:10px 15px;display:inline-flex;gap:16px;align-items:center}
+.store .store-primary:hover{background:#174238}
+.store-display{background:#d7e0ce;display:grid;place-items:center;border:1px solid #b6c7ae;min-width:0;padding:clamp(14px,4vw,46px);overflow:hidden;border-radius:8px}
+.store-cover{width:min(100%,470px);aspect-ratio:1;background:#3a5148;display:grid;grid-template:repeat(10,minmax(0,1fr))/repeat(10,minmax(0,1fr));gap:1px;border:4px solid #536552;border-radius:6px;box-shadow:0 14px 22px #263d3150;transform:rotate(-4deg)}
+.cover-tile{background:#f6efde;border-top:4px solid var(--cover-band,transparent)}
+.cover-tile.special{background:#b9c7b9}.cover-tile.corner{background:#4a645a}
+.cover-center{grid-area:2/2/10/10;background:#e3e8d7;display:grid;place-items:center;text-align:center;color:#23453b;font:700 clamp(26px,5vw,67px)/.87 Georgia,serif;letter-spacing:-.06em}
+.store-bundle{background:#e8e4d9;border-block:1px solid #ccc7b9;padding:clamp(24px,5vw,56px) max(clamp(18px,5vw,65px),calc((100% - 1070px)/2))}
+.store-bundle h2{font-size:clamp(28px,4.5vw,48px);margin:6px 0;letter-spacing:-.035em}
+.store-bundle p{color:#46564e}
+.store-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.store-modes article{background:#f8f5eb;border:1px solid #bbbfae;border-radius:7px;padding:15px;display:flex;flex-direction:column;align-items:flex-start}
+.store-modes h3{margin:6px 0 0;font-size:23px}.store-modes p{font-size:14px;line-height:1.4;flex:1}
+.mode-icon{font-size:21px;color:#286453}
+.store-modes button{color:#204e43;background:#dce9e0;border-color:#9db7a9}
+.store-modes button:hover{background:#c5dfd2}
+.ad-placement[hidden]{display:none}.ad-placement{display:grid;place-items:center;min-height:104px;border:1px dashed #65768a;border-radius:7px;background:#222e42;color:#cbd6e4;padding:14px;font:700 12px system-ui;letter-spacing:.035em}
+.ad-placement[hidden]{display:none}
+.store-ad{margin:36px auto 0;width:min(calc(100% - 36px),760px);background:#eee9df;border-color:#a6b0a5;color:#465e53}
+.results-ad{margin:36px auto 24px;width:min(calc(100% - 36px),760px)}
+.store-footer{max-width:1200px;margin:auto;padding:18px clamp(18px,5vw,65px);color:#40554b;font-weight:750}
+@media(max-width:600px){.store-hero,.store-modes{grid-template-columns:1fr}.store h1 br{display:none}.store-cover{max-width:320px}.cover-center{font-size:40px}}
+
+
+.shorts{max-width:1100px;margin:auto;padding:35px 5%}
+.shorts h2{font-size:34px}.shorts h3{font-size:23px;margin:10px 0}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:20px}
+.duo article{background:#dbe8dd;padding:24px;border-radius:12px;line-height:1.6}
+.duo article+article{background:#f7dfb1}
+.shorts button,.shorts select{background:#215346;color:white;padding:12px;border:0;width:auto}
+.shorts button:hover{background:#386a5d}
+#mini .shorts{max-width:640px}#mini h1{font-size:clamp(35px,7vw,62px);margin-top:35px}
+.mini-actions{display:flex;gap:12px}
+#cells{display:grid;gap:5px;background:#233834;padding:9px;border-radius:14px;margin-top:22px}
+#cells button{aspect-ratio:1;padding:0;font-size:clamp(17px,5vw,36px);background:#3e5752;border-radius:9px}
+#cells button:hover,#cells button:focus-visible{box-shadow:inset 0 0 0 3px white}
+#cells .lit{background:#ffcb66;color:#623612}
+#cells .second{background:#a7d9fa;color:#163748}
+#cells button:disabled{opacity:1}
+</style></head>
+<body>
+<div id="storefront" class="store">
+ <header class="store-nav">
+  <a class="store-logo" href="#home" aria-label="Table Room home"><span aria-hidden="true">?</span> Table Room</a>
+  <nav aria-label="Store navigation"><a href="#quick">Games</a><a href="#modes">Game modes</a></nav>
+ </header>
+ <main id="home">
+  <section class="store-hero" id="games" aria-labelledby="game-title">
+   <div class="store-intro">
+    <p class="store-meta">PROPERTY TRADING � 2-6 PLAYERS</p>
+    <h1 id="game-title">Deed &amp;<br>District</h1>
+    <p class="store-description">Build a district, make a deal, and outbid your friends. Play on one screen with friends or take on the bots.</p>
+    <button type="button" class="store-primary" id="playBase">Play free <span aria-hidden="true">?</span></button>
+   </div>
+   <div class="store-display"><div id="storeCover" class="store-cover" aria-hidden="true"></div></div>
+  </section>
+  <section class="shorts" id="quick"><h2>Quick games</h2>
+<div class="duo"><article><h3>Signal Lines</h3><p>Claim four in a row before your rival cuts you off. Play against a bot or a friend.</p><button data-mini="lines">Play Signal Lines</button></article>
+<article><h3>Lantern Grove</h3><p>Light the whole garden. Each tap flips a lantern and its neighbors. Solve it in as few moves as possible.</p><button data-mini="lights">Play Lantern Grove</button></article></div></section><section id="modes" class="store-bundle" aria-labelledby="modes-title">
+   <div>
+    <p class="store-meta">FREE GAME MODES</p>
+    <h2 id="modes-title">Three ways to change the deal.</h2>
+    <p>Try three setups with different starting budgets, payouts, and rules.</p>
+   </div>
+   <div class="store-modes">
+    <article><span class="mode-icon" aria-hidden="true">?</span><h3>Fast Market</h3><p>Start with more cash. Highest net worth wins after 15 rounds.</p><button type="button" data-mode="fast">Try Fast Market</button></article>
+    <article><span class="mode-icon" aria-hidden="true">?</span><h3>Tight Budget</h3><p>Start with $850 and earn $125 at City Gate. Every bid counts.</p><button type="button" data-mode="tight">Try Tight Budget</button></article>
+    <article><span class="mode-icon" aria-hidden="true">?</span><h3>Jackpot District</h3><p>City fees build a Commons jackpot. Land there to collect it.</p><button type="button" data-mode="jackpot">Try Jackpot District</button></article>
+   </div>
+  </section>
+ </main>
+ <aside class="ad-placement store-ad" data-ad-placement="lobby" aria-label="Lobby ad placement" hidden></aside>
+ <footer class="store-footer">Table Room � <a href="privacy.html">Privacy &amp; storage</a></footer>
+</div>
+<section id="mini" hidden class="store"><div class="shorts"><button id="leave"> All games</button><h1 id="miniTitle"></h1><p id="instructions"></p><div class="mini-actions"><select id="opponent" aria-label="Opponent"><option value="cpu">Play a bot</option><option value="friend">Two players</option></select><button id="restart">New round</button></div><h3 id="status" aria-live="polite"></h3><div id="cells"></div><p id="record"></p></div></section><div id="gameView" hidden><header class="top"><div class="brand">Deed &amp; District</div><nav class="toolbar"><button id="backToStore">All games</button><button id="properties">Properties</button><button id="names">Players &amp; tokens</button><button id="rules">Rules</button><button id="save">Export save</button><button id="load">Import save</button><button id="setup">New game</button><input id="file" type="file" accept=".json" hidden></nav></header>
+<main class="frame"><section class="board" id="board" aria-label="Game board"></section><aside class="game-sidebar"><section class="panel" id="turn" aria-live="polite"></section><section class="panel"><h2>Players</h2><div id="players"></div></section><section class="panel"><h2>Game log</h2><ol class="log" id="log"></ol></section></aside></main><aside id="resultsAd" class="ad-placement results-ad" data-ad-placement="results" aria-label="Results ad placement" hidden></aside></div><dialog id="modal"></dialog>
+<script>
+"use strict";
+const groups=[
+  ["Kiln", "#d29a70", 75, 45, ["Clay Lane","Kiln Row"]],
+  ["Garden", "#78c8ff", 110, 55, ["Fern Walk","Ivy Gate","Orchard Way"]],
+  ["Arts", "#ee8fd5", 155, 90, ["Gallery Row","Mural Court","Studio Lane"]],
+  ["Market", "#ffae59", 200, 100, ["Spice Wharf","Copper Arcade","Market Hall"]],
+  ["Harbor", "#ff7e87", 245, 125, ["Sailmaker St","Anchor Basin","Harbor Quay"]],
+  ["Summit", "#f3d75c", 280, 145, ["Cloud Terrace","Summit Road","Hilltop Plaza"]],
+  ["Park", "#60d6a1", 325, 165, ["Willow Square","Lake Crescent","Cedar Park"]],
+  ["Skyline", "#9fa6fb", 390, 190, ["Crown Tower","Skyline Point"]]
+];
+const icons={start:"?",card:"?",tax:"$",hub:"?",utility:"?",jail:"?",park:"?",send:"?"};
+function deed(g,n){const [district,color,base,build,names]=groups[g];const price=base+n*10;const rent=Math.round(price*.085);return {name:names[n],type:"lot",g,district,color,price,build,rents:[rent,rent*4,rent*10,rent*19,rent*28,rent*39]};}
+const tile=(name,type,price=0)=>({name,type,price});
+const board=[
+tile("City Gate","start"),deed(0,0),tile("Chance","card"),deed(0,1),tile("Permit Fee","tax",120),tile("West Junction","hub",190),deed(1,0),deed(1,1),deed(1,2),
+tile("City Custody","jail"),deed(2,0),tile("Waterworks","utility",145),deed(2,1),deed(2,2),tile("Community Fund","fund"),deed(3,0),deed(3,1),deed(3,2),
+tile("Commons","park"),deed(4,0),tile("South Junction","hub",190),deed(4,1),tile("Chance","card"),deed(4,2),deed(5,0),deed(5,1),deed(5,2),
+tile("Report to Custody","send"),deed(6,0),deed(6,1),tile("Power Station","utility",145),deed(6,2),tile("East Junction","hub",190),deed(7,0),tile("City Levy","tax",170),deed(7,1)
+];
+const cards=[
+["A city grant pays you $125","cash",125],["Street repairs cost $60","cash",-60],["Your night market earns $85","cash",85],
+["Return to City Gate and collect income","move",0],["Head to Harbor Quay","move",23],["Your permit was revoked. Report to custody","jail",0],
+["Keep this release pass","pass",0],["Advance to the next Junction","hub",0],["Pay $25 per building level for inspections","repairs",25],
+["Collect $30 from the city for a public art commission","cash",30],["Move back two spaces","back",2],["Visit Willow Square","move",28]
+];
+
+const fundCards=[
+ ["A neighborhood grant pays you $100","cash",100],
+ ["Pay $45 for sidewalk repairs","cash",-45],
+ ["A community fundraiser returns $75 to you","cash",75],
+ ["Your library donation costs $35","cash",-35],
+ ["A park cleanup earns you a $90 stipend","cash",90],
+ ["Keep this municipal release pass","pass",0],
+ ["Visit Willow Square for the street fair","move",28],
+ ["A street market refund pays you $55","cash",55]
+];
+const piles={
+ card:{name:"Chance",icon:"?",cards,field:"deck",description:"Unexpected events can move your token, award cash, or send you to custody."},
+ fund:{name:"Community Fund",icon:"?",cards:fundCards,field:"fundDeck",description:"Neighborhood events can award cash, charge fees, or give you a release pass."}
+};
+function drawCard(type,depth){
+ const pile=piles[type],p=me();
+ const deck=s[pile.field]??(s[pile.field]=shuffle(pile.cards.map((_,i)=>i)));
+ const index=deck.shift();
+ const [message,kind,n]=pile.cards[index];
+ deck.push(index);
+ s.draw={type,index};
+ log(pile.name+": "+message+".");
+ if(kind==="cash"){
+  if(n>0)p.cash+=n;
+  else bankCharge(-n,pile.name,null,true);
+ }
+ if(kind==="jail")jail();
+ if(kind==="pass")p.passes++;
+ if(kind==="repairs"){
+  const fee=owned(p.id).reduce((sum,j)=>sum+s.assets[j].level*n,0);
+  if(fee)bankCharge(fee,"inspections",null,true);
+ }
+ if(["move","hub","back"].includes(kind)){
+  const i=p.pos;
+  const dest=kind==="hub"?([5,20,32].find(j=>j>i)??5):kind==="back"?(i-n+board.length)%board.length:n;
+  if(kind!=="back"&&(dest<i||dest===0)){
+   p.cash+=s.cfg.income;
+   log(p.name+" collected "+cash(s.cfg.income)+" at City Gate.");
+  }
+  p.pos=dest;
+  land(depth+1);
+ }
+}
+function showPile(type){
+ const pile=piles[type];
+ openDialog(`<h2>${pile.name}</h2><p>${pile.description}</p><p>Land on a ${pile.name} space to draw a card. The game applies its effect automatically and shows you the card.</p><div class="actions">${closeButton()}</div>`);
+}
+
+
+const tokenIcons=[
+ ["?","Circle"],["","Triangle"],["�","Square"],["?","Diamond"],["?","Star"],["?","Cross"],
+ ["?","Moon"],["?","Flag"],["?","Bolt"],["","Heart"],["?","Flower"],["?","Pentagon"]
+];
+const tokenChoice=p=>p.icon??p.id;
+function tokenField(field,name="",allowAuto=false){
+ const options=tokenIcons.map(([glyph,title],i)=>`<option value="${i}" ${String(name)===String(i)?"selected":""}>${glyph} ${title}</option>`).join("");
+ return `<label><span>Board token</span><select name="${field}">${allowAuto?'<option value="">Automatic</option>':""}${options}</select></label>`;
+}
+function assignTokens(selections){
+ const picks=selections.map(v=>v==null||v===""?null:Number(v));
+ const chosen=picks.filter(v=>v!==null);
+ if(chosen.some(v=>!Number.isInteger(v)||v<0||v>=tokenIcons.length)||new Set(chosen).size!==chosen.length)return null;
+ const unused=tokenIcons.map((_,i)=>i).filter(i=>!chosen.includes(i));
+ return picks.map(v=>v??unused.shift());
+}
+function tokenBadge(p,onBoard=false){
+ const [glyph,title]=tokenIcons[tokenChoice(p)];
+ return `<span class="dot token-icon" ${onBoard?`data-token="${p.id}"`:""} title="${esc(p.name+" � "+title)}" style="--token:${colors[p.id]}" aria-hidden="true">${glyph}</span>`;
+}
+
+const colors=["#ffbd6d","#a6e1d1","#eda6c7","#aabaff","#f3e78e","#f3a89f"];
+const defaults={cash:1500,income:200,bail:50,auctions:true,jackpot:false,rounds:0,speed:500,difficulty:"expert",names:{}};
+const $=id=>document.getElementById(id);
+const cash=n=>"$"+n.toLocaleString("en");
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let s=null,timer,rollVisual=null;
+const me=()=>s.players[s.current];
+const label=i=>s.cfg.names[i]||board[i].name;
+const owned=id=>s.assets.flatMap((a,i)=>a.owner===id?[i]:[]);
+const family=i=>board.flatMap((b,j)=>b.type==="lot"&&b.g===board[i].g?[j]:[]);
+const complete=(i,id)=>board[i].type==="lot"&&family(i).every(j=>s.assets[j].owner===id);
+const live=()=>s.players.filter(p=>!p.out);
+const random=n=>Math.floor(Math.random()*n);
+function shuffle(xs){for(let i=xs.length-1;i>0;i--){const j=random(i+1);[xs[i],xs[j]]=[xs[j],xs[i]];}return xs;}
+function newGame(cfg,players){rollVisual=null;s={version:1,cfg,players:players.map(([name,bot,icon],id)=>({id,name,bot,icon:icon??id,cash:cfg.cash,pos:0,jail:0,passes:0,out:false})),assets:board.map(()=>({owner:null,level:0,mort:false})),current:0,phase:"roll",round:1,dice:[0,0],streak:0,extra:false,pot:0,deck:shuffle(cards.map((_,i)=>i)),fundDeck:shuffle(fundCards.map((_,i)=>i)),log:[],pending:null,winner:null};log("The market is open.");refresh();}
+function log(message){s.log.unshift(message);s.log=s.log.slice(0,100);}
+function rent(i,roll){const b=board[i],a=s.assets[i];if(a.mort||a.owner===null)return 0;const n=owned(a.owner).filter(j=>board[j].type===b.type).length;if(b.type==="hub")return [0,25,60,130][n];if(b.type==="utility")return roll*(n===2?10:4);return a.level?b.rents[a.level]:b.rents[0]*(complete(i,a.owner)?2:1);}
+const mortgageValue=i=>Math.floor(board[i].price/2);
+const redeemCost=i=>Math.ceil(mortgageValue(i)*1.1);
+function bankCharge(amount,reason,creditor=null,pot=false,next="end"){const p=me();if(amount<=p.cash){p.cash-=amount;if(creditor!==null)s.players[creditor].cash+=amount;else if(pot&&s.cfg.jackpot)s.pot+=amount;log(p.name+" paid "+cash(amount)+" for "+reason+".");s.phase=next;}else{s.pending={amount,reason,creditor,pot,next};s.phase="debt";log(p.name+" owes "+cash(amount)+" for "+reason+".");}}
+function finishDebt(){const d=s.pending;if(s.phase!=="debt"||me().cash<d.amount)return;s.pending=null;bankCharge(d.amount,d.reason,d.creditor,d.pot,d.next);}
+function moveTo(i,collect=true){const p=me();if(rollVisual)rollVisual.steps=(i-p.pos+board.length)%board.length;if(collect&&i<p.pos){p.cash+=s.cfg.income;log(p.name+" collected "+cash(s.cfg.income)+" at City Gate.");}p.pos=i;land();}
+function jail(){const p=me();p.pos=9;p.jail=1;s.extra=false;s.phase="end";log(p.name+" was sent to custody.");}
+function land(depth=0){const p=me(),i=p.pos,b=board[i],a=s.assets[i];s.phase="end";log(p.name+" landed on "+label(i)+".");if(b.type==="send"){jail();return;}if(b.type==="tax"){bankCharge(b.price,label(i),null,true);return;}if(b.type==="park"&&s.cfg.jackpot&&s.pot){p.cash+=s.pot;log(p.name+" collected the "+cash(s.pot)+" Commons jackpot.");s.pot=0;return;}if((b.type==="card"||b.type==="fund")&&depth<4){drawCard(b.type,depth);return;}if(!["lot","utility","hub"].includes(b.type))return;if(a.owner===null){s.phase="buy";return;}const fee=rent(i,s.dice[0]+s.dice[1]);if(a.owner!==p.id&&fee)bankCharge(fee,"rent at "+label(i),a.owner);}
+function release(pass){const p=me();if(!p.jail||s.phase!=="roll")return;if(pass){if(!p.passes)return;p.passes--;p.jail=0;log(p.name+" used a release pass.");}else if(p.cash>=s.cfg.bail){p.cash-=s.cfg.bail;p.jail=0;log(p.name+" paid bail.");}}
+function roll(dice=[1+random(6),1+random(6)]){if(s.phase!=="roll")return;const p=me();s.dispatch=null;s.draw=null;rollVisual={id:p.id,from:p.pos,steps:0};s.dice=dice;const [a,b]=dice,doubles=a===b;s.extra=false;log(p.name+" rolled "+a+" + "+b+".");if(p.jail){if(doubles){p.jail=0;moveTo((p.pos+a+b)%board.length);return;}if(p.jail<3){p.jail++;s.phase="end";return;}p.jail=0;bankCharge(s.cfg.bail,"mandatory bail",null,false,"exit");if(s.phase==="exit")resolveExit();return;}s.streak=doubles?s.streak+1:0;if(s.streak===3){jail();return;}s.extra=doubles;moveTo((p.pos+a+b)%board.length);}
+function resolveExit(){if(s.phase==="exit")moveTo((me().pos+s.dice[0]+s.dice[1])%board.length);}
+function acquire(i,p,price){p.cash-=price;s.assets[i].owner=p.id;log(p.name+" bought "+label(i)+" for "+cash(price)+".");}
+function buy(){const i=me().pos;if(s.phase==="buy"&&me().cash>=board[i].price){acquire(i,me(),board[i].price);s.phase="end";}}
+function decline(){
+ if(s.phase!=="buy")return;
+ const p=me(),i=p.pos;
+ log(p.name+" passed on "+label(i)+".");
+ if(!s.cfg.auctions){s.phase="end";return;}
+ const eligible=live().filter(p=>p.cash>0).map(p=>p.id);
+ s.pending={i,bids:eligible,at:Math.max(0,eligible.indexOf(p.id)),best:null,price:0};
+ s.phase="auction";settleAuction();
+}
+const minimum=a=>a.price===0?1:a.price+5;
+function bidder(){return s.players[s.pending.bids[s.pending.at]];}
+function settleAuction(){const a=s.pending;if(a.bids.length>(a.best===null?0:1))return;if(a.best!==null)acquire(a.i,s.players[a.best],a.price);else log("The auction closed without a bid.");s.pending=null;s.phase="end";}
+function auction(amount){if(s.phase!=="auction")return;const a=s.pending,p=bidder();if(amount===null){a.bids.splice(a.at,1);if(a.bids.length)a.at%=a.bids.length;}else{if(!Number.isSafeInteger(amount)||amount<minimum(a)||amount>p.cash)return;a.best=p.id;a.price=amount;a.at=(a.at+1)%a.bids.length;log(p.name+" bid "+cash(amount)+".");}settleAuction();}
+function buildAllowed(i){const a=s.assets[i],f=family(i);return complete(i,a.owner)&&a.owner!==null&&!f.some(j=>s.assets[j].mort)&&a.level<5&&f.every(j=>s.assets[j].level>=a.level);}
+function sellAllowed(i){const a=s.assets[i];return a.level>0&&family(i).every(j=>s.assets[j].level<=a.level);}
+function canMortgage(i){const a=s.assets[i];return a.owner!==null&&!a.mort&&!a.level&&(board[i].type!=="lot"||family(i).every(j=>!s.assets[j].level));}
+function manage(i,action){const p=me(),a=s.assets[i],b=board[i];if(!a||a.owner!==p.id||!["roll","end","buy","debt"].includes(s.phase))return false;let message;if(action==="Build"&&s.phase!=="debt"&&buildAllowed(i)&&p.cash>=b.build){p.cash-=b.build;a.level++;message="developed";}if(action==="Sell level"&&sellAllowed(i)){p.cash+=Math.floor(b.build/2);a.level--;message="sold a building level at";}if(action==="Mortgage"&&canMortgage(i)){p.cash+=mortgageValue(i);a.mort=true;message="mortgaged";}if(action==="Redeem"&&s.phase!=="debt"&&a.mort&&p.cash>=redeemCost(i)){p.cash-=redeemCost(i);a.mort=false;message="redeemed";}if(!message)return false;log(p.name+" "+message+" "+label(i)+".");return true;}
+function liquidation(){const ids=owned(me().id);return ids.reduce((sum,i)=>sum+(!s.assets[i].mort?mortgageValue(i):0)+(s.assets[i].level?Math.floor(board[i].build/2)*s.assets[i].level:0),me().cash);}
+function bankrupt(){const p=me(),d=s.pending;if(s.phase!=="debt"||liquidation()>=d.amount)return;const creditor=d.creditor===null?null:s.players[d.creditor];for(const i of owned(p.id)){const a=s.assets[i];p.cash+=a.level?Math.floor(board[i].build/2)*a.level:0;a.level=0;a.owner=creditor?creditor.id:null;if(!creditor)a.mort=false;}if(creditor){creditor.cash+=p.cash;creditor.passes+=p.passes;}else if(d.pot&&s.cfg.jackpot)s.pot+=p.cash;p.cash=0;p.passes=0;p.out=true;s.pending=null;s.extra=false;log(p.name+" went bankrupt.");advance();}
+function worth(p){return owned(p.id).reduce((n,i)=>n+(s.assets[i].mort?mortgageValue(i):board[i].price)+s.assets[i].level*Math.floor(board[i].build/2),p.cash);}
+function advance(){s.dispatch=null;s.draw=null;if(live().length===1){win(live()[0]);return;}if(s.extra&&!me().out){s.extra=false;s.phase="roll";return;}const old=s.current;do{s.current=(s.current+1)%s.players.length;}while(me().out);if(s.current<=old){s.round++;if(s.cfg.rounds&&s.round>s.cfg.rounds){win(live().sort((a,b)=>worth(b)-worth(a)||b.cash-a.cash||a.id-b.id)[0]);return;}}s.phase="roll";s.streak=0;s.dice=[0,0];}
+function win(p){s.winner=p.id;s.phase="done";recordResult("deed",p.id===0);log(p.name+" won with "+cash(worth(p))+" in net worth.");}
+function tradable(id){return owned(id).filter(i=>board[i].type!=="lot"||family(i).every(j=>!s.assets[j].level));}
+function reserve(p){const risk=board.reduce((big,_,i)=>s.assets[i].owner!==null&&s.assets[i].owner!==p.id?Math.max(big,rent(i,7)):big,0);return Math.min(520,Math.max(110,Math.round(risk*.7)+55));}
+function value(i,p,after=null){const b=board[i],a=s.assets[i];let v=b.price*(a.mort?.53:1);if(b.type==="lot"){const same=family(i).filter(j=>j!==i&&(after?after[j]:s.assets[j].owner)===p.id).length;v*=same===family(i).length-1?2.1:1+same*.27;const rivals=family(i).map(j=>s.assets[j].owner).filter(id=>id!==null&&id!==p.id);if(rivals.length===family(i).length-1&&rivals.every(id=>id===rivals[0]))v*=1.35;}if(b.type==="hub")v*=1+owned(p.id).filter(j=>j!==i&&board[j].type==="hub").length*.2;return Math.round(v);}
+
+function portfolioValue(id,owners){
+ let total=0,junctions=0,utilities=0;
+ const districtLots=groups.map(()=>[]);
+ for(let i=0;i<board.length;i++){
+  if(owners[i]!==id)continue;
+  const b=board[i],a=s.assets[i];
+  total+=b.price-(a.mort?redeemCost(i):0);
+  if(b.type==="lot")districtLots[b.g].push(i);
+  if(b.type==="hub"&&!a.mort)junctions++;
+  if(b.type==="utility"&&!a.mort)utilities++;
+ }
+ districtLots.forEach((lots,g)=>{
+  if(lots.length<2)return;
+  const completed=lots.length===groups[g][4].length;
+  const cleanLots=lots.filter(i=>!s.assets[i].mort);
+  const base=cleanLots.reduce((n,i)=>n+board[i].price,0);
+  total+=base*(completed?(cleanLots.length===lots.length?.52:.29):.11);
+ });
+ total+=[0,0,55,140][junctions]+(utilities===2?65:0);
+ return Math.round(total);
+}
+function tradeAssets(from,to,give,take){
+ const before=s.assets.map(a=>a.owner),after=before.slice();
+ give.forEach(i=>after[i]=to.id);
+ take.forEach(i=>after[i]=from.id);
+ return {
+  from:portfolioValue(from.id,after)-portfolioValue(from.id,before),
+  to:portfolioValue(to.id,after)-portfolioValue(to.id,before)
+ };
+}
+function tradeOutcome(from,to,assets,net){
+ const fromGain=assets.from-net,toGain=assets.to+net;
+ const needed=Math.max(-5,Math.round((fromGain-toGain)*.22)-5);
+ const cashFloor=Math.min(to.cash,reserve(to));
+ let reason="";
+ if(to.bot&&to.cash+net<cashFloor)reason=to.name+" needs more cash in reserve.";
+ else if(to.bot&&toGain<needed)reason=to.name+" wants more value for this trade.";
+ return {fromGain,toGain,reason};
+}
+function balancedCash(from,to,assets){
+ let low=-to.cash,high=from.cash;
+ if(to.bot){
+  if(tradeOutcome(from,to,assets,high).reason)return null;
+  while(low<high){
+   const mid=Math.floor((low+high)/2);
+   if(tradeOutcome(from,to,assets,mid).reason)low=mid+1;
+   else high=mid;
+  }
+ }
+ return Math.min(from.cash,Math.max(low,Math.round((assets.from-assets.to)/2)));
+}
+function trade(from,to,give,take,pay,ask,check=true){
+ const transferable=(p,ids)=>new Set(ids).size===ids.length&&ids.every(i=>tradable(p.id).includes(i));
+ if(from===to||from.out||to.out||!Number.isSafeInteger(pay)||!Number.isSafeInteger(ask)||pay<0||ask<0||pay>from.cash||ask>to.cash||
+    !transferable(from,give)||!transferable(to,take)||!(pay||ask||give.length||take.length))return "Choose deeds or cash within each player's available funds.";
+ const net=pay-ask;
+ if(check&&to.bot){
+  const {reason}=tradeOutcome(from,to,tradeAssets(from,to,give,take),net);
+  if(reason)return reason;
+ }
+ from.cash-=net;
+ to.cash+=net;
+ give.forEach(i=>s.assets[i].owner=to.id);
+ take.forEach(i=>s.assets[i].owner=from.id);
+ const line=(p,ids,amount)=>p.name+" gave "+[...ids.map(label),...(amount>0?[cash(amount)]:[])].join(" + ");
+ const exchanges=[give.length||net>0?line(from,give,net):"",take.length||net<0?line(to,take,-net):""].filter(Boolean);
+ log("Trade: "+exchanges.join(" � ")+".");
+ return "";
+}
+
+function botStep(){if(s.phase==="auction"){const p=bidder(),a=s.pending,price=minimum(a),expert=s.cfg.difficulty==="expert";const cap=Math.min(value(a.i,p)*(expert?1.08:.9),p.cash-(expert?reserve(p):75));auction(price<=cap?price:null);return;}const p=me(),expert=s.cfg.difficulty==="expert";if(s.phase==="roll"){if(p.jail&&p.passes)release(true);else if(p.jail&&expert&&s.round<9&&p.cash>reserve(p)+s.cfg.bail)release(false);roll();return;}if(s.phase==="buy"){const i=p.pos,b=board[i],buffer=expert?reserve(p):85;const payoff=value(i,p)>=b.price*1.45;if(p.cash>=b.price&&p.cash-b.price>=(payoff?Math.floor(buffer*.35):buffer))buy();else decline();return;}if(s.phase==="debt"){const ids=owned(p.id);const opts=ids.filter(canMortgage).sort((a,b)=>value(a,p)/mortgageValue(a)-value(b,p)/mortgageValue(b));if(p.cash>=s.pending.amount)finishDebt();else if(opts.length)manage(opts[0],"Mortgage");else{const i=ids.filter(sellAllowed).sort((a,b)=>rent(a,7)-rent(b,7))[0];if(i!==undefined)manage(i,"Sell level");else bankrupt();}return;}if(s.phase==="end"){const buffer=expert?reserve(p):145;const ids=owned(p.id);const upgrade=ids.filter(i=>buildAllowed(i)&&p.cash>=board[i].build+buffer).sort((a,b)=>{const score=i=>(board[i].rents[s.assets[i].level+1]-rent(i,7))/board[i].build;return score(b)-score(a);})[0];if(upgrade!==undefined){manage(upgrade,"Build");return;}const redeem=ids.find(i=>s.assets[i].mort&&p.cash>=redeemCost(i)+buffer+65);if(redeem!==undefined){manage(redeem,"Redeem");return;}if(expert){for(const q of live().filter(q=>q.bot&&q.id!==p.id)){for(const i of tradable(q.id)){if(board[i].type!=="lot"||!family(i).every(j=>j===i||s.assets[j].owner===p.id))continue;const assets=tradeAssets(p,q,[],[i]);const price=balancedCash(p,q,assets);if(price===null||price<0||p.cash-price<buffer||assets.from-price<0)continue;if(!trade(p,q,[],[i],price,0))return;}}}advance();}}
+const key="deed-district-v1";
+const modal=$("modal");
+function openDialog(html){modal.innerHTML=html;if(!modal.open)modal.showModal();}
+function closeButton(){return '<button type="button" data-close>Close</button>';}
+modal.addEventListener("click",e=>{if(e.target.closest("[data-close]"))modal.close();});
+modal.addEventListener("close",()=>{if(s)refresh();});
+
+const botNames=["Rowan","Mira","Cass","Jules","Sasha"];
+function nameField(field,title,name,placeholder=""){
+ return `<label><span>${title}</span><input name="${field}" maxlength="22" value="${esc(name)}" placeholder="${esc(placeholder)}" autocomplete="off"></label>`;
+}
+function showPlayerNames(){
+ if(!s){setup();return;}
+ const inputs=s.players.map((p,i)=>{
+  const title=!p.bot&&i===0?"Your name":p.bot?"Bot � "+(i+1):"Local player � "+(i+1);
+  return `<div class="name-seat">${nameField("seat"+p.id,title,p.name)}${tokenField("icon"+p.id,tokenChoice(p))}</div>`;
+ }).join("");
+ openDialog(`<h2>Players &amp; tokens</h2><form id="renamePlayers"><div class="settings">${inputs}</div><p class="err" id="tokenError" role="alert"></p><div class="actions"><button class="primary">Save changes</button>${closeButton()}</div></form>`);
+ const f=$("renamePlayers");
+ f.onsubmit=e=>{
+  e.preventDefault();
+  const data=new FormData(f);
+  const icons=assignTokens(s.players.map(p=>data.get("icon"+p.id)??tokenChoice(p)));
+  if(!icons){$("tokenError").textContent="Choose a different token shape for each player.";return;}
+  for(const p of s.players){
+   p.icon=icons[p.id];
+   const name=data.get("seat"+p.id).trim().slice(0,22);
+   if(name)p.name=name;
+  }
+  modal.close();
+  refresh();
+ };
+}
+
+function setup(){
+ const cfg=s?.cfg||defaults;
+ const locals=s?.players.filter(p=>!p.bot)||[];
+ const bots=s?.players.filter(p=>p.bot)||[];
+ const localFields=Array.from({length:6},(_,i)=>`<div class="name-seat">${nameField("local"+i,i===0?"Your name":"Local player "+(i+1),locals[i]?.name||"","Player "+(i+1))}${tokenField("localIcon"+i,locals[i]?tokenChoice(locals[i]):"",true)}</div>`).join("");
+ const botFields=botNames.map((name,i)=>`<div class="name-seat">${nameField("bot"+i,"Bot "+(i+1),bots[i]?.name||"",name)}${tokenField("botIcon"+i,bots[i]?tokenChoice(bots[i]):"",true)}</div>`).join("");
+ openDialog(`<h2>New game</h2><form id="config"><div class="preset"><button type="button" id="quickGame">Quick Game preset</button><small>25 rounds, 2 Expert bots, and the Commons jackpot.</small></div><div class="settings">
+ <label>Local players<select name="humans">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join("")}</select></label>
+ <label>Bots<select name="bots">${[0,1,2,3,4,5].map(n=>`<option ${n===3?"selected":""}>${n}</option>`).join("")}</select></label>
+ <label>Starting cash<input name="cash" type="number" min="100" max="10000" required value="${cfg.cash}"></label>
+ <label>Gate income<input name="income" type="number" min="0" max="2000" required value="${cfg.income}"></label>
+ <label>Bail<input name="bail" type="number" min="0" max="500" required value="${cfg.bail}"></label>
+ <label>Round limit (0 = unlimited)<input name="rounds" type="number" min="0" max="500" required value="${cfg.rounds}"></label>
+ <label>Bot difficulty<select name="difficulty"><option value="expert" ${cfg.difficulty==="expert"?"selected":""}>Expert</option><option value="casual" ${cfg.difficulty==="casual"?"selected":""}>Casual</option></select></label>
+ <label>Bot speed<select name="speed"><option value="500">Standard</option><option value="120">Fast</option><option value="1000">Slow</option></select></label></div>
+ <label><input type="checkbox" name="auctions" ${cfg.auctions?"checked":""}> Auction declined deeds</label><br>
+ <label><input type="checkbox" name="jackpot" ${cfg.jackpot?"checked":""}> Commons jackpot from city fees</label>
+ <h3>Players &amp; tokens</h3><div class="settings" id="localNames">${localFields}</div><details><summary>Bot names and tokens</summary><div class="settings" id="botNames">${botFields}</div></details>
+ <details><summary>Board names</summary>
+ <p><label>Board spaces, one name per line in board order<textarea name="boardNames" rows="7" maxlength="1500">${board.map((b,i)=>esc(cfg.names[i]||b.name)).join("\n")}</textarea></label></p></details>
+ <p class="err" id="configError"></p><div class="actions"><button class="primary">Start game</button>${s?closeButton():""}</div></form>`);
+ const f=$("config");f.elements.speed.value=String(cfg.speed);
+ function updateNameFields(){
+  for(const [group,count] of [[ $("localNames"),f.elements.humans.value ],[ $("botNames"),f.elements.bots.value ]]){
+   Array.from(group.children).forEach((label,i)=>{label.hidden=i>=Number(count);});
+  }
+ }
+ f.elements.humans.onchange=updateNameFields;
+ f.elements.bots.onchange=updateNameFields;
+ updateNameFields();
+ $("quickGame").onclick=()=>{
+  const fields=f.elements;
+  fields.humans.value="1";fields.bots.value="2";fields.rounds.value="25";
+  fields.difficulty.value="expert";fields.speed.value="500";
+  fields.cash.value=String(defaults.cash);fields.income.value=String(defaults.income);fields.bail.value=String(defaults.bail);
+  fields.auctions.checked=true;fields.jackpot.checked=true;
+  updateNameFields();
+ };
+ f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),humans=Number(d.get("humans")),bots=Number(d.get("bots"));if(humans+bots<2||humans+bots>6){$("configError").textContent="Choose 2 to 6 players in total.";return;}const next={...defaults,names:{}};for(const k of ["cash","income","bail","rounds","speed"])next[k]=Number(d.get(k));for(const k of ["auctions","jackpot"])next[k]=d.has(k);next.difficulty=d.get("difficulty");d.get("boardNames").split("\n").slice(0,36).forEach((n,i)=>{if(n.trim()&&n.trim()!==board[i].name)next.names[i]=n.trim().slice(0,28);});const icons=assignTokens([...Array.from({length:humans},(_,i)=>d.get("localIcon"+i)),...Array.from({length:bots},(_,i)=>d.get("botIcon"+i))]);if(!icons){$("configError").textContent="Choose a different token shape for each player.";return;}const nameOr=(field,fallback)=>d.get(field).trim().slice(0,22)||fallback;const entries=Array.from({length:humans},(_,i)=>[nameOr("local"+i,"Player "+(i+1)),false,icons[i]]);entries.push(...botNames.slice(0,bots).map((name,i)=>[nameOr("bot"+i,name),true,icons[humans+i]]));modal.close();newGame(next,entries);};
+}
+
+const deedSections=[
+ ...groups.map(([name,color],g)=>({name,color,ids:board.flatMap((b,i)=>b.g===g?[i]:[])})),
+ ...[["hub","Transit","#83c5f3"],["utility","Utilities","#7bdddf"]].map(([type,name,color])=>({name,color,ids:board.flatMap((b,i)=>b.type===type?[i]:[])}))
+];
+function deedGroup(section,rows,extra=""){
+ return `<section class="deed-group ${extra}" style="--district:${section.color}"><h3>${section.name}</h3>${rows}</section>`;
+}
+function directory(filter=null){
+ if(!s)return;
+ const sections=filter===null?deedSections:[deedSections[filter]];
+ const listing=sections.map(section=>deedGroup(section,section.ids.map(i=>{
+  const a=s.assets[i],owner=a.owner===null?"Available":s.players[a.owner].name;
+  const condition=a.mort?" � Mortgaged":a.level===5?" � Tower":a.level?" � Level "+a.level:"";
+  return `<button class="deed-row" data-deed="${i}"><span><span class="deed-name">${esc(label(i))}</span><small>${esc(owner)}${condition}</small></span>${a.owner===null?`<strong>${cash(board[i].price)}</strong>`:""}</button>`;
+ }).join(""))).join("");
+ openDialog(`<h2>${filter===null?"Properties":sections[0].name+" properties"}</h2><div class="directory-grid">${listing}</div><div class="actions">${filter===null?"":'<button data-directory>All properties</button>'}${closeButton()}</div>`);
+ modal.querySelectorAll("[data-deed]").forEach(btn=>btn.onclick=()=>showDeed(Number(btn.dataset.deed),()=>directory(filter)));
+ const all=modal.querySelector("[data-directory]");if(all)all.onclick=()=>directory();
+}
+
+const diceFaces=[[],[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
+function diceFace(n){
+ return n?`<div class="die" aria-hidden="true">${diceFaces[n].map(p=>`<span class="pip" style="grid-area:${Math.ceil(p/3)}/${(p-1)%3+1}"></span>`).join("")}</div>`:'<div class="die empty" aria-hidden="true">-</div>';
+}
+function animateMove(visual){
+ if(!visual||typeof matchMedia!=="function"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const p=s.players[visual.id];
+ const surface=$("board");
+ const token=surface.querySelector(`[data-token="${p.id}"]`);
+ if(!token?.animate)return;
+ const path=Array.from({length:visual.steps+1},(_,index)=>(visual.from+index)%board.length);
+ if(path.at(-1)!==p.pos)path.push(p.pos);
+ if(path.length<2)return;
+ const landing=surface.querySelector(`[data-tile="${p.pos}"]`).getBoundingClientRect();
+ const frames=path.map(i=>{
+  const tile=surface.querySelector(`[data-tile="${i}"]`).getBoundingClientRect();
+  return {transform:`translate(${tile.x+tile.width/2-landing.x-landing.width/2}px,${tile.bottom-landing.bottom}px)`};
+ });
+ const finish=()=>token.classList.remove("travelling");
+ token.classList.add("travelling");
+ const duration=p.bot?Math.min(360,s.cfg.speed-32):360;
+ const movement=token.animate(frames,{duration,easing:"linear"});
+ movement.onfinish=finish;
+ movement.oncancel=finish;
+}
+
+function renderBoard(){
+ const legend=deedSections.slice(0,groups.length).map((section,i)=>`<button style="--district:${section.color}" data-district="${i}">${section.name}</button>`).join("");
+ const pileButtons=Object.entries(piles).map(([type,pile])=>`<button class="card-pile" data-pile="${type}"><span class="pile-icon" aria-hidden="true">${pile.icon}</span><span class="pile-name">${pile.name}</span></button>`).join("");
+ const center=`<div class="center"><div class="mark"><h1>Deed &amp;<br>District</h1><div class="dice ${rollVisual?"roll-flash":""}" role="img" aria-label="${s.dice[0]?"Dice: "+s.dice.join(" and "):"Dice ready"}">${s.dice.map(diceFace).join("")}</div><div class="table-piles" aria-label="Card decks">${pileButtons}</div><div class="district-key" aria-label="Property districts">${legend}</div></div></div>`;
+ const tiles=board.map((b,i)=>{
+  const edge=Math.floor(i/9),step=i%9;
+  const [r,c]=[[10,10-step],[10-step,1],[1,step+1],[step+1,10]][edge];
+  const a=s.assets[i],owner=a.owner===null?null:s.players[a.owner];
+  const tokens=live().filter(p=>p.pos===i).map(p=>tokenBadge(p,true)).join("");
+  const detail=owner?(a.mort?"Mortg.":a.level===5?"Tower":a.level?`L${a.level}`:`P${owner.id+1}`):b.price?cash(b.price):"";
+  const mark=owner?`<span class="owner-mark" aria-hidden="true">${tokenIcons[tokenChoice(owner)][0]}</span>`:"";
+  const district=b.district?b.district+" district":"";
+  const status=a.mort?"Mortgaged":a.level===5?"Tower":a.level?"Level "+a.level:owner?"":detail;
+  const accessible=[label(i),district,owner?"Owned by "+owner.name:"",status].filter(Boolean).join(", ");
+  const heading=b.district
+   ?`<span class="band" aria-hidden="true">${b.district.slice(0,3).toUpperCase()}</span>`
+   :`<span class="icon" aria-hidden="true">${piles[b.type]?.icon||icons[b.type]||""}</span>`;
+  return `<button class="tile ${b.type} ${b.color?"has-band":""} ${me().pos===i?"current":""}" style="grid-area:${r}/${c};--district:${b.color||"transparent"}" data-tile="${i}" aria-label="${esc(accessible)}">${heading}<span class="tile-name">${esc(label(i))}</span>${detail?`<small class="tile-status">${mark}${detail}</small>`:""}<span class="tokens">${tokens}</span></button>`;
+ }).join("");
+ $("board").innerHTML=center+tiles;
+}
+const action=(name,verb,primary=false,disabled=false)=>`<button data-act="${name}" class="${primary?"primary":""}" ${disabled?"disabled":""}>${verb}</button>`;
+function renderTurn(){
+ 
+ const p=me();let title=esc(p.name)+"'s turn",prompt="",actions="";
+ if(s.phase==="done"){const w=s.players[s.winner];title=esc(w.name)+" wins";prompt=live().slice().sort((a,b)=>worth(b)-worth(a)).map(q=>esc(q.name)+" � "+cash(worth(q))).join("<br>");actions=action("setup","New game",true);}
+ else if(s.phase==="auction"){const a=s.pending,q=bidder(),min=minimum(a);title="Auction � "+esc(label(a.i));prompt=`${esc(q.name)} to bid � ${a.price?"Current bid "+cash(a.price):"Opening bid "+cash(min)}`;if(!q.bot)actions=`<label>Bid amount<input id="bid" aria-label="Bid amount" type="number" min="${min}" max="${q.cash}" value="${min}"></label>`+action("bid","Place bid",true,q.cash<min)+action("pass","Pass");}
+ else {
+  if(s.phase==="roll"){prompt=p.jail?`In custody � attempt ${p.jail} of 3`:"Ready to roll.";actions=action("roll",p.jail?"Roll for doubles":"Roll dice",true);if(p.jail)actions+=action("bail","Pay "+cash(s.cfg.bail),false,p.cash<s.cfg.bail)+(p.passes?action("release","Use release pass"):"");}
+  if(s.phase==="buy"){
+   const i=p.pos;
+   const passHint=s.cfg.auctions?"Passing opens an auction. Bidding is optional.":"Passing leaves the deed available for another turn.";
+   prompt=`Buy ${esc(label(i))} for ${cash(board[i].price)}?<br><small>${passHint}</small>`;
+   actions=action("buy","Buy deed",true,p.cash<board[i].price)+action("decline","Pass on property");
+  }
+  if(s.phase==="end"){prompt=s.extra?"Doubles earned another roll.":"You can manage deeds before ending your turn.";actions=action("next",s.extra?"Continue to next roll":"End turn",true);}
+  if(s.phase==="debt"){const d=s.pending;prompt=`Pay ${cash(d.amount)} for ${esc(d.reason)}. Cash available: ${cash(p.cash)}.`;actions=action("pay","Pay debt",true,p.cash<d.amount)+action("bankrupt","Declare bankruptcy",false,liquidation()>=d.amount);}
+  if(p.bot)actions="";
+  else if(["roll","end","buy","debt"].includes(s.phase)){actions+=action("assets","Manage deeds",false,!owned(p.id).length);if(s.phase!=="debt")actions+=action("trade","Trade");}
+ }
+ const draw=s.draw??(s.dispatch==null?null:{type:"card",index:s.dispatch});
+ const pile=draw?piles[draw.type]:null;
+ const dispatch=pile?`<div class="dispatch-card ${draw.type}"><span aria-hidden="true">${pile.icon}</span><div><small>${pile.name} card</small>${esc(pile.cards[draw.index][0])}</div></div>`:"";
+ const location=s.phase==="auction"||s.phase==="done"?"":`<p class="turn-location">${esc(label(p.pos))}${p.bot?" � Bot is playing":""}</p>`;
+ $("turn").innerHTML=`<small>Round ${Math.min(s.round,s.cfg.rounds||s.round)}${s.cfg.rounds?" / "+s.cfg.rounds:""}${s.cfg.jackpot?" � Commons "+cash(s.pot):""}</small><h2>${title}</h2>${location}${dispatch}<p>${prompt}</p><div class="actions">${actions}</div>`;
+}
+function refresh(){
+ clearTimeout(timer);if(!s)return;
+ resolveExit();renderBoard();animateMove(rollVisual);rollVisual=null;renderTurn();
+ $("players").innerHTML=s.players.map(p=>`<div class="player ${p.id===s.current?"active":""} ${p.out?"out":""}" style="--player-accent:${colors[p.id]}">${tokenBadge(p)}<strong>${esc(p.name)}</strong><small>${p.out?"Bankrupt":(p.bot?"Bot":"Local")+" � "+owned(p.id).length+" deeds"}</small><span>${cash(p.cash)}</span></div>`).join("");
+ $("log").innerHTML=s.log.map(x=>`<li>${esc(x)}</li>`).join("");
+ try{localStorage.setItem(key,JSON.stringify(s));}catch{}
+ if(!modal.open&&s.phase!=="done"&&(s.phase==="auction"?bidder().bot:me().bot)){timer=setTimeout(()=>{if(modal.open)return;botStep();refresh();},s.cfg.speed);}
+}
+function showDeed(i,back=null){
+ const b=board[i],a=s.assets[i];const details={start:"Collect gate income when you pass or reach this space moving forward.",card:"Draw a Chance card and follow its instructions.",fund:"Draw a Community Fund card and follow its instructions.",jail:"You are visiting unless a space or card sends you here.",park:s.cfg.jackpot?"Collect the current Commons jackpot.":"A free space.",send:"Move directly to custody without collecting gate income.",tax:"Pay the city fee."};
+ openDialog(`${b.color?`<div class="deed-heading" style="--district:${b.color}">${b.district} district</div>`:""}<h2>${esc(label(i))}</h2><p>${b.type==="lot"?"Property deed":b.type==="hub"?"Transit deed":b.type==="utility"?"Utility deed":details[b.type]}</p>${b.price?`<p>${b.type==="tax"?"Fee":"Price"} ${cash(b.price)}${a.owner!==null?" � Owned by "+esc(s.players[a.owner].name)+(a.mort?" � Mortgaged":""):""}</p>`:""}${b.type==="lot"?`<p>A complete district doubles unimproved rent. Build cost ${cash(b.build)} per level.</p><div>${b.rents.map((n,l)=>`<div class="asset"><span>${l===0?"Base rent":l===5?"Tower rent":"Level "+l+" rent"}</span><b>${cash(n)}</b></div>`).join("")}</div>`:b.type==="hub"?"<p>Rent by junctions owned: $25, $60, $130.</p>":b.type==="utility"?"<p>Rent is 4x the dice total, or 10x if both utilities are owned.</p>":""}<div class="actions">${back?'<button data-back>Back to properties</button>':""}${closeButton()}</div>`);
+ if(back)modal.querySelector("[data-back]").onclick=back;
+}
+function showAssets(){
+ const p=me();
+ const own=new Set(owned(p.id));
+ const contents=deedSections.map(section=>{
+  const ids=section.ids.filter(i=>own.has(i));
+  if(!ids.length)return "";
+  const rows=ids.map(i=>{const a=s.assets[i],b=board[i],canSpend=s.phase!=="debt";return `<div class="asset"><span><b>${esc(label(i))}</b><br><small>${a.mort?"Mortgaged":a.level===5?"Tower":a.level?"Level "+a.level:"Unimproved"}</small></span><div class="actions">${[["Build",b.build,canSpend&&buildAllowed(i)&&p.cash>=b.build],["Sell level",Math.floor(b.build/2),sellAllowed(i)],["Mortgage",mortgageValue(i),canMortgage(i)],["Redeem",redeemCost(i),canSpend&&a.mort&&p.cash>=redeemCost(i)]].filter((_,j)=>j>1||b.type==="lot").map(([op,price,able])=>`<button data-manage="${op}" data-index="${i}" ${able?"":"disabled"}>${op} ${cash(price)}</button>`).join("")}</div></div>`;}).join("");
+  return deedGroup(section,rows,"managed-group");
+ }).join("");
+ openDialog(`<h2>Manage deeds</h2><p>${esc(p.name)} � ${cash(p.cash)}</p>${contents}<p>${closeButton()}</p>`);
+ modal.querySelectorAll("[data-manage]").forEach(btn=>btn.onclick=()=>{manage(Number(btn.dataset.index),btn.dataset.manage);refresh();showAssets();});
+}
+
+function showTrade(){
+ const from=me(),targets=live().filter(p=>p.id!==from.id);
+ openDialog(`<h2>Trade deeds</h2><form id="offer"><label>Trade with<select name="target">${targets.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></label><div id="tradeFields"></div><div id="tradePreview" class="trade-preview" aria-live="polite"></div><p class="err" id="tradeMessage" role="alert"></p><div class="actions"><button class="primary">Make offer</button><button type="button" id="balanceTrade">Balance cash</button>${closeButton()}</div></form>`);
+ const f=$("offer"),target=()=>s.players[Number(f.elements.target.value)];
+ const message=$("tradeMessage");
+ function offer(){
+  const d=new FormData(f);
+  return {give:d.getAll("give").map(Number),take:d.getAll("take").map(Number),pay:Number(d.get("pay")),ask:Number(d.get("ask"))};
+ }
+ function preview(){
+  message.textContent="";
+  const q=target(),{give,take,pay,ask}=offer();
+  const assets=tradeAssets(from,q,give,take);
+  const result=tradeOutcome(from,q,assets,pay-ask);
+  const estimate=(name,gain)=>`<dt>${esc(name)}</dt><dd class="${gain<0?"loss":"gain"}">${gain<0?"-":gain>0?"+":""}${cash(Math.abs(gain))}</dd>`;
+  $("tradePreview").innerHTML=`<strong>Estimated change in value</strong><dl>${estimate(from.name,result.fromGain)}${estimate(q.name,result.toGain)}</dl><small>Includes cash, mortgage costs, and the value of building a full district.</small>${result.reason?`<small>${esc(result.reason)}</small>`:""}`;
+  $("balanceTrade").disabled=!give.length&&!take.length;
+ }
+ function fields(){
+  const q=target();
+  const picks=(p,k)=>tradable(p.id).map(i=>`<label><input type="checkbox" name="${k}" value="${i}"><span>${esc(label(i))} � ${cash(board[i].price)}${s.assets[i].mort?" � Mortgaged":""}</span></label>`).join("")||'<small>No transferable deeds</small>';
+  $("tradeFields").innerHTML=`<div class="settings"><div class="trade-side"><h3>You give</h3><div class="checklist">${picks(from,"give")}</div><label>Cash offered<input name="pay" type="number" min="0" max="${from.cash}" value="0" required></label></div><div class="trade-side receive"><h3>You receive</h3><div class="checklist">${picks(q,"take")}</div><label>Cash requested<input name="ask" type="number" min="0" max="${q.cash}" value="0" required></label></div></div>`;
+  preview();
+ }
+ fields();
+ f.elements.target.onchange=fields;
+ f.oninput=e=>{if(e.target!==f.elements.target)preview();};
+ $("balanceTrade").onclick=()=>{
+  const q=target(),{give,take}=offer(),assets=tradeAssets(from,q,give,take);
+  const amount=balancedCash(from,q,assets);
+  if(amount===null){message.textContent="This trade needs different deeds or more available cash.";return;}
+  f.elements.pay.value=Math.max(0,amount);
+  f.elements.ask.value=Math.max(0,-amount);
+  preview();
+ };
+ f.onsubmit=e=>{
+  e.preventDefault();
+  const q=target(),{give,take,pay,ask}=offer();
+  if(!q.bot&&!confirm(q.name+", accept this trade?\nGive: "+take.map(label).join(", ")+" + "+cash(ask)+"\nReceive: "+give.map(label).join(", ")+" + "+cash(pay)))return;
+  const error=trade(from,q,give,take,pay,ask);
+  if(error){message.textContent=error;return;}
+  modal.close();
+  refresh();
+ };
+}
+
+$("rules").onclick=()=>openDialog(`<h2>How to play</h2><p>Roll two dice, buy vacant deeds, and collect rent from visitors. Moving forward across City Gate earns income. Doubles grant another roll. Three consecutive doubles send you to custody.</p><p>Landing on Chance or Community Fund draws from that pile. Click either pile on the table to see what its cards do.</p><p>When auctions are enabled, declining a deed opens bidding to all solvent players, including the player who declined it. Pass to leave the auction. The highest remaining bidder pays their bid.</p><p>Own a full color district to build. Spread construction evenly across its lots. Level five is a tower. Sell levels for half their build cost. Mortgages disable rent and cost 10% extra to redeem. Sell all levels in a district before mortgaging or trading one of its deeds. Existing mortgages transfer with traded deeds.</p><p>Leave custody with a pass, by paying bail, or by rolling doubles. After three failed attempts, pay bail and move using the last roll. Fee income funds the Commons jackpot when enabled.</p><p>Raise cash to pay debts or declare bankruptcy when your assets cannot cover the bill. A player creditor receives remaining assets. Deeds return to the market when the city is owed. The last solvent player wins. With a round limit, highest net worth wins at the end of the final round. Cash breaks ties, then seat order.</p><p>${closeButton()}</p>`);
+ $("setup").onclick=setup;
+ $("properties").onclick=()=>directory();
+ $("names").onclick=showPlayerNames;
+ $("board").onclick=e=>{
+  const tile=e.target.closest("[data-tile]"),district=e.target.closest("[data-district]"),pile=e.target.closest("[data-pile]");
+  if(tile)showDeed(Number(tile.dataset.tile));
+  if(district)directory(Number(district.dataset.district));
+  if(pile)showPile(pile.dataset.pile);
+ };
+ $("turn").onclick=e=>{const k=e.target.closest("[data-act]")?.dataset.act;if(!k)return;const handlers={setup,roll:()=>roll(),bail:()=>release(false),release:()=>release(true),buy,decline,next:advance,pay:finishDebt,bankrupt,assets:showAssets,trade:showTrade,bid:()=>auction($("bid").valueAsNumber),pass:()=>auction(null)};handlers[k]?.();refresh();};
+ function validSave(g){
+ const int=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
+ const arr=(x,n)=>Array.isArray(x)&&x.length===n;
+ if(!g||g.version!==1||!g.cfg||!Array.isArray(g.players)||!int(g.players.length,2,6)||!arr(g.assets,board.length)||!Array.isArray(g.log)||!g.log.every(x=>typeof x==="string"))return false;
+ const id=n=>int(n,0,g.players.length-1), index=n=>int(n,0,board.length-1),cfg=g.cfg;
+ if(!int(cfg.cash,100,10000)||!int(cfg.income,0,2000)||!int(cfg.bail,0,500)||!int(cfg.rounds,0,500)||!int(cfg.speed,120,1000)||!["expert","casual"].includes(cfg.difficulty)||typeof cfg.auctions!=="boolean"||typeof cfg.jackpot!=="boolean"||!cfg.names||typeof cfg.names!=="object"||!Object.values(cfg.names).every(n=>typeof n==="string"&&n.length<=28))return false;
+ if(!g.players.every((p,i)=>p&&p.id===i&&typeof p.name==="string"&&typeof p.bot==="boolean"&&typeof p.out==="boolean"&&index(p.pos)&&int(p.jail,0,3)&&int(p.passes,0,1000000)&&int(p.cash,0,1e12))||!g.players.some(p=>!p.out))return false;
+ if(!g.assets.every((a,i)=>a&&(a.owner===null||id(a.owner)&&!g.players[a.owner].out&&["lot","hub","utility"].includes(board[i].type))&&int(a.level,0,board[i].type==="lot"&&a.owner!==null?5:0)&&typeof a.mort==="boolean"&&(!a.mort||a.owner!==null&&!a.level)))return false;
+ if(!id(g.current)||!int(g.round,1,1e8)||!int(g.streak,0,3)||typeof g.extra!=="boolean"||!int(g.pot,0,1e12)||!arr(g.dice,2)||!g.dice.every(n=>int(n,0,6))||!arr(g.deck,cards.length)||new Set(g.deck).size!==cards.length||!g.deck.every(n=>int(n,0,cards.length-1)))return false;
+ if(g.fundDeck!=null&&(!arr(g.fundDeck,fundCards.length)||new Set(g.fundDeck).size!==fundCards.length||!g.fundDeck.every(n=>int(n,0,fundCards.length-1))))return false;
+ if(g.draw!=null&&(!["card","fund"].includes(g.draw.type)||!int(g.draw.index,0,piles[g.draw.type].cards.length-1)))return false;
+ if(g.dispatch!=null&&!int(g.dispatch,0,cards.length-1))return false;
+ if(g.players.some(p=>p.icon!==undefined&&!int(p.icon,0,tokenIcons.length-1))||new Set(g.players.map(tokenChoice)).size!==g.players.length)return false;
+ const d=g.pending;
+ if(g.phase==="auction")return d&&index(d.i)&&Array.isArray(d.bids)&&d.bids.length>=1&&d.bids.every(n=>id(n)&&!g.players[n].out)&&int(d.at,0,d.bids.length-1)&&(d.best===null||d.bids.includes(d.best))&&int(d.price,0,1e12);
+ if(g.phase==="debt")return d&&int(d.amount,1,1e12)&&typeof d.reason==="string"&&(d.creditor===null||id(d.creditor))&&typeof d.pot==="boolean"&&["exit","end"].includes(d.next);
+ if(g.phase==="done")return id(g.winner);
+ return ["roll","end","buy","exit"].includes(g.phase)&&!g.players[g.current].out;
+ }
+ $("save").onclick=()=>{if(!s)return;const url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="deed-and-district-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ $("load").onclick=()=>$("file").click();
+ $("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{if(f.size>500000)throw Error();const g=JSON.parse(await f.text());if(!validSave(g))throw Error();s=g;if(modal.open)modal.close();refresh();}catch{alert("This file is not a valid Deed & District save.");}};
+ try{const g=JSON.parse(localStorage.getItem(key));if(validSave(g))s=g;}catch{}
+ 
+const modes={
+ fast:{cash:1900,rounds:15},
+ tight:{cash:850,income:125,rounds:25},
+ jackpot:{cash:1500,jackpot:true,rounds:25}
+};
+const store=$("storefront"),game=$("gameView");
+function paintCover(){
+ const spaces=board.map((b,i)=>{
+  const step=i%9;
+  const [r,c]=[[10,10-step],[10-step,1],[1,step+1],[step+1,10]][Math.floor(i/9)];
+  const style=`grid-area:${r}/${c};--cover-band:${b.color||"transparent"}`;
+  return `<div class="cover-tile ${step===0?"corner":b.color?"":"special"}" style="${style}"></div>`;
+ }).join("");
+ $("storeCover").innerHTML='<div class="cover-center"><span>Deed &amp;<br>District</span></div>'+spaces;
+}
+function fillMode(mode){
+ const f=$("config"),fields=f.elements;
+ const cfg={...defaults,...mode};
+ for(const key of ["cash","income","bail","rounds","speed","difficulty"])fields[key].value=String(cfg[key]);
+ fields.auctions.checked=cfg.auctions;
+ fields.jackpot.checked=cfg.jackpot;
+}
+function enterGame(mode){
+ store.hidden=true;
+ game.hidden=false;
+ window.scrollTo(0,0);
+ if(!s||mode)setup();
+ if(mode)fillMode(mode);
+ if(s)refresh();
+}
+$("playBase").onclick=()=>enterGame();
+$("backToStore").onclick=()=>{
+ clearTimeout(timer);
+ game.hidden=true;
+ store.hidden=false;
+ $("playBase").focus();
+};
+document.querySelectorAll("[data-mode]").forEach(btn=>btn.onclick=()=>enterGame(modes[btn.dataset.mode]));
+paintCover();
+
+
+const params=new URLSearchParams(location.search);
+const french=params.get("lang")==="fr";
+const tr=(en,fr)=>french?fr:en;
+function readData(k){
+ try{return JSON.parse(localStorage.getItem(k));}catch{return null;}
+}
+function writeData(k,data){
+ try{localStorage.setItem(k,JSON.stringify(data));}catch{}
+}
+function recordResult(id,won){
+ const k="tr-stats-"+id,stats=readData(k)||{};
+ writeData(k,{played:(Number(stats.played)||0)+1,wins:(Number(stats.wins)||0)+Number(won)});
+}
+const mini=$("mini"),cells=$("cells"),opponent=$("opponent");
+const level=document.createElement("select");
+level.setAttribute("aria-label",tr("Difficulty","Difficult�"));
+level.innerHTML='<option value="easy">'+tr("Easy","Facile")+'</option><option value="hard">'+tr("Hard","Difficile")+'</option>';
+opponent.after(level);
+opponent.options[0].textContent=tr("Play a bot","Contre un robot");
+opponent.options[1].textContent=tr("Two players","Deux joueurs");
+$("restart").textContent=tr("New round","Rejouer");
+$("leave").textContent=tr("All games","Tous les jeux");
+document.documentElement.lang=french?"fr":"en";
+let puzzle,grid,moves,side,finished;
+function neighbors(i){
+ const row=Math.floor(i/5),col=i%5;
+ return [i,row?i-5:null,row<4?i+5:null,col?i-1:null,col<4?i+1:null].filter(n=>n!==null);
+}
+function flip(i){for(const n of neighbors(i))grid[n]^=1;}
+function linesForBoard(){
+ const lines=[];
+ for(let i=0;i<25;i++){
+  for(const [dy,dx] of [[0,1],[1,0],[1,1],[1,-1]]){
+   const y=Math.floor(i/5)+3*dy,x=i%5+3*dx;
+   if(y<5&&x>=0&&x<5)lines.push([0,1,2,3].map(k=>i+k*(dy*5+dx)));
+  }
+ }
+ return lines;
+}
+const streaks=linesForBoard();
+function chooseCell(){
+ if(level.value==="easy"&&Math.random()<.45){
+  const free=grid.flatMap((v,i)=>v?[]:[i]);
+  return free[random(free.length)];
+ }
+ let best=-1,highest=-1;
+ for(let i=0;i<25;i++){
+  if(grid[i])continue;
+  let score=Math.random();
+  for(const line of streaks.filter(line=>line.includes(i))){
+   const mine=line.filter(n=>grid[n]===2).length;
+   const theirs=line.filter(n=>grid[n]===1).length;
+   if(!mine)score+=[1,3,20,1000][theirs];
+   if(!theirs)score+=[1,4,30,10000][mine];
+  }
+  if(score>highest){highest=score;best=i;}
+ }
+ return best;
+}
+function paintMini(){
+ const id=puzzle?"lights":"lines";
+ const stats=readData("tr-stats-"+id);
+ $("record").textContent=stats?tr("Wins ","Victoires ")+stats.wins+" / "+stats.played:"";
+ writeData("tr-round-"+id,{grid,moves,side,finished,level:level.value,opponent:opponent.value});
+ const name=side===1?"Gold ?":opponent.value==="cpu"?"Blue bot":"Blue x";
+ $("status").textContent=finished||(puzzle?"Lanterns lit "+grid.filter(Boolean).length+"/25 � Moves "+moves:name+" to play");
+ cells.style.gridTemplateColumns="repeat(5,1fr)";
+ if(french){
+  const winner=side===1?"Or":"Bleu";
+  $("status").textContent=finished?(puzzle?"Jardin illumin� en "+moves+" coups !":streaks.some(line=>line.every(n=>grid[n]===side))?winner+" gagne !":"Match nul"):puzzle?"Lanternes allum�es "+grid.filter(Boolean).length+"/25 � Coups "+moves:"Au tour de "+winner;
+ }
+ cells.innerHTML=grid.map((v,i)=>{
+  const symbol=puzzle?(v?"?":"�"):["","?","x"][v];
+  const state=puzzle?(v?"lit":"dark"):["empty","gold","blue"][v];
+  return '<button data-cell="'+i+'" aria-label="Row '+(Math.floor(i/5)+1)+', column '+(i%5+1)+', '+state+'" class="'+["","lit","second"][v]+'" '+(finished||(!puzzle&&v)?"disabled":"")+'>'+symbol+'</button>';
+ }).join("");
+}
+function startMini(mode,resume=false){
+ puzzle=mode==="lights";finished="";side=1;moves=0;
+ grid=Array(25).fill(puzzle?1:0);
+ if(puzzle){
+  for(const i of shuffle(Array.from({length:25},(_,i)=>i)).slice(0,level.value==="easy"?3:9))flip(i);
+  if(grid.every(Boolean))flip(12);
+ }
+ const saved=resume&&readData("tr-round-"+mode);
+ if(saved&&Array.isArray(saved.grid)&&saved.grid.length===25&&saved.grid.every(v=>Number.isInteger(v)&&v>=0&&v<=(puzzle?1:2))&&[1,2].includes(saved.side)){
+  grid=saved.grid;moves=Number(saved.moves)||0;side=saved.side;finished=String(saved.finished||"");
+  level.value=saved.level==="hard"?"hard":"easy";
+  opponent.value=saved.opponent==="friend"?"friend":"cpu";
+ }
+ store.hidden=true;mini.hidden=false;opponent.hidden=puzzle;
+ level.hidden=!puzzle&&opponent.value==="friend";
+ $("miniTitle").textContent=puzzle?"Lantern Grove":"Signal Lines";
+ $("instructions").textContent=puzzle?"Turn all 25 lanterns gold. Tapping one toggles it and the lanterns above, below, left and right. Tap again to undo that move.":"Choose an empty square. Connect four symbols horizontally, vertically or diagonally to win.";
+ if(french)$("instructions").textContent=puzzle?"Allumez les 25 lanternes. Chaque clic inverse la lanterne choisie et ses voisines directes. Cliquez � nouveau pour annuler ce coup.":"Alignez quatre symboles horizontalement, verticalement ou en diagonale.";
+ paintMini();window.scrollTo(0,0);
+}
+function place(i){
+ grid[i]=side;
+ if(streaks.some(line=>line.every(n=>grid[n]===side)))finished=side===1?"Gold wins!":opponent.value==="cpu"?"The blue bot wins!":"Blue wins!";
+ else if(grid.every(Boolean))finished="Draw. The board is full.";
+ else side=3-side;
+}
+cells.onclick=e=>{
+ const button=e.target.closest("[data-cell]");
+ if(!button||finished)return;
+ const i=Number(button.dataset.cell);
+ if(puzzle){
+  flip(i);moves++;
+  if(grid.every(Boolean))finished="Garden lit in "+moves+" moves!";
+ }else{
+  if(grid[i])return;
+  place(i);
+  if(!finished&&side===2&&opponent.value==="cpu")place(chooseCell());
+ }
+ if(finished)recordResult(puzzle?"lights":"lines",puzzle||side===1&&streaks.some(line=>line.every(n=>grid[n]===side)));
+ paintMini();
+ cells.children[i]?.focus({preventScroll:true});
+};
+$("restart").onclick=()=>startMini(puzzle?"lights":"lines");
+opponent.onchange=()=>startMini("lines");
+level.onchange=()=>startMini(puzzle?"lights":"lines");
+$("leave").onclick=$("backToStore").onclick=()=>location.href="index.html"+(french?"?lang=fr":"");
+document.querySelectorAll("[data-mini]").forEach(btn=>btn.onclick=()=>startMini(btn.dataset.mini));
+const gameId=params.get("game");
+if(gameId==="deed"){
+ if(french){
+  const labels={"All games":"Tous les jeux","Properties":"Propri�t�s","Players & tokens":"Joueurs et pions","Rules":"R�gles","Export save":"Exporter","Import save":"Importer","New game":"Nouvelle partie","Players":"Joueurs","Game log":"Historique","Quick Game preset":"Partie rapide","25 rounds, 2 Expert bots, and the Commons jackpot.":"25 tours, 2 robots experts et une cagnotte.","Local players":"Joueurs locaux","Bots":"Robots","Starting cash":"Capital initial","Gate income":"Revenu au d�part","Bail":"Caution","Round limit (0 = unlimited)":"Nombre de tours (0 = illimit�)","Bot difficulty":"Niveau des robots","Bot speed":"Vitesse des robots","Standard":"Normale","Slow":"Lente","Fast":"Rapide","Casual":"Facile","Auction declined deeds":"Vendre aux ench�res les propri�t�s refus�es","Commons jackpot from city fees":"Cagnotte financ�e par les taxes","Your name":"Votre nom","Board token":"Pion","Bot names and tokens":"Noms et pions des robots","Board names":"Noms des cases","Start game":"Commencer","Roll dice":"Lancer les d�s","Trade":"�changer","Manage deeds":"G�rer les titres","End turn":"Fin du tour","Buy deed":"Acheter","Pass on property":"Passer","Ready to roll.":"Lancez les d�s.","Close":"Fermer","Save changes":"Enregistrer","You can manage deeds before ending your turn.":"Vous pouvez g�rer vos titres avant de terminer votre tour.","Passing opens an auction. Bidding is optional.":"Une ench�re aura lieu si vous passez. La participation est facultative.","Passing leaves the deed available for another turn.":"Cette propri�t� restera disponible.","Continue to next roll":"Relancer","Place bid":"Ench�rir","Pass":"Passer"};
+  function translate(root){
+   if(root.nodeType===3){
+    const str=root.nodeValue.trim();
+    const translated=Object.hasOwn(labels,str)?labels[str]:str.replace(/^Buy (.+) for (.+)\?$/,"Acheter $1 pour $2 ?").replace(/['']s turn$/," � � vous de jouer");
+    if(translated!==str)root.nodeValue=root.nodeValue.replace(str,()=>translated);
+   }else if(root.nodeType===1&&!root.matches("script,style,textarea,input,[data-tile],#log")){
+    for(const child of root.childNodes)translate(child);
+   }
+  }
+  const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(translate)));
+  for(const node of [game,modal]){translate(node);observer.observe(node,{childList:true,subtree:true});}
+ }
+ enterGame();
+ if(!s){
+  modal.addEventListener("cancel",()=>{if(!s)$("backToStore").click();});
+ }
+}else if(gameId==="lines"||gameId==="lights")startMini(gameId,true);
+else location.replace("index.html");
+</script>
+</body></html>
+
