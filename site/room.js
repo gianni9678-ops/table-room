@@ -11,7 +11,7 @@ function write(key,value){
 const fr=read("tr-lang","en")==="fr";
 const t=(en,french)=>fr?french:en;
 const categories={all:t("All games","Tous"),star:t("Favorites","Favoris"),strategy:t("Strategy","Stratégie"),cards:t("Cards","Cartes"),dice:t("Dice","Dés"),puzzle:t("Puzzles","Casse-têtes"),property:t("Trading","Commerce")};
-let filter="all",sounds=read("tr-sound",false),audio,current,session=0;
+let filter="all",sounds=read("tr-sound",false),audio,current,lastSettings,roundTimer,session=0;
 const favorites=new Set(read("tr-favs",[]));
 const classics=[
  ["deed","Deed & District","Deed & District","property","Buy lots, negotiate trades and build up districts. Choose your rules or play a quick match.","Achetez, négociez et construisez des quartiers. Choisissez les règles ou jouez une partie rapide."],
@@ -43,35 +43,56 @@ function catalogue(){
   if(!words.every(word=>searchText.includes(word)))return;
   const item=document.createElement("article");
   item.className="game";
+  const resumable=hasSavedRound(g);
   const st=stats(g);
-  item.innerHTML=`<div class="art" aria-hidden="true" style="--tint:${hues[i%6]}"><span>${art[i]}</span></div><button class="star" aria-pressed="${favorites.has(g.id)}">${favorites.has(g.id)?"★":"☆"}</button><h3></h3><small></small><p></p><button class="primary">${t("Play","Jouer")}</button>`;
+  item.innerHTML=`<div class="art" aria-hidden="true" style="--tint:${hues[i%6]}"><span>${g.art||art[i]}</span></div><button class="star" aria-pressed="${favorites.has(g.id)}">${favorites.has(g.id)?"★":"☆"}</button><h3></h3><small></small><p></p><button class="primary">${t("Play","Jouer")}</button>`;
   item.querySelector("h3").textContent=titleOf(g);
   item.querySelector("p").textContent=rulesOf(g);
   item.querySelector("small").textContent=categories[g.category]+(st.played?" · "+st.wins+"/"+st.played+t(" wins"," victoires"):"");
   const star=item.querySelector(".star");
   star.setAttribute("aria-label",t("Favorite ","Favori ")+titleOf(g));
   star.onclick=()=>{if(favorites.has(g.id))favorites.delete(g.id);else favorites.add(g.id);write("tr-favs",[...favorites]);catalogue()};
-  item.querySelector(".primary").onclick=()=>openGame(g);
+  const play=item.querySelector(".primary");
+  play.onclick=()=>openGame(g);
+  if(resumable) {
+   play.textContent=t("Continue","Reprendre");
+   play.onclick=()=>openGame(g,true);
+   const settings=document.createElement("button");
+   settings.type="button";settings.textContent=t("Game options","Options");
+   settings.onclick=()=>openGame(g);
+   const actions=document.createElement("div");
+   actions.className="card-actions";
+   actions.append(play,settings);
+   item.append(actions);
+  }
   el("library").append(item);
  });
  if(!el("library").children.length)el("library").textContent=t("No games here yet. Try All games.","Aucun jeu ici. Essayez Tous.");
 }
-function openGame(g){
+function hasSavedRound(g){
+ if(!g.classic)return !!read("tr-save-"+g.id,null);
+ const saved=read(g.id==="deed"?"deed-district-v1":"tr-round-"+g.id,null);
+ return !!saved&&!saved.finished&&saved.phase!=="done";
+}
+function openGame(g,resume=false){
  if(g.classic){location.href="classics.html?game="+g.id+"&lang="+t("en","fr");return}
- current=g;session++;
+ current=g;session++;clearTimeout(roundTimer);
  el("lobby").hidden=true;el("play").hidden=false;
  el("gameTitle").textContent=titleOf(g);el("rules").textContent=rulesOf(g);
  el("options").hidden=false;el("players").hidden=!!g.solo;
  el("arena").replaceChildren();el("end").hidden=true;
  el("resume").hidden=!read("tr-save-"+g.id,null);
  window.scrollTo(0,0);
+ if(resume&&hasSavedRound(g))begin(true);
 }
-function begin(resume){
+function begin(resume,reuseSettings=false){
+ clearTimeout(roundTimer);
  const g=current,id=++session,key="tr-save-"+g.id;
  const past=resume?read(key,null):null;
- const settings=past?.settings||{names:[el("first").value,el("second").value],tokens:[el("one").value,el("two").value],bot:el("opponent").selectedIndex===0,hard:el("difficulty").selectedIndex===1};
+ const settings=past?.settings||(reuseSettings?lastSettings:null)||{names:[el("first").value,el("second").value],tokens:[el("one").value,el("two").value],bot:el("opponent").selectedIndex===0,hard:el("difficulty").selectedIndex===1};
  if(settings.tokens[0]===settings.tokens[1])settings.tokens[1]=settings.tokens[0]==="●"?"▲":"●";
- if(settings.bot&&!past)settings.names[1]=t("Bot","Robot");
+ if(settings.bot&&!past&&!reuseSettings)settings.names[1]=t("Bot","Robot");
+ lastSettings=settings;
  if(!past)write(key,null);
  el("options").hidden=true;el("end").hidden=true;
  const root=document.createElement("div");
@@ -79,26 +100,32 @@ function begin(resume){
  tools.className="round-tools";
  const reset=document.createElement("button");
  reset.textContent=t("Restart","Recommencer");
- reset.onclick=()=>{if(confirm(t("Start a fresh round?","Recommencer la partie ?")))begin(false)};
+ reset.onclick=()=>{if(confirm(t("Start a fresh round?","Recommencer la partie ?")))begin(false,true)};
+ const options=document.createElement("button");
+ options.textContent=t("Game options","Options");
+ options.onclick=()=>openGame(g);
+ const buttons=document.createElement("div");
+ buttons.className="card-actions";
+ buttons.append(options,reset);
  const elapsed=document.createElement("span");
  const started=Date.now()-(past?.elapsed||0);
  function tick(){
   const seconds=Math.floor((Date.now()-started)/1000);
   elapsed.textContent=Math.floor(seconds/60)+" min "+String(seconds%60).padStart(2,"0")+" s";
-  if(id===session)setTimeout(tick,1000);
+  if(id===session)roundTimer=setTimeout(tick,1000);
  }
  tick();
- tools.append(elapsed,reset);
+ tools.append(elapsed,buttons);
  el("arena").replaceChildren(tools,root);
  const active=()=>id===session;
  g.start({...settings,fr,root,active,sound,saved:past?.state??null,
  save(state){if(active())write(key,{settings,state,elapsed:Date.now()-started})},
- finish(winner){
+ finish(winner,{assisted=false}={}){
   if(!active())return;
-  session++;tick();write(key,null);
+  session++;clearTimeout(roundTimer);tick();write(key,null);
   const st=stats(g);st.played++;if(winner===0)st.wins++;
   const duration=Date.now()-started;
-  if(g.solo&&winner===0){
+  if(g.solo&&winner===0&&!assisted){
    const best=settings.hard?"bestHard":"bestEasy";
    st[best]=Math.min(st[best]??Infinity,duration);
    elapsed.textContent+=t(" · Best "," · Record ")+Math.floor(st[best]/1000)+" s";
@@ -127,9 +154,11 @@ function launch(){
  volume();el("sound").onclick=()=>{sounds=!sounds;write("tr-sound",sounds);volume();sound()};
  el("featured-title").textContent=titleOf(games[0]);
  el("featured").onclick=()=>openGame(games[0]);
- el("return").onclick=()=>{session++;el("play").hidden=true;el("lobby").hidden=false;catalogue()};
+ el("return").onclick=()=>{session++;clearTimeout(roundTimer);el("play").hidden=true;el("lobby").hidden=false;catalogue()};
  el("options").onsubmit=e=>{e.preventDefault();begin(false)};
- el("resume").onclick=()=>begin(true);el("again").onclick=()=>openGame(current);
+ el("resume").onclick=()=>begin(true);el("again").onclick=()=>begin(false,true);
+ el("result-settings").textContent=t("Game options","Options");
+ el("result-settings").onclick=()=>openGame(current);
  el("opponent").setAttribute("aria-label",t("Opponent","Adversaire"));
  el("difficulty").setAttribute("aria-label",t("Difficulty","Difficulté"));
  el("opponent").options[1].textContent=t("Same screen","Même écran");
