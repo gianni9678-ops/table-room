@@ -199,6 +199,7 @@
           setTimeout(()=>play(api.hard?best:possible[random(possible.length)]),550);
         }
       }
+      if(!s.over)api.save(s);
       paint();
     }});
   }
