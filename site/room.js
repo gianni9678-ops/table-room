@@ -10,7 +10,7 @@ function write(key,value){
 }
 const fr=read("tr-lang","en")==="fr";
 const t=(en,french)=>fr?french:en;
-const categories={all:t("All games","Tous"),star:t("Favorites","Favoris"),strategy:t("Strategy","Stratégie"),cards:t("Cards","Cartes"),dice:t("Dice","Dés"),puzzle:t("Puzzles","Casse-têtes"),property:t("Trading","Commerce")};
+const categories={all:t("All games","Tous"),saved:t("Saved games","Sauvegardes"),star:t("Favorites","Favoris"),strategy:t("Strategy","Stratégie"),cards:t("Cards","Cartes"),dice:t("Dice","Dés"),puzzle:t("Puzzles","Casse-têtes"),property:t("Trading","Commerce")};
 let filter="all",sounds=read("tr-sound",false),audio,current,lastSettings,roundTimer,session=0;
 const favorites=new Set(read("tr-favs",[]));
 const classics=[
@@ -38,7 +38,7 @@ function catalogue(){
  const art=["⚄ ⚂","● × ●","☀ ✧","❄ ◆","♣ ♣","▥ ▧","≈ ◆","⚀ ⚅","♠ ♡","☁ ◆","♢ ♣","◐ ◒","◈ ◇","✶ ✶","▤ ▥","● ◯","⁙ ⁙"];
  const hues=["#f4c97d","#a6d6ce","#f3b491","#bdd6ed","#c7dca8","#c6bde0"];
  games.forEach((g,i)=>{
-  if(filter==="star"?!favorites.has(g.id):filter!=="all"&&filter!==g.category)return;
+  if(filter==="saved"?!hasSavedRound(g):filter==="star"?!favorites.has(g.id):filter!=="all"&&filter!==g.category)return;
   const searchText=normalizeSearch([...gameNames[g.id],g.title,g.frTitle,categories[g.category]].join(" "));
   if(!words.every(word=>searchText.includes(word)))return;
   const item=document.createElement("article");
@@ -67,7 +67,19 @@ function catalogue(){
   }
   el("library").append(item);
  });
- if(!el("library").children.length)el("library").textContent=t("No games here yet. Try All games.","Aucun jeu ici. Essayez Tous.");
+ if(!el("library").children.length){
+  const panel=document.createElement("div"),note=document.createElement("p"),reset=document.createElement("button");
+  panel.style.gridColumn="1 / -1";
+  note.setAttribute("role","status");
+  note.textContent=words.length?t("No matches. Try another name or clear your filters.","Aucun résultat. Essayez un autre nom ou effacez les filtres."):
+   filter==="saved"?t("No saved games on this device yet.","Aucune partie sauvegardée sur cet appareil."):
+   t("Tap a star to add a favorite.","Touchez une étoile pour ajouter un favori.");
+  reset.type="button";
+  reset.textContent=t("Show all games","Voir tous les jeux");
+  reset.onclick=()=>{el("search").value="";el("filters").firstElementChild.click();el("search").focus()};
+  panel.append(note,reset);
+  el("library").append(panel);
+ }
 }
 function hasSavedRound(g){
  if(!g.classic)return !!read("tr-save-"+g.id,null);
