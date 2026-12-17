@@ -1,0 +1,171 @@
+(() => {
+  const games = [
+    {
+      id: "frostwalk", title: "Frostwalk", frTitle: "Pas de glace", size: 5,
+      rules: "Move your marker to a glowing tile, including diagonally. The ice you leave cracks forever. Trap your rival to win.",
+      frRules: "D�placez votre pion sur une case lumineuse, m�me en diagonale. La glace c�de derri�re vous. Bloquez votre rival pour gagner."
+    },
+    {
+      id: "orchards", title: "Orchard Claim", frTitle: "Les vergers", size: 5,
+      rules: "Expand from your corner by claiming a numbered plot next to your land, horizontally or vertically. Boxed in? Pick any free plot. Highest harvest total wins.",
+      frRules: "Depuis votre coin, prenez une parcelle voisine � l'horizontale ou � la verticale. Si vous �tes bloqu�, choisissez une case libre. La plus grande r�colte gagne."
+    },
+    {
+      id: "skyworks", title: "Skyworks", frTitle: "Tours jumelles", size: 6,
+      rules: "Build on a lit foundation in any column. Gain 1 point for each of your touching neighbors, including diagonals. Score 2 extra on a rooftop. Most points wins.",
+      frRules: "Construisez sur une case lumineuse. Chaque voisin de votre couleur vaut 1 point, m�me en diagonale. Un toit rapporte 2 points de plus. Le meilleur score gagne."
+    },
+    {
+      id: "riverlink", title: "Riverlink", frTitle: "Les deux rives", size: 5,
+      rules: "Claim any free crossing. Gold connects top to bottom, blue connects left to right. Link horizontally, vertically or along the ? and ? diagonals. First bridge wins.",
+      frRules: "Prenez une case libre. Reliez le haut et le bas en or, la gauche et la droite en bleu. Les liens suivent les rang�es, les colonnes et les diagonales ? et ?. Le premier pont gagne."
+    }
+  ];
+  const css = `
+    .tactic-wrap{width:min(100%,460px);margin:auto}
+    .tactic-wrap .tactic-grid{display:grid;gap:4px;padding:9px;border-radius:14px;background:#162e37}
+    .tactic-grid button{border:1px solid #52656c;min-width:0;border-radius:9px;font:bold clamp(14px,4vw,25px)/1 system-ui;aspect-ratio:1;padding:0;color:#f5fbef;background:#28434c;position:relative}
+    .tactic-grid button:disabled{opacity:1;cursor:default}
+    .tactic-grid button:not(:disabled){border-color:#98dbcc;background:#345b60;cursor:pointer}
+    .tactic-grid button:not(:disabled):hover,.tactic-grid button:focus-visible{background:#3b756b;outline:2px solid #fff}
+    .tactic-grid button[data-side="0"]{background:#ffca70;color:#382701}
+    .tactic-grid button[data-side="1"]{background:#91dafb;color:#0d354f}
+    .tactic-grid button[data-side="2"]{background:#0e2027;color:#788c91}
+    .tactic-grid button[data-last]{box-shadow:inset 0 0 0 3px #fff;animation:tactic-pop .25s ease-out}
+    @keyframes tactic-pop{from{transform:scale(.86)}to{transform:scale(1)}}
+    @media(prefers-reduced-motion:reduce){.tactic-grid button[data-last]{animation:none}}
+    .tactic-wrap .riverlink{border-block:5px solid #ffca70;border-inline:5px solid #91dafb}
+    .tactic-wrap .tactic-tally{display:flex;gap:6px;margin:10px 0}
+    .tactic-tally span{flex:1;overflow-wrap:anywhere;text-align:center;border-radius:8px;padding:8px;background:#ffca70;color:#382701;font-weight:700}
+    .tactic-tally span+span{background:#91dafb;color:#0d354f}
+    .tactic-wrap p{font-weight:700;text-align:center}
+  `;
+  function engine(game) {
+    const n = game.size, count = n*n;
+    const frost = game.id === "frostwalk", farm = game.id === "orchards";
+    const tower = game.id === "skyworks", bridge = game.id === "riverlink";
+    const ids = Array.from({length:count}, (_,i)=>i);
+    const row = i => Math.floor(i/n), col = i => i%n;
+    const neighbors = ids.map(i=>ids.filter(j=>{
+      const dx = col(i)-col(j), dy = row(i)-row(j);
+      if(i===j || Math.abs(dx)>1 || Math.abs(dy)>1)return false;
+      if(farm)return dx*dy===0;
+      return !bridge || dx*dy<=0;
+    }));
+    function initial(){
+      const cells = ids.map(()=>-1), yields = ids.map(()=>1+Math.floor(Math.random()*5));
+      if(frost || farm){
+        cells[0]=0;
+        cells[count-1]=1;
+      }
+      for(let i=0;i<count/2;i++)yields[count-i-1]=yields[i];
+      yields[Math.floor(count/2)]=7;
+      return {cells,yields,side:0,last:-1,scores:[0,0]};
+    }
+    function moves(state){
+      const {cells,side}=state;
+      const empty = ids.filter(i=>cells[i]===-1);
+      if(tower)return empty.filter(i=>i+n>=count || cells[i+n]!==-1);
+      if(bridge)return empty;
+      const adjacent=empty.filter(i=>neighbors[i].some(j=>cells[j]===side));
+      return farm && !adjacent.length ? empty : adjacent;
+    }
+    function play(state,i){
+      const {side}=state, cells=state.cells.slice(), scores=state.scores.slice();
+      if(frost)cells[cells.indexOf(side)]=2;
+      if(farm)scores[side]+=state.yields[i];
+      if(tower)scores[side]+=neighbors[i].filter(j=>cells[j]===side).length+(row(i)===0?2:0);
+      cells[i]=side;
+      return {...state,side:1-side,last:i,cells,scores};
+    }
+    function distance(state,side){
+      const costs=ids.map(()=>Infinity);
+      const axis=side===0?row:col;
+      const cost=i=>state.cells[i]===side?0:state.cells[i]===-1?1:Infinity;
+      const queue=ids.filter(i=>axis(i)===0);
+      for(const i of queue)costs[i]=cost(i);
+      for(const i of queue){
+        for(const j of neighbors[i]){
+          const next=costs[i]+cost(j);
+          if(next<costs[j]){costs[j]=next;queue.push(j);}
+        }
+      }
+      return Math.min(...ids.filter(i=>axis(i)===n-1).map(i=>costs[i]));
+    }
+    function result(state){
+      if(bridge && distance(state,1-state.side)===0)return 1-state.side;
+      if(moves(state).length)return null;
+      if(frost)return 1-state.side;
+      const [a,b]=state.scores;
+      return a===b?-1:a>b?0:1;
+    }
+    function rate(state,side){
+      const winner=result(state);
+      if(winner!==null)return winner===-1?0:winner===side?10000:-10000;
+      if(bridge)return distance(state,1-side)-distance(state,side);
+      if(frost)return moves({...state,side}).length-moves({...state,side:1-side}).length;
+      return state.scores[side]-state.scores[1-side];
+    }
+    function choose(state,hard){
+      const options=moves(state);
+      if(!hard && Math.random()<.55)return options[Math.floor(Math.random()*options.length)];
+      let best=-Infinity,pick;
+      for(const i of options){
+        const next=play(state,i);
+        let score=rate(next,state.side);
+        if(hard && result(next)===null){
+          const replies=moves(next).map(j=>rate(play(next,j),state.side));
+          score=.1*score+Math.min(...replies);
+        }
+        score+=Math.random()*.05;
+        if(score>best){best=score;pick=i;}
+      }
+      return pick;
+    }
+    return {initial,moves,play,result,choose,n,farm,tower,bridge,row,col};
+  }
+  function start(api,game){
+    const model=engine(game);
+    const {root,names,tokens,fr}=api;
+    let state=api.saved || model.initial();
+    root.innerHTML='<style>'+css+'</style><div class="tactic-wrap"><div class="tactic-tally"><span></span><span></span></div><p role="status"></p><div class="tactic-grid"></div></div>';
+    const grid=root.querySelector(".tactic-grid");
+    grid.classList.add(game.id);
+    grid.style.gridTemplateColumns="repeat("+model.n+",minmax(0,1fr))";
+    function take(i){
+      if(!api.active() || !model.moves(state).includes(i))return;
+      state=model.play(state,i);
+      api.sound();
+      draw();
+    }
+    function draw(){
+      const winner=model.result(state), auto=api.bot && state.side===1;
+      const available=model.moves(state);
+      root.querySelectorAll(".tactic-tally span").forEach((el,i)=>{
+        const detail=model.bridge?(i?" ":" "):model.tower||model.farm?" � "+state.scores[i]:"";
+        el.textContent=tokens[i]+" "+names[i]+detail;
+      });
+      root.querySelector("p").textContent=winner!==null?(winner<0?(fr?"�galit�":"Draw"):names[winner]+(fr?" gagne !":" wins!")):
+        (fr?"Au tour de ":"Turn � ")+names[state.side];
+      grid.replaceChildren();
+      state.cells.forEach((owner,i)=>{
+        const button=document.createElement("button");
+        button.type="button";
+        button.dataset.side=String(owner);
+        if(state.last===i)button.dataset.last="";
+        const marker=owner===2?"x":owner>=0?tokens[owner]:model.farm?state.yields[i]:available.includes(i)?"�":"";
+        button.textContent=marker;
+        button.setAttribute("aria-label",(model.row(i)+1)+", "+(model.col(i)+1)+" "+marker);
+        button.disabled=winner!==null || auto || !available.includes(i);
+        button.onclick=()=>take(i);
+        grid.append(button);
+      });
+      if(winner!==null){api.finish(winner);return;}
+      api.save(state);
+      if(auto)setTimeout(()=>{if(api.active())take(model.choose(state,api.hard));},380);
+    }
+    draw();
+  }
+  for(const game of games)registerGame({...game,category:"strategy",start:api=>start(api,game)});
+})();
+
