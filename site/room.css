@@ -31,3 +31,19 @@ footer{margin:40px auto;padding:24px 0;border-top:1px solid #ced4ca;gap:20px;fon
 dialog{max-width:min(90vw,430px);border:0;border-radius:14px;color:#1a3930}
 @media(max-width:620px){.hero{grid-template-columns:1fr}.table{display:none}.bar input{width:100%}header button{font-size:13px;padding:7px}.logo{font-size:22px}}
 @media(prefers-reduced-motion:no-preference){.game,#arena{animation:arrive .24s ease-out}@keyframes arrive{from{opacity:.4;transform:translateY(6px)}}}
+.round-tools,.duel-score{display:flex;justify-content:space-between;align-items:center;background:#e3ecde;color:#184738;padding:10px 15px;border-radius:12px;margin:12px 0;font-weight:700}
+.duel-score{background:#193f38;color:white;justify-content:center;white-space:pre-wrap}
+.duel-board{display:grid;gap:4px;padding:10px;background:#184b40;border-radius:14px;margin:16px auto}
+.duel-board.disks{grid-template-columns:repeat(8,1fr);max-width:500px}
+.duel-board button{min-width:0;padding:0;aspect-ratio:1;font-size:clamp(15px,4vw,26px);color:#183733;background:#fff9e8;border-radius:50%}
+.duel-board button:disabled{opacity:1;background:#34685c;border-color:#417466}
+.duel-board button.gold{background:#ffcf6d}.duel-board button.blue{background:#ade1ff}
+.duel-board.pits{grid-template-columns:repeat(8,1fr);background:#734732}
+.pits .bank{grid-row:1/3;aspect-ratio:auto;border-radius:30px;background:#fff2ce!important}
+.pits [data-slot="13"]{grid-column:1}.pits [data-slot="6"]{grid-column:8}
+.pits button:not(:disabled){box-shadow:inset 0 0 0 3px white}
+#arena .suggestion{outline:4px solid #dc592c!important;outline-offset:-4px;opacity:1}
+.duel-board .last{box-shadow:0 0 0 2px white}
+.recent-turns{font-size:14px;padding:0;list-style:none;color:#315549}
+.recent-turns li{border-bottom:1px solid #cdd7cb;padding:5px}
+.recent-turns li:first-child{font-weight:700}
