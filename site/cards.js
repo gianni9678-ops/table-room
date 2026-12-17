@@ -73,7 +73,7 @@
       rules:"Place each die into one of your four vaults. Each vault holds two dice. The first scores nothing. The second scores their sum, doubled for a pair or a sum of seven. Highest score after eight dice each wins.",
       frRules:"Placez chaque dé dans un de vos quatre coffres. Le deuxième dé d’un coffre rapporte la somme des deux dés. Une paire ou un total de 7 double les points. Le meilleur score après huit dés chacun gagne.",
       init:()=>({roll:die(),vaults:[[0,0,0,0],[0,0,0,0]],count:0}),
-      view(s,t){return ["⚀⚁⚂⚃⚄⚅"[s.roll],t("Die","Dé")+" "+(1+Math.floor(s.count/2))+"/8 · "+t("Choose a vault","Choisissez un coffre")];},
+      view(s,t){return ["⚀⚁⚂⚃⚄⚅"[s.roll-1],t("Die","Dé")+" "+(1+Math.floor(s.count/2))+"/8 · "+t("Choose a vault","Choisissez un coffre")];},
       actions(s,t){
         return s.vaults[s.turn].map((v,i)=>{
           const gain=v>0?(s.roll+v)*(v===s.roll||s.roll+v===7?2:1):0;
