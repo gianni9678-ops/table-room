@@ -28,17 +28,19 @@ function sound(){
  volume.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.13);
  tone.connect(volume).connect(audio.destination);tone.start();tone.stop(audio.currentTime+.14);
 }
-const titleOf=g=>t(g.title,g.frTitle);
+const titleOf=g=>t(...gameNames[g.id]);
+const normalizeSearch=value=>value.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
 const rulesOf=g=>t(g.rules,g.frRules);
 const stats=g=>read("tr-stats-"+g.id,{played:0,wins:0});
 function catalogue(){
- const query=el("search").value.trim().toLowerCase();
+ const words=normalizeSearch(el("search").value.trim()).split(/\s+/).filter(Boolean);
  el("library").replaceChildren();
  const art=["⚄ ⚂","● × ●","☀ ✧","❄ ◆","♣ ♣","▥ ▧","≈ ◆","⚀ ⚅","♠ ♡","☁ ◆","♢ ♣","◐ ◒","◈ ◇","✶ ✶","▤ ▥","● ◯","⁙ ⁙"];
  const hues=["#f4c97d","#a6d6ce","#f3b491","#bdd6ed","#c7dca8","#c6bde0"];
  games.forEach((g,i)=>{
   if(filter==="star"?!favorites.has(g.id):filter!=="all"&&filter!==g.category)return;
-  if(![g.title,g.frTitle,categories[g.category]].join(" ").toLowerCase().includes(query))return;
+  const searchText=normalizeSearch([...gameNames[g.id],g.title,g.frTitle,categories[g.category]].join(" "));
+  if(!words.every(word=>searchText.includes(word)))return;
   const item=document.createElement("article");
   item.className="game";
   const st=stats(g);
@@ -123,6 +125,7 @@ function launch(){
  el("lang").onclick=()=>{write("tr-lang",t("fr","en"));location.href="index.html"};
  function volume(){el("sound").textContent=sounds?t("Sound on","Son activé"):t("Sound off","Son coupé")}
  volume();el("sound").onclick=()=>{sounds=!sounds;write("tr-sound",sounds);volume();sound()};
+ el("featured-title").textContent=titleOf(games[0]);
  el("featured").onclick=()=>openGame(games[0]);
  el("return").onclick=()=>{session++;el("play").hidden=true;el("lobby").hidden=false;catalogue()};
  el("options").onsubmit=e=>{e.preventDefault();begin(false)};
