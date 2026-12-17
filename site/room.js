@@ -34,7 +34,7 @@ const stats=g=>read("tr-stats-"+g.id,{played:0,wins:0});
 function catalogue(){
  const query=el("search").value.trim().toLowerCase();
  el("library").replaceChildren();
- const art=["⚄ ⚂","● × ●","☀ ✧","❄ ◆","♣ ♣","▥ ▧","≈ ◆","⚀ ⚅","♠ ♡","☁ ◆","♢ ♣","◐ ◒","◈ ◇","✶ ✶","▤ ▥"];
+ const art=["⚄ ⚂","● × ●","☀ ✧","❄ ◆","♣ ♣","▥ ▧","≈ ◆","⚀ ⚅","♠ ♡","☁ ◆","♢ ♣","◐ ◒","◈ ◇","✶ ✶","▤ ▥","● ◯","⁙ ⁙"];
  const hues=["#f4c97d","#a6d6ce","#f3b491","#bdd6ed","#c7dca8","#c6bde0"];
  games.forEach((g,i)=>{
   if(filter==="star"?!favorites.has(g.id):filter!=="all"&&filter!==g.category)return;
@@ -72,14 +72,35 @@ function begin(resume){
  if(settings.bot&&!past)settings.names[1]=t("Bot","Robot");
  if(!past)write(key,null);
  el("options").hidden=true;el("end").hidden=true;
- const root=document.createElement("div");el("arena").replaceChildren(root);
+ const root=document.createElement("div");
+ const tools=document.createElement("div");
+ tools.className="round-tools";
+ const reset=document.createElement("button");
+ reset.textContent=t("Restart","Recommencer");
+ reset.onclick=()=>{if(confirm(t("Start a fresh round?","Recommencer la partie ?")))begin(false)};
+ const elapsed=document.createElement("span");
+ const started=Date.now()-(past?.elapsed||0);
+ function tick(){
+  const seconds=Math.floor((Date.now()-started)/1000);
+  elapsed.textContent=Math.floor(seconds/60)+" min "+String(seconds%60).padStart(2,"0")+" s";
+  if(id===session)setTimeout(tick,1000);
+ }
+ tick();
+ tools.append(elapsed,reset);
+ el("arena").replaceChildren(tools,root);
  const active=()=>id===session;
  g.start({...settings,fr,root,active,sound,saved:past?.state??null,
- save(state){if(active())write(key,{settings,state})},
+ save(state){if(active())write(key,{settings,state,elapsed:Date.now()-started})},
  finish(winner){
   if(!active())return;
-  session++;write(key,null);
+  session++;tick();write(key,null);
   const st=stats(g);st.played++;if(winner===0)st.wins++;
+  const duration=Date.now()-started;
+  if(g.solo&&winner===0){
+   const best=settings.hard?"bestHard":"bestEasy";
+   st[best]=Math.min(st[best]??Infinity,duration);
+   elapsed.textContent+=t(" · Best "," · Record ")+Math.floor(st[best]/1000)+" s";
+  }
   write("tr-stats-"+g.id,st);
   el("result").textContent=g.solo?(winner===0?t("Puzzle solved!","Défi réussi !"):t("Round over","Manche terminée")):winner===-1?t("Draw","Égalité"):settings.names[winner]+t(" wins!"," gagne !");
   el("end").hidden=false;sound();

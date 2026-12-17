@@ -576,8 +576,11 @@ function renderTurn(){
  const draw=s.draw??(s.dispatch==null?null:{type:"card",index:s.dispatch});
  const pile=draw?piles[draw.type]:null;
  const dispatch=pile?`<div class="dispatch-card ${draw.type}"><span aria-hidden="true">${pile.icon}</span><div><small>${pile.name} card</small>${esc(pile.cards[draw.index][0])}</div></div>`:"";
+ const progress=owned(p.id).filter(i=>board[i].type==="lot"&&complete(i,p.id));
+ const sets=new Set(progress.map(i=>board[i].g)).size;
+ const summary='<p class="turn-location">'+(french?"Valeur nette ":"Net worth ")+cash(worth(p))+" · "+sets+(french?" quartiers complets":" complete districts")+"</p>";
  const location=s.phase==="auction"||s.phase==="done"?"":`<p class="turn-location">${esc(label(p.pos))}${p.bot?" · Bot is playing":""}</p>`;
- $("turn").innerHTML=`<small>Round ${Math.min(s.round,s.cfg.rounds||s.round)}${s.cfg.rounds?" / "+s.cfg.rounds:""}${s.cfg.jackpot?" · Commons "+cash(s.pot):""}</small><h2>${title}</h2>${location}${dispatch}<p>${prompt}</p><div class="actions">${actions}</div>`;
+ $("turn").innerHTML=`<small>Round ${Math.min(s.round,s.cfg.rounds||s.round)}${s.cfg.rounds?" / "+s.cfg.rounds:""}${s.cfg.jackpot?" · Commons "+cash(s.pot):""}</small><h2>${title}</h2>${location}${s.phase==="done"||s.phase==="auction"?"":summary}${dispatch}<p>${prompt}</p><div class="actions">${actions}</div>`;
 }
 function refresh(){
  clearTimeout(timer);if(!s)return;
@@ -787,6 +790,7 @@ function chooseCell(){
  return best;
 }
 function paintMini(){
+ undoMove.disabled=!priorMove||!!finished;
  const id=puzzle?"lights":"lines";
  const stats=readData("tr-stats-"+id);
  $("record").textContent=stats?tr("Wins ","Victoires ")+stats.wins+" / "+stats.played:"";
@@ -804,7 +808,9 @@ function paintMini(){
   return '<button data-cell="'+i+'" aria-label="Row '+(Math.floor(i/5)+1)+', column '+(i%5+1)+', '+state+'" class="'+["","lit","second"][v]+'" '+(finished||(!puzzle&&v)?"disabled":"")+'>'+symbol+'</button>';
  }).join("");
 }
+let priorMove=null;
 function startMini(mode,resume=false){
+ priorMove=null;
  puzzle=mode==="lights";finished="";side=1;moves=0;
  grid=Array(25).fill(puzzle?1:0);
  if(puzzle){
@@ -834,6 +840,7 @@ cells.onclick=e=>{
  const button=e.target.closest("[data-cell]");
  if(!button||finished)return;
  const i=Number(button.dataset.cell);
+ priorMove={grid:grid.slice(),side,moves};
  if(puzzle){
   flip(i);moves++;
   if(grid.every(Boolean))finished="Garden lit in "+moves+" moves!";
@@ -851,6 +858,15 @@ opponent.onchange=()=>startMini("lines");
 level.onchange=()=>startMini(puzzle?"lights":"lines");
 $("leave").onclick=$("backToStore").onclick=()=>location.href="index.html"+(french?"?lang=fr":"");
 document.querySelectorAll("[data-mini]").forEach(btn=>btn.onclick=()=>startMini(btn.dataset.mini));
+const undoMove=document.createElement("button");
+undoMove.textContent=french?"Annuler le tour":"Undo turn";
+undoMove.onclick=()=>{
+ if(!priorMove||finished)return;
+ ({grid,side,moves}=priorMove);
+ priorMove=null;
+ paintMini();
+};
+$("restart").after(undoMove);
 const gameId=params.get("game");
 if(gameId==="deed"){
  if(french){

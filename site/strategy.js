@@ -132,6 +132,13 @@
     const grid=root.querySelector(".tactic-grid");
     grid.classList.add(game.id);
     grid.style.gridTemplateColumns="repeat("+model.n+",minmax(0,1fr))";
+    const assist=document.createElement("button");
+    assist.textContent=fr?"Suggérer un coup":"Suggest move";
+    assist.onclick=()=>{
+      const pick=model.choose(state,true);
+      grid.children[pick].classList.add("suggestion");
+    };
+    root.querySelector(".tactic-wrap").append(assist);
     function take(i){
       if(!api.active() || !model.moves(state).includes(i))return;
       state=model.play(state,i);
@@ -141,12 +148,14 @@
     function draw(){
       const winner=model.result(state), auto=api.bot && state.side===1;
       const available=model.moves(state);
+      assist.disabled=auto||winner!==null;
       root.querySelectorAll(".tactic-tally span").forEach((el,i)=>{
         const detail=model.bridge?(i?" ↔":" ↕"):model.tower||model.farm?" · "+state.scores[i]:"";
         el.textContent=tokens[i]+" "+names[i]+detail;
       });
       root.querySelector("p").textContent=winner!==null?(winner<0?(fr?"Égalité":"Draw"):names[winner]+(fr?" gagne !":" wins!")):
         (fr?"Au tour de ":"Turn · ")+names[state.side];
+      if(winner===null)root.querySelector("p").textContent+=" · "+available.length+(fr?" coups possibles":" legal moves");
       grid.replaceChildren();
       state.cells.forEach((owner,i)=>{
         const button=document.createElement("button");

@@ -88,6 +88,7 @@
           button(found||open?signs[v]:"?",found||open?null:()=>reveal(i),found?"on":open?"tip":"")
             .setAttribute("aria-label",t("Tile ","Tuile ")+(i+1)+(found||open?" "+signs[v]:""));
         });
+        if(s.open.length===2)button(t("Hide pair","Masquer la paire"),()=>{s.open=[];draw();},"",true);
         if(s.found.length===2*n)finish(true,t("All pairs found!","Toutes les paires trouvées !"));
         else if(!s.left)finish(false,t("Out of turns.","Plus de tours."));
       }
@@ -116,6 +117,7 @@
         }
         button(t("Undo","Annuler"),s.guess.length?()=>{s.guess.pop();draw();}:null,"",true);
         button(t("Check","Vérifier"),s.guess.length===length?check:null,"on",true);
+        button(t("Clear guess","Effacer"),s.guess.length?()=>{s.guess=[];draw();}:null,"",true);
         for(const row of s.past){
           const line=document.createElement("div");
           line.textContent=row.guess+"  ·  "+row.exact+t(" exact"," bien placés")+"  ·  "+row.other+t(" misplaced"," mal placés");
@@ -155,6 +157,11 @@
           for(const v of s.tiles.slice(i*n,i*n+n))button(signs[v],null,i===v?"tip":"");
         }
         button(t("Undo","Annuler"),s.history.length?()=>{shift(s.history.pop(),true);draw();}:null,"",true);
+        button(t("Highlight misplaced tiles","Repérer les erreurs"),()=>{
+          const target=s.tiles.map((_,i)=>Math.floor(i/n));
+          const buttons=document.querySelectorAll(".pz-grid button");
+          if(buttons.length===(n+1)**2)s.tiles.forEach((v,i)=>{if(v!==target[i])buttons[n+2+i+Math.floor(i/n)].classList.add("suggestion")});
+        },"",true);
         button(t("Reset","Réinitialiser"),()=>{s.tiles=s.original.slice();s.history=[];draw();},"",true);
         if(solved())finish(true,t("Rows aligned in ","Rangées alignées en ")+s.history.length+t(" moves!"," coups !"));
       }
@@ -192,6 +199,11 @@
             .setAttribute("aria-label",t("Square ","Case ")+(i+1)+(posts.includes(i)?t(" post "," poste ")+label:""));
         }
         button(t("Undo","Annuler"),s.path.length>1?undo:null,"",true);
+        button(t("Back to last post","Dernier poste"),s.path.length>1?()=>{
+          s.path.pop();
+          while(s.path.length>1&&!posts.includes(s.path.at(-1)))s.path.pop();
+          draw();
+        }:null,"",true);
         button(t("Reset","Réinitialiser"),()=>{s.path=[s.route[0]];draw();},"",true);
         if(s.path.length===total)finish(true,t("All posts connected!","Tous les postes reliés !"));
       }
