@@ -3,22 +3,22 @@
     {
       id: "frostwalk", title: "Frostwalk", frTitle: "Pas de glace", size: 5,
       rules: "Move your marker to a glowing tile, including diagonally. The ice you leave cracks forever. Trap your rival to win.",
-      frRules: "D�placez votre pion sur une case lumineuse, m�me en diagonale. La glace c�de derri�re vous. Bloquez votre rival pour gagner."
+      frRules: "Déplacez votre pion sur une case lumineuse, même en diagonale. La glace cède derrière vous. Bloquez votre rival pour gagner."
     },
     {
       id: "orchards", title: "Orchard Claim", frTitle: "Les vergers", size: 5,
       rules: "Expand from your corner by claiming a numbered plot next to your land, horizontally or vertically. Boxed in? Pick any free plot. Highest harvest total wins.",
-      frRules: "Depuis votre coin, prenez une parcelle voisine � l'horizontale ou � la verticale. Si vous �tes bloqu�, choisissez une case libre. La plus grande r�colte gagne."
+      frRules: "Depuis votre coin, prenez une parcelle voisine à l’horizontale ou à la verticale. Si vous êtes bloqué, choisissez une case libre. La plus grande récolte gagne."
     },
     {
       id: "skyworks", title: "Skyworks", frTitle: "Tours jumelles", size: 6,
       rules: "Build on a lit foundation in any column. Gain 1 point for each of your touching neighbors, including diagonals. Score 2 extra on a rooftop. Most points wins.",
-      frRules: "Construisez sur une case lumineuse. Chaque voisin de votre couleur vaut 1 point, m�me en diagonale. Un toit rapporte 2 points de plus. Le meilleur score gagne."
+      frRules: "Construisez sur une case lumineuse. Chaque voisin de votre couleur vaut 1 point, même en diagonale. Un toit rapporte 2 points de plus. Le meilleur score gagne."
     },
     {
       id: "riverlink", title: "Riverlink", frTitle: "Les deux rives", size: 5,
-      rules: "Claim any free crossing. Gold connects top to bottom, blue connects left to right. Link horizontally, vertically or along the ? and ? diagonals. First bridge wins.",
-      frRules: "Prenez une case libre. Reliez le haut et le bas en or, la gauche et la droite en bleu. Les liens suivent les rang�es, les colonnes et les diagonales ? et ?. Le premier pont gagne."
+      rules: "Claim any free crossing. Gold connects top to bottom, blue connects left to right. Link horizontally, vertically or along the ↗ and ↙ diagonals. First bridge wins.",
+      frRules: "Prenez une case libre. Reliez le haut et le bas en or, la gauche et la droite en bleu. Les liens suivent les rangées, les colonnes et les diagonales ↗ et ↙. Le premier pont gagne."
     }
   ];
   const css = `
@@ -142,18 +142,18 @@
       const winner=model.result(state), auto=api.bot && state.side===1;
       const available=model.moves(state);
       root.querySelectorAll(".tactic-tally span").forEach((el,i)=>{
-        const detail=model.bridge?(i?" ":" "):model.tower||model.farm?" � "+state.scores[i]:"";
+        const detail=model.bridge?(i?" ↔":" ↕"):model.tower||model.farm?" · "+state.scores[i]:"";
         el.textContent=tokens[i]+" "+names[i]+detail;
       });
-      root.querySelector("p").textContent=winner!==null?(winner<0?(fr?"�galit�":"Draw"):names[winner]+(fr?" gagne !":" wins!")):
-        (fr?"Au tour de ":"Turn � ")+names[state.side];
+      root.querySelector("p").textContent=winner!==null?(winner<0?(fr?"Égalité":"Draw"):names[winner]+(fr?" gagne !":" wins!")):
+        (fr?"Au tour de ":"Turn · ")+names[state.side];
       grid.replaceChildren();
       state.cells.forEach((owner,i)=>{
         const button=document.createElement("button");
         button.type="button";
         button.dataset.side=String(owner);
         if(state.last===i)button.dataset.last="";
-        const marker=owner===2?"x":owner>=0?tokens[owner]:model.farm?state.yields[i]:available.includes(i)?"�":"";
+        const marker=owner===2?"×":owner>=0?tokens[owner]:model.farm?state.yields[i]:available.includes(i)?"·":"";
         button.textContent=marker;
         button.setAttribute("aria-label",(model.row(i)+1)+", "+(model.col(i)+1)+" "+marker);
         button.disabled=winner!==null || auto || !available.includes(i);
@@ -168,4 +168,3 @@
   }
   for(const game of games)registerGame({...game,category:"strategy",start:api=>start(api,game)});
 })();
-

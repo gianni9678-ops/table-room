@@ -155,16 +155,16 @@ body{background:radial-gradient(ellipse at top left,#373257 0,#24233e 35%,#111d3
 <body>
 <div id="storefront" class="store">
  <header class="store-nav">
-  <a class="store-logo" href="#home" aria-label="Table Room home"><span aria-hidden="true">?</span> Table Room</a>
+  <a class="store-logo" href="#home" aria-label="Table Room home"><span aria-hidden="true">▦</span> Table Room</a>
   <nav aria-label="Store navigation"><a href="#quick">Games</a><a href="#modes">Game modes</a></nav>
  </header>
  <main id="home">
   <section class="store-hero" id="games" aria-labelledby="game-title">
    <div class="store-intro">
-    <p class="store-meta">PROPERTY TRADING � 2-6 PLAYERS</p>
+    <p class="store-meta">PROPERTY TRADING · 2–6 PLAYERS</p>
     <h1 id="game-title">Deed &amp;<br>District</h1>
     <p class="store-description">Build a district, make a deal, and outbid your friends. Play on one screen with friends or take on the bots.</p>
-    <button type="button" class="store-primary" id="playBase">Play free <span aria-hidden="true">?</span></button>
+    <button type="button" class="store-primary" id="playBase">Play free <span aria-hidden="true">↗</span></button>
    </div>
    <div class="store-display"><div id="storeCover" class="store-cover" aria-hidden="true"></div></div>
   </section>
@@ -177,16 +177,16 @@ body{background:radial-gradient(ellipse at top left,#373257 0,#24233e 35%,#111d3
     <p>Try three setups with different starting budgets, payouts, and rules.</p>
    </div>
    <div class="store-modes">
-    <article><span class="mode-icon" aria-hidden="true">?</span><h3>Fast Market</h3><p>Start with more cash. Highest net worth wins after 15 rounds.</p><button type="button" data-mode="fast">Try Fast Market</button></article>
-    <article><span class="mode-icon" aria-hidden="true">?</span><h3>Tight Budget</h3><p>Start with $850 and earn $125 at City Gate. Every bid counts.</p><button type="button" data-mode="tight">Try Tight Budget</button></article>
-    <article><span class="mode-icon" aria-hidden="true">?</span><h3>Jackpot District</h3><p>City fees build a Commons jackpot. Land there to collect it.</p><button type="button" data-mode="jackpot">Try Jackpot District</button></article>
+    <article><span class="mode-icon" aria-hidden="true">↯</span><h3>Fast Market</h3><p>Start with more cash. Highest net worth wins after 15 rounds.</p><button type="button" data-mode="fast">Try Fast Market</button></article>
+    <article><span class="mode-icon" aria-hidden="true">◇</span><h3>Tight Budget</h3><p>Start with $850 and earn $125 at City Gate. Every bid counts.</p><button type="button" data-mode="tight">Try Tight Budget</button></article>
+    <article><span class="mode-icon" aria-hidden="true">✦</span><h3>Jackpot District</h3><p>City fees build a Commons jackpot. Land there to collect it.</p><button type="button" data-mode="jackpot">Try Jackpot District</button></article>
    </div>
   </section>
  </main>
  <aside class="ad-placement store-ad" data-ad-placement="lobby" aria-label="Lobby ad placement" hidden></aside>
- <footer class="store-footer">Table Room � <a href="privacy.html">Privacy &amp; storage</a></footer>
+ <footer class="store-footer">Table Room · <a href="privacy.html">Privacy &amp; storage</a></footer>
 </div>
-<section id="mini" hidden class="store"><div class="shorts"><button id="leave"> All games</button><h1 id="miniTitle"></h1><p id="instructions"></p><div class="mini-actions"><select id="opponent" aria-label="Opponent"><option value="cpu">Play a bot</option><option value="friend">Two players</option></select><button id="restart">New round</button></div><h3 id="status" aria-live="polite"></h3><div id="cells"></div><p id="record"></p></div></section><div id="gameView" hidden><header class="top"><div class="brand">Deed &amp; District</div><nav class="toolbar"><button id="backToStore">All games</button><button id="properties">Properties</button><button id="names">Players &amp; tokens</button><button id="rules">Rules</button><button id="save">Export save</button><button id="load">Import save</button><button id="setup">New game</button><input id="file" type="file" accept=".json" hidden></nav></header>
+<section id="mini" hidden class="store"><div class="shorts"><button id="leave">← All games</button><h1 id="miniTitle"></h1><p id="instructions"></p><div class="mini-actions"><select id="opponent" aria-label="Opponent"><option value="cpu">Play a bot</option><option value="friend">Two players</option></select><button id="restart">New round</button></div><h3 id="status" aria-live="polite"></h3><div id="cells"></div><p id="record"></p></div></section><div id="gameView" hidden><header class="top"><div class="brand">Deed &amp; District</div><nav class="toolbar"><button id="backToStore">All games</button><button id="properties">Properties</button><button id="names">Players &amp; tokens</button><button id="rules">Rules</button><button id="save">Export save</button><button id="load">Import save</button><button id="setup">New game</button><input id="file" type="file" accept=".json" hidden></nav></header>
 <main class="frame"><section class="board" id="board" aria-label="Game board"></section><aside class="game-sidebar"><section class="panel" id="turn" aria-live="polite"></section><section class="panel"><h2>Players</h2><div id="players"></div></section><section class="panel"><h2>Game log</h2><ol class="log" id="log"></ol></section></aside></main><aside id="resultsAd" class="ad-placement results-ad" data-ad-placement="results" aria-label="Results ad placement" hidden></aside></div><dialog id="modal"></dialog>
 <script>
 "use strict";
@@ -200,7 +200,7 @@ const groups=[
   ["Park", "#60d6a1", 325, 165, ["Willow Square","Lake Crescent","Cedar Park"]],
   ["Skyline", "#9fa6fb", 390, 190, ["Crown Tower","Skyline Point"]]
 ];
-const icons={start:"?",card:"?",tax:"$",hub:"?",utility:"?",jail:"?",park:"?",send:"?"};
+const icons={start:"↻",card:"✦",tax:"$",hub:"⇆",utility:"ϟ",jail:"▣",park:"◇",send:"↪"};
 function deed(g,n){const [district,color,base,build,names]=groups[g];const price=base+n*10;const rent=Math.round(price*.085);return {name:names[n],type:"lot",g,district,color,price,build,rents:[rent,rent*4,rent*10,rent*19,rent*28,rent*39]};}
 const tile=(name,type,price=0)=>({name,type,price});
 const board=[
@@ -227,8 +227,8 @@ const fundCards=[
  ["A street market refund pays you $55","cash",55]
 ];
 const piles={
- card:{name:"Chance",icon:"?",cards,field:"deck",description:"Unexpected events can move your token, award cash, or send you to custody."},
- fund:{name:"Community Fund",icon:"?",cards:fundCards,field:"fundDeck",description:"Neighborhood events can award cash, charge fees, or give you a release pass."}
+ card:{name:"Chance",icon:"✦",cards,field:"deck",description:"Unexpected events can move your token, award cash, or send you to custody."},
+ fund:{name:"Community Fund",icon:"▣",cards:fundCards,field:"fundDeck",description:"Neighborhood events can award cash, charge fees, or give you a release pass."}
 };
 function drawCard(type,depth){
  const pile=piles[type],p=me();
@@ -266,8 +266,8 @@ function showPile(type){
 
 
 const tokenIcons=[
- ["?","Circle"],["","Triangle"],["�","Square"],["?","Diamond"],["?","Star"],["?","Cross"],
- ["?","Moon"],["?","Flag"],["?","Bolt"],["","Heart"],["?","Flower"],["?","Pentagon"]
+ ["●","Circle"],["▲","Triangle"],["■","Square"],["◆","Diamond"],["★","Star"],["✚","Cross"],
+ ["☾","Moon"],["⚑","Flag"],["⚡","Bolt"],["♥","Heart"],["✿","Flower"],["⬟","Pentagon"]
 ];
 const tokenChoice=p=>p.icon??p.id;
 function tokenField(field,name="",allowAuto=false){
@@ -283,7 +283,7 @@ function assignTokens(selections){
 }
 function tokenBadge(p,onBoard=false){
  const [glyph,title]=tokenIcons[tokenChoice(p)];
- return `<span class="dot token-icon" ${onBoard?`data-token="${p.id}"`:""} title="${esc(p.name+" � "+title)}" style="--token:${colors[p.id]}" aria-hidden="true">${glyph}</span>`;
+ return `<span class="dot token-icon" ${onBoard?`data-token="${p.id}"`:""} title="${esc(p.name+" · "+title)}" style="--token:${colors[p.id]}" aria-hidden="true">${glyph}</span>`;
 }
 
 const colors=["#ffbd6d","#a6e1d1","#eda6c7","#aabaff","#f3e78e","#f3a89f"];
@@ -407,7 +407,7 @@ function trade(from,to,give,take,pay,ask,check=true){
  take.forEach(i=>s.assets[i].owner=from.id);
  const line=(p,ids,amount)=>p.name+" gave "+[...ids.map(label),...(amount>0?[cash(amount)]:[])].join(" + ");
  const exchanges=[give.length||net>0?line(from,give,net):"",take.length||net<0?line(to,take,-net):""].filter(Boolean);
- log("Trade: "+exchanges.join(" � ")+".");
+ log("Trade: "+exchanges.join(" · ")+".");
  return "";
 }
 
@@ -426,7 +426,7 @@ function nameField(field,title,name,placeholder=""){
 function showPlayerNames(){
  if(!s){setup();return;}
  const inputs=s.players.map((p,i)=>{
-  const title=!p.bot&&i===0?"Your name":p.bot?"Bot � "+(i+1):"Local player � "+(i+1);
+  const title=!p.bot&&i===0?"Your name":p.bot?"Bot · "+(i+1):"Local player · "+(i+1);
   return `<div class="name-seat">${nameField("seat"+p.id,title,p.name)}${tokenField("icon"+p.id,tokenChoice(p))}</div>`;
  }).join("");
  openDialog(`<h2>Players &amp; tokens</h2><form id="renamePlayers"><div class="settings">${inputs}</div><p class="err" id="tokenError" role="alert"></p><div class="actions"><button class="primary">Save changes</button>${closeButton()}</div></form>`);
@@ -499,7 +499,7 @@ function directory(filter=null){
  const sections=filter===null?deedSections:[deedSections[filter]];
  const listing=sections.map(section=>deedGroup(section,section.ids.map(i=>{
   const a=s.assets[i],owner=a.owner===null?"Available":s.players[a.owner].name;
-  const condition=a.mort?" � Mortgaged":a.level===5?" � Tower":a.level?" � Level "+a.level:"";
+  const condition=a.mort?" · Mortgaged":a.level===5?" · Tower":a.level?" · Level "+a.level:"";
   return `<button class="deed-row" data-deed="${i}"><span><span class="deed-name">${esc(label(i))}</span><small>${esc(owner)}${condition}</small></span>${a.owner===null?`<strong>${cash(board[i].price)}</strong>`:""}</button>`;
  }).join(""))).join("");
  openDialog(`<h2>${filter===null?"Properties":sections[0].name+" properties"}</h2><div class="directory-grid">${listing}</div><div class="actions">${filter===null?"":'<button data-directory>All properties</button>'}${closeButton()}</div>`);
@@ -509,7 +509,7 @@ function directory(filter=null){
 
 const diceFaces=[[],[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
 function diceFace(n){
- return n?`<div class="die" aria-hidden="true">${diceFaces[n].map(p=>`<span class="pip" style="grid-area:${Math.ceil(p/3)}/${(p-1)%3+1}"></span>`).join("")}</div>`:'<div class="die empty" aria-hidden="true">-</div>';
+ return n?`<div class="die" aria-hidden="true">${diceFaces[n].map(p=>`<span class="pip" style="grid-area:${Math.ceil(p/3)}/${(p-1)%3+1}"></span>`).join("")}</div>`:'<div class="die empty" aria-hidden="true">–</div>';
 }
 function animateMove(visual){
  if(!visual||typeof matchMedia!=="function"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -557,11 +557,11 @@ function renderBoard(){
 const action=(name,verb,primary=false,disabled=false)=>`<button data-act="${name}" class="${primary?"primary":""}" ${disabled?"disabled":""}>${verb}</button>`;
 function renderTurn(){
  
- const p=me();let title=esc(p.name)+"'s turn",prompt="",actions="";
- if(s.phase==="done"){const w=s.players[s.winner];title=esc(w.name)+" wins";prompt=live().slice().sort((a,b)=>worth(b)-worth(a)).map(q=>esc(q.name)+" � "+cash(worth(q))).join("<br>");actions=action("setup","New game",true);}
- else if(s.phase==="auction"){const a=s.pending,q=bidder(),min=minimum(a);title="Auction � "+esc(label(a.i));prompt=`${esc(q.name)} to bid � ${a.price?"Current bid "+cash(a.price):"Opening bid "+cash(min)}`;if(!q.bot)actions=`<label>Bid amount<input id="bid" aria-label="Bid amount" type="number" min="${min}" max="${q.cash}" value="${min}"></label>`+action("bid","Place bid",true,q.cash<min)+action("pass","Pass");}
+ const p=me();let title=esc(p.name)+"’s turn",prompt="",actions="";
+ if(s.phase==="done"){const w=s.players[s.winner];title=esc(w.name)+" wins";prompt=live().slice().sort((a,b)=>worth(b)-worth(a)).map(q=>esc(q.name)+" · "+cash(worth(q))).join("<br>");actions=action("setup","New game",true);}
+ else if(s.phase==="auction"){const a=s.pending,q=bidder(),min=minimum(a);title="Auction · "+esc(label(a.i));prompt=`${esc(q.name)} to bid · ${a.price?"Current bid "+cash(a.price):"Opening bid "+cash(min)}`;if(!q.bot)actions=`<label>Bid amount<input id="bid" aria-label="Bid amount" type="number" min="${min}" max="${q.cash}" value="${min}"></label>`+action("bid","Place bid",true,q.cash<min)+action("pass","Pass");}
  else {
-  if(s.phase==="roll"){prompt=p.jail?`In custody � attempt ${p.jail} of 3`:"Ready to roll.";actions=action("roll",p.jail?"Roll for doubles":"Roll dice",true);if(p.jail)actions+=action("bail","Pay "+cash(s.cfg.bail),false,p.cash<s.cfg.bail)+(p.passes?action("release","Use release pass"):"");}
+  if(s.phase==="roll"){prompt=p.jail?`In custody · attempt ${p.jail} of 3`:"Ready to roll.";actions=action("roll",p.jail?"Roll for doubles":"Roll dice",true);if(p.jail)actions+=action("bail","Pay "+cash(s.cfg.bail),false,p.cash<s.cfg.bail)+(p.passes?action("release","Use release pass"):"");}
   if(s.phase==="buy"){
    const i=p.pos;
    const passHint=s.cfg.auctions?"Passing opens an auction. Bidding is optional.":"Passing leaves the deed available for another turn.";
@@ -576,20 +576,20 @@ function renderTurn(){
  const draw=s.draw??(s.dispatch==null?null:{type:"card",index:s.dispatch});
  const pile=draw?piles[draw.type]:null;
  const dispatch=pile?`<div class="dispatch-card ${draw.type}"><span aria-hidden="true">${pile.icon}</span><div><small>${pile.name} card</small>${esc(pile.cards[draw.index][0])}</div></div>`:"";
- const location=s.phase==="auction"||s.phase==="done"?"":`<p class="turn-location">${esc(label(p.pos))}${p.bot?" � Bot is playing":""}</p>`;
- $("turn").innerHTML=`<small>Round ${Math.min(s.round,s.cfg.rounds||s.round)}${s.cfg.rounds?" / "+s.cfg.rounds:""}${s.cfg.jackpot?" � Commons "+cash(s.pot):""}</small><h2>${title}</h2>${location}${dispatch}<p>${prompt}</p><div class="actions">${actions}</div>`;
+ const location=s.phase==="auction"||s.phase==="done"?"":`<p class="turn-location">${esc(label(p.pos))}${p.bot?" · Bot is playing":""}</p>`;
+ $("turn").innerHTML=`<small>Round ${Math.min(s.round,s.cfg.rounds||s.round)}${s.cfg.rounds?" / "+s.cfg.rounds:""}${s.cfg.jackpot?" · Commons "+cash(s.pot):""}</small><h2>${title}</h2>${location}${dispatch}<p>${prompt}</p><div class="actions">${actions}</div>`;
 }
 function refresh(){
  clearTimeout(timer);if(!s)return;
  resolveExit();renderBoard();animateMove(rollVisual);rollVisual=null;renderTurn();
- $("players").innerHTML=s.players.map(p=>`<div class="player ${p.id===s.current?"active":""} ${p.out?"out":""}" style="--player-accent:${colors[p.id]}">${tokenBadge(p)}<strong>${esc(p.name)}</strong><small>${p.out?"Bankrupt":(p.bot?"Bot":"Local")+" � "+owned(p.id).length+" deeds"}</small><span>${cash(p.cash)}</span></div>`).join("");
+ $("players").innerHTML=s.players.map(p=>`<div class="player ${p.id===s.current?"active":""} ${p.out?"out":""}" style="--player-accent:${colors[p.id]}">${tokenBadge(p)}<strong>${esc(p.name)}</strong><small>${p.out?"Bankrupt":(p.bot?"Bot":"Local")+" · "+owned(p.id).length+" deeds"}</small><span>${cash(p.cash)}</span></div>`).join("");
  $("log").innerHTML=s.log.map(x=>`<li>${esc(x)}</li>`).join("");
  try{localStorage.setItem(key,JSON.stringify(s));}catch{}
  if(!modal.open&&s.phase!=="done"&&(s.phase==="auction"?bidder().bot:me().bot)){timer=setTimeout(()=>{if(modal.open)return;botStep();refresh();},s.cfg.speed);}
 }
 function showDeed(i,back=null){
  const b=board[i],a=s.assets[i];const details={start:"Collect gate income when you pass or reach this space moving forward.",card:"Draw a Chance card and follow its instructions.",fund:"Draw a Community Fund card and follow its instructions.",jail:"You are visiting unless a space or card sends you here.",park:s.cfg.jackpot?"Collect the current Commons jackpot.":"A free space.",send:"Move directly to custody without collecting gate income.",tax:"Pay the city fee."};
- openDialog(`${b.color?`<div class="deed-heading" style="--district:${b.color}">${b.district} district</div>`:""}<h2>${esc(label(i))}</h2><p>${b.type==="lot"?"Property deed":b.type==="hub"?"Transit deed":b.type==="utility"?"Utility deed":details[b.type]}</p>${b.price?`<p>${b.type==="tax"?"Fee":"Price"} ${cash(b.price)}${a.owner!==null?" � Owned by "+esc(s.players[a.owner].name)+(a.mort?" � Mortgaged":""):""}</p>`:""}${b.type==="lot"?`<p>A complete district doubles unimproved rent. Build cost ${cash(b.build)} per level.</p><div>${b.rents.map((n,l)=>`<div class="asset"><span>${l===0?"Base rent":l===5?"Tower rent":"Level "+l+" rent"}</span><b>${cash(n)}</b></div>`).join("")}</div>`:b.type==="hub"?"<p>Rent by junctions owned: $25, $60, $130.</p>":b.type==="utility"?"<p>Rent is 4x the dice total, or 10x if both utilities are owned.</p>":""}<div class="actions">${back?'<button data-back>Back to properties</button>':""}${closeButton()}</div>`);
+ openDialog(`${b.color?`<div class="deed-heading" style="--district:${b.color}">${b.district} district</div>`:""}<h2>${esc(label(i))}</h2><p>${b.type==="lot"?"Property deed":b.type==="hub"?"Transit deed":b.type==="utility"?"Utility deed":details[b.type]}</p>${b.price?`<p>${b.type==="tax"?"Fee":"Price"} ${cash(b.price)}${a.owner!==null?" · Owned by "+esc(s.players[a.owner].name)+(a.mort?" · Mortgaged":""):""}</p>`:""}${b.type==="lot"?`<p>A complete district doubles unimproved rent. Build cost ${cash(b.build)} per level.</p><div>${b.rents.map((n,l)=>`<div class="asset"><span>${l===0?"Base rent":l===5?"Tower rent":"Level "+l+" rent"}</span><b>${cash(n)}</b></div>`).join("")}</div>`:b.type==="hub"?"<p>Rent by junctions owned: $25, $60, $130.</p>":b.type==="utility"?"<p>Rent is 4× the dice total, or 10× if both utilities are owned.</p>":""}<div class="actions">${back?'<button data-back>Back to properties</button>':""}${closeButton()}</div>`);
  if(back)modal.querySelector("[data-back]").onclick=back;
 }
 function showAssets(){
@@ -601,7 +601,7 @@ function showAssets(){
   const rows=ids.map(i=>{const a=s.assets[i],b=board[i],canSpend=s.phase!=="debt";return `<div class="asset"><span><b>${esc(label(i))}</b><br><small>${a.mort?"Mortgaged":a.level===5?"Tower":a.level?"Level "+a.level:"Unimproved"}</small></span><div class="actions">${[["Build",b.build,canSpend&&buildAllowed(i)&&p.cash>=b.build],["Sell level",Math.floor(b.build/2),sellAllowed(i)],["Mortgage",mortgageValue(i),canMortgage(i)],["Redeem",redeemCost(i),canSpend&&a.mort&&p.cash>=redeemCost(i)]].filter((_,j)=>j>1||b.type==="lot").map(([op,price,able])=>`<button data-manage="${op}" data-index="${i}" ${able?"":"disabled"}>${op} ${cash(price)}</button>`).join("")}</div></div>`;}).join("");
   return deedGroup(section,rows,"managed-group");
  }).join("");
- openDialog(`<h2>Manage deeds</h2><p>${esc(p.name)} � ${cash(p.cash)}</p>${contents}<p>${closeButton()}</p>`);
+ openDialog(`<h2>Manage deeds</h2><p>${esc(p.name)} · ${cash(p.cash)}</p>${contents}<p>${closeButton()}</p>`);
  modal.querySelectorAll("[data-manage]").forEach(btn=>btn.onclick=()=>{manage(Number(btn.dataset.index),btn.dataset.manage);refresh();showAssets();});
 }
 
@@ -619,13 +619,13 @@ function showTrade(){
   const q=target(),{give,take,pay,ask}=offer();
   const assets=tradeAssets(from,q,give,take);
   const result=tradeOutcome(from,q,assets,pay-ask);
-  const estimate=(name,gain)=>`<dt>${esc(name)}</dt><dd class="${gain<0?"loss":"gain"}">${gain<0?"-":gain>0?"+":""}${cash(Math.abs(gain))}</dd>`;
+  const estimate=(name,gain)=>`<dt>${esc(name)}</dt><dd class="${gain<0?"loss":"gain"}">${gain<0?"−":gain>0?"+":""}${cash(Math.abs(gain))}</dd>`;
   $("tradePreview").innerHTML=`<strong>Estimated change in value</strong><dl>${estimate(from.name,result.fromGain)}${estimate(q.name,result.toGain)}</dl><small>Includes cash, mortgage costs, and the value of building a full district.</small>${result.reason?`<small>${esc(result.reason)}</small>`:""}`;
   $("balanceTrade").disabled=!give.length&&!take.length;
  }
  function fields(){
   const q=target();
-  const picks=(p,k)=>tradable(p.id).map(i=>`<label><input type="checkbox" name="${k}" value="${i}"><span>${esc(label(i))} � ${cash(board[i].price)}${s.assets[i].mort?" � Mortgaged":""}</span></label>`).join("")||'<small>No transferable deeds</small>';
+  const picks=(p,k)=>tradable(p.id).map(i=>`<label><input type="checkbox" name="${k}" value="${i}"><span>${esc(label(i))} · ${cash(board[i].price)}${s.assets[i].mort?" · Mortgaged":""}</span></label>`).join("")||'<small>No transferable deeds</small>';
   $("tradeFields").innerHTML=`<div class="settings"><div class="trade-side"><h3>You give</h3><div class="checklist">${picks(from,"give")}</div><label>Cash offered<input name="pay" type="number" min="0" max="${from.cash}" value="0" required></label></div><div class="trade-side receive"><h3>You receive</h3><div class="checklist">${picks(q,"take")}</div><label>Cash requested<input name="ask" type="number" min="0" max="${q.cash}" value="0" required></label></div></div>`;
   preview();
  }
@@ -742,7 +742,7 @@ function recordResult(id,won){
 }
 const mini=$("mini"),cells=$("cells"),opponent=$("opponent");
 const level=document.createElement("select");
-level.setAttribute("aria-label",tr("Difficulty","Difficult�"));
+level.setAttribute("aria-label",tr("Difficulty","Difficulté"));
 level.innerHTML='<option value="easy">'+tr("Easy","Facile")+'</option><option value="hard">'+tr("Hard","Difficile")+'</option>';
 opponent.after(level);
 opponent.options[0].textContent=tr("Play a bot","Contre un robot");
@@ -791,15 +791,15 @@ function paintMini(){
  const stats=readData("tr-stats-"+id);
  $("record").textContent=stats?tr("Wins ","Victoires ")+stats.wins+" / "+stats.played:"";
  writeData("tr-round-"+id,{grid,moves,side,finished,level:level.value,opponent:opponent.value});
- const name=side===1?"Gold ?":opponent.value==="cpu"?"Blue bot":"Blue x";
- $("status").textContent=finished||(puzzle?"Lanterns lit "+grid.filter(Boolean).length+"/25 � Moves "+moves:name+" to play");
+ const name=side===1?"Gold ●":opponent.value==="cpu"?"Blue bot":"Blue ×";
+ $("status").textContent=finished||(puzzle?"Lanterns lit "+grid.filter(Boolean).length+"/25 · Moves "+moves:name+" to play");
  cells.style.gridTemplateColumns="repeat(5,1fr)";
  if(french){
   const winner=side===1?"Or":"Bleu";
-  $("status").textContent=finished?(puzzle?"Jardin illumin� en "+moves+" coups !":streaks.some(line=>line.every(n=>grid[n]===side))?winner+" gagne !":"Match nul"):puzzle?"Lanternes allum�es "+grid.filter(Boolean).length+"/25 � Coups "+moves:"Au tour de "+winner;
+  $("status").textContent=finished?(puzzle?"Jardin illuminé en "+moves+" coups !":streaks.some(line=>line.every(n=>grid[n]===side))?winner+" gagne !":"Match nul"):puzzle?"Lanternes allumées "+grid.filter(Boolean).length+"/25 · Coups "+moves:"Au tour de "+winner;
  }
  cells.innerHTML=grid.map((v,i)=>{
-  const symbol=puzzle?(v?"?":"�"):["","?","x"][v];
+  const symbol=puzzle?(v?"☀":"·"):["","●","×"][v];
   const state=puzzle?(v?"lit":"dark"):["empty","gold","blue"][v];
   return '<button data-cell="'+i+'" aria-label="Row '+(Math.floor(i/5)+1)+', column '+(i%5+1)+', '+state+'" class="'+["","lit","second"][v]+'" '+(finished||(!puzzle&&v)?"disabled":"")+'>'+symbol+'</button>';
  }).join("");
@@ -821,7 +821,7 @@ function startMini(mode,resume=false){
  level.hidden=!puzzle&&opponent.value==="friend";
  $("miniTitle").textContent=puzzle?"Lantern Grove":"Signal Lines";
  $("instructions").textContent=puzzle?"Turn all 25 lanterns gold. Tapping one toggles it and the lanterns above, below, left and right. Tap again to undo that move.":"Choose an empty square. Connect four symbols horizontally, vertically or diagonally to win.";
- if(french)$("instructions").textContent=puzzle?"Allumez les 25 lanternes. Chaque clic inverse la lanterne choisie et ses voisines directes. Cliquez � nouveau pour annuler ce coup.":"Alignez quatre symboles horizontalement, verticalement ou en diagonale.";
+ if(french)$("instructions").textContent=puzzle?"Allumez les 25 lanternes. Chaque clic inverse la lanterne choisie et ses voisines directes. Cliquez à nouveau pour annuler ce coup.":"Alignez quatre symboles horizontalement, verticalement ou en diagonale.";
  paintMini();window.scrollTo(0,0);
 }
 function place(i){
@@ -854,11 +854,11 @@ document.querySelectorAll("[data-mini]").forEach(btn=>btn.onclick=()=>startMini(
 const gameId=params.get("game");
 if(gameId==="deed"){
  if(french){
-  const labels={"All games":"Tous les jeux","Properties":"Propri�t�s","Players & tokens":"Joueurs et pions","Rules":"R�gles","Export save":"Exporter","Import save":"Importer","New game":"Nouvelle partie","Players":"Joueurs","Game log":"Historique","Quick Game preset":"Partie rapide","25 rounds, 2 Expert bots, and the Commons jackpot.":"25 tours, 2 robots experts et une cagnotte.","Local players":"Joueurs locaux","Bots":"Robots","Starting cash":"Capital initial","Gate income":"Revenu au d�part","Bail":"Caution","Round limit (0 = unlimited)":"Nombre de tours (0 = illimit�)","Bot difficulty":"Niveau des robots","Bot speed":"Vitesse des robots","Standard":"Normale","Slow":"Lente","Fast":"Rapide","Casual":"Facile","Auction declined deeds":"Vendre aux ench�res les propri�t�s refus�es","Commons jackpot from city fees":"Cagnotte financ�e par les taxes","Your name":"Votre nom","Board token":"Pion","Bot names and tokens":"Noms et pions des robots","Board names":"Noms des cases","Start game":"Commencer","Roll dice":"Lancer les d�s","Trade":"�changer","Manage deeds":"G�rer les titres","End turn":"Fin du tour","Buy deed":"Acheter","Pass on property":"Passer","Ready to roll.":"Lancez les d�s.","Close":"Fermer","Save changes":"Enregistrer","You can manage deeds before ending your turn.":"Vous pouvez g�rer vos titres avant de terminer votre tour.","Passing opens an auction. Bidding is optional.":"Une ench�re aura lieu si vous passez. La participation est facultative.","Passing leaves the deed available for another turn.":"Cette propri�t� restera disponible.","Continue to next roll":"Relancer","Place bid":"Ench�rir","Pass":"Passer"};
+  const labels={"All games":"Tous les jeux","Properties":"Propriétés","Players & tokens":"Joueurs et pions","Rules":"Règles","Export save":"Exporter","Import save":"Importer","New game":"Nouvelle partie","Players":"Joueurs","Game log":"Historique","Quick Game preset":"Partie rapide","25 rounds, 2 Expert bots, and the Commons jackpot.":"25 tours, 2 robots experts et une cagnotte.","Local players":"Joueurs locaux","Bots":"Robots","Starting cash":"Capital initial","Gate income":"Revenu au départ","Bail":"Caution","Round limit (0 = unlimited)":"Nombre de tours (0 = illimité)","Bot difficulty":"Niveau des robots","Bot speed":"Vitesse des robots","Standard":"Normale","Slow":"Lente","Fast":"Rapide","Casual":"Facile","Auction declined deeds":"Vendre aux enchères les propriétés refusées","Commons jackpot from city fees":"Cagnotte financée par les taxes","Your name":"Votre nom","Board token":"Pion","Bot names and tokens":"Noms et pions des robots","Board names":"Noms des cases","Start game":"Commencer","Roll dice":"Lancer les dés","Trade":"Échanger","Manage deeds":"Gérer les titres","End turn":"Fin du tour","Buy deed":"Acheter","Pass on property":"Passer","Ready to roll.":"Lancez les dés.","Close":"Fermer","Save changes":"Enregistrer","You can manage deeds before ending your turn.":"Vous pouvez gérer vos titres avant de terminer votre tour.","Passing opens an auction. Bidding is optional.":"Une enchère aura lieu si vous passez. La participation est facultative.","Passing leaves the deed available for another turn.":"Cette propriété restera disponible.","Continue to next roll":"Relancer","Place bid":"Enchérir","Pass":"Passer"};
   function translate(root){
    if(root.nodeType===3){
     const str=root.nodeValue.trim();
-    const translated=Object.hasOwn(labels,str)?labels[str]:str.replace(/^Buy (.+) for (.+)\?$/,"Acheter $1 pour $2 ?").replace(/['']s turn$/," � � vous de jouer");
+    const translated=Object.hasOwn(labels,str)?labels[str]:str.replace(/^Buy (.+) for (.+)\?$/,"Acheter $1 pour $2 ?").replace(/['’]s turn$/," · à vous de jouer");
     if(translated!==str)root.nodeValue=root.nodeValue.replace(str,()=>translated);
    }else if(root.nodeType===1&&!root.matches("script,style,textarea,input,[data-tile],#log")){
     for(const child of root.childNodes)translate(child);
@@ -875,4 +875,3 @@ if(gameId==="deed"){
 else location.replace("index.html");
 </script>
 </body></html>
-

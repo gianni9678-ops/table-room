@@ -8,7 +8,7 @@
     }
     return items;
   }
-  const signs = ["?","?","","?","?","","","?","?","","?","?"];
+  const signs = ["◆","●","▲","★","☀","♣","♥","✚","☂","♫","✿","☾"];
   function game(id,title,frTitle,rules,frRules,play){
     registerGame({id,title,frTitle,rules,frRules,solo:true,category:"puzzle",start(api){
       const t=(en,fr)=>api.fr?fr:en;
@@ -64,7 +64,7 @@
   }
   game("twin-orbit","Twin Orbit","Orbites jumelles",
     "Reveal two tiles at a time. Match every pair before your turns run out. After a miss, choose a new tile to hide the previous pair.",
-    "Retourne deux tuiles � la fois. Trouve toutes les paires avant la fin des tours. Apr�s une erreur, choisis une autre tuile pour cacher les deux pr�c�dentes.",
+    "Retourne deux tuiles à la fois. Trouve toutes les paires avant la fin des tours. Après une erreur, choisis une autre tuile pour cacher les deux précédentes.",
     ({t,show,button,finish,initial,save,hard})=>{
       const n=hard?12:8;
       const s=initial??{deck:mix([...range(n),...range(n)]),found:[],open:[],left:hard?22:18};
@@ -82,21 +82,21 @@
       }
       function draw(){
         save(s);
-        show(n===8?4:6,t("Pairs ","Paires ")+s.found.length/2+"/"+n+" � "+t("Turns left ","Tours restants ")+s.left);
+        show(n===8?4:6,t("Pairs ","Paires ")+s.found.length/2+"/"+n+" · "+t("Turns left ","Tours restants ")+s.left);
         s.deck.forEach((v,i)=>{
           const found=s.found.includes(i),open=s.open.includes(i);
           button(found||open?signs[v]:"?",found||open?null:()=>reveal(i),found?"on":open?"tip":"")
             .setAttribute("aria-label",t("Tile ","Tuile ")+(i+1)+(found||open?" "+signs[v]:""));
         });
-        if(s.found.length===2*n)finish(true,t("All pairs found!","Toutes les paires trouv�es !"));
+        if(s.found.length===2*n)finish(true,t("All pairs found!","Toutes les paires trouvées !"));
         else if(!s.left)finish(false,t("Out of turns.","Plus de tours."));
       }
       draw();
     });
 
-  game("vault-echo","Vault Echo","�cho du coffre",
+  game("vault-echo","Vault Echo","Écho du coffre",
     "Find the secret sequence of different symbols. Each guess reports how many are in the right spot and how many belong elsewhere.",
-    "Trouve la suite secr�te de symboles diff�rents. Chaque essai indique combien sont � la bonne place et combien sont mal plac�s.",
+    "Trouve la suite secrète de symboles différents. Chaque essai indique combien sont à la bonne place et combien sont mal placés.",
     ({t,show,button,finish,initial,save,hard,history})=>{
       const pool=signs.slice(0,hard?7:6),length=hard?5:4;
       const s=initial??{secret:mix(pool.slice()).slice(0,length),guess:[],past:[]};
@@ -109,27 +109,27 @@
       }
       function draw(){
         save(s);
-        show(pool.length,[...s.guess,...Array(length-s.guess.length).fill("_")].join(" ")+" � "+(10-s.past.length)+t(" guesses left"," essais restants"));
+        show(pool.length,[...s.guess,...Array(length-s.guess.length).fill("＿")].join(" ")+" · "+(10-s.past.length)+t(" guesses left"," essais restants"));
         for(const v of pool){
           const selected=s.guess.includes(v);
           button(v,selected||s.guess.length===length?null:()=>{s.guess.push(v);draw();},selected?"mark":"");
         }
         button(t("Undo","Annuler"),s.guess.length?()=>{s.guess.pop();draw();}:null,"",true);
-        button(t("Check","V�rifier"),s.guess.length===length?check:null,"on",true);
+        button(t("Check","Vérifier"),s.guess.length===length?check:null,"on",true);
         for(const row of s.past){
           const line=document.createElement("div");
-          line.textContent=row.guess+"  �  "+row.exact+t(" exact"," bien plac�s")+"  �  "+row.other+t(" misplaced"," mal plac�s");
+          line.textContent=row.guess+"  ·  "+row.exact+t(" exact"," bien placés")+"  ·  "+row.other+t(" misplaced"," mal placés");
           history.append(line);
         }
         if(s.past[0]?.exact===length)finish(true,t("Vault unlocked! ","Coffre ouvert ! ")+s.secret.join(" "));
-        else if(s.past.length===10)finish(false,t("Secret sequence ","Suite secr�te ")+s.secret.join(" "));
+        else if(s.past.length===10)finish(false,t("Secret sequence ","Suite secrète ")+s.secret.join(" "));
       }
       draw();
     });
 
-  game("tidal-loom","Tidal Loom","Tissage des mar�es",
+  game("tidal-loom","Tidal Loom","Tissage des marées",
     "Make each row match the symbol on its left. Use the arrows to shift a row right or a column down. The last tile wraps around.",
-    "Aligne chaque rang�e avec son symbole de gauche. Les fl�ches d�calent une rang�e vers la droite ou une colonne vers le bas. La derni�re case revient au d�but.",
+    "Aligne chaque rangée avec son symbole de gauche. Les flèches décalent une rangée vers la droite ou une colonne vers le bas. La dernière case revient au début.",
     ({t,show,button,finish,initial,save,hard})=>{
       const n=hard?4:3;
       const s=initial??{tiles:range(n*n).map(i=>Math.floor(i/n)),history:[]};
@@ -148,22 +148,22 @@
       function draw(){
         save(s);
         show(n+1,t("Moves ","Coups ")+s.history.length);
-        button("?",null,"mark");
-        for(let j=0;j<n;j++)button("",()=>move(n+j),"on").setAttribute("aria-label",t("Column ","Colonne ")+(j+1));
+        button("↘",null,"mark");
+        for(let j=0;j<n;j++)button("↓",()=>move(n+j),"on").setAttribute("aria-label",t("Column ","Colonne ")+(j+1));
         for(let i=0;i<n;i++){
-          button(signs[i]+"",()=>move(i),"on").setAttribute("aria-label",t("Row ","Rang�e ")+(i+1)+" "+signs[i]);
+          button(signs[i]+"→",()=>move(i),"on").setAttribute("aria-label",t("Row ","Rangée ")+(i+1)+" "+signs[i]);
           for(const v of s.tiles.slice(i*n,i*n+n))button(signs[v],null,i===v?"tip":"");
         }
         button(t("Undo","Annuler"),s.history.length?()=>{shift(s.history.pop(),true);draw();}:null,"",true);
-        button(t("Reset","R�initialiser"),()=>{s.tiles=s.original.slice();s.history=[];draw();},"",true);
-        if(solved())finish(true,t("Rows aligned in ","Rang�es align�es en ")+s.history.length+t(" moves!"," coups !"));
+        button(t("Reset","Réinitialiser"),()=>{s.tiles=s.original.slice();s.history=[];draw();},"",true);
+        if(solved())finish(true,t("Rows aligned in ","Rangées alignées en ")+s.history.length+t(" moves!"," coups !"));
       }
       draw();
     });
 
-  game("ridge-post","Ridge Post","Postes des cr�tes",
+  game("ridge-post","Ridge Post","Postes des crêtes",
     "Start at 1. Visit every square once, moving up, down, left or right. Reach numbered posts in order and finish on the last post. Tap the current square to backtrack.",
-    "Pars de 1. Passe une fois par case, sans diagonale. Suis les postes dans l'ordre et termine au dernier. Touche la case actuelle pour reculer.",
+    "Pars de 1. Passe une fois par case, sans diagonale. Suis les postes dans l’ordre et termine au dernier. Touche la case actuelle pour reculer.",
     ({t,show,button,finish,initial,save,hard})=>{
       const n=hard?6:5,total=n*n;
       const adjacent=(a,b)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n))===1;
@@ -182,20 +182,19 @@
         save(s);
         const next=posts.find(i=>!s.path.includes(i)),last=s.path.at(-1);
         const valid=range(total).filter(i=>adjacent(last,i)&&!s.path.includes(i)&&(!posts.includes(i)||i===next)&&(i!==posts.at(-1)||s.path.length===total-1));
-        show(n,s.path.length+"/"+total+" � "+(valid.length?t("Next post ","Prochain poste ")+(posts.indexOf(next)+1):t("Retrace your steps","Reviens en arri�re")));
+        show(n,s.path.length+"/"+total+" · "+(valid.length?t("Next post ","Prochain poste ")+(posts.indexOf(next)+1):t("Retrace your steps","Reviens en arrière")));
         function undo(){s.path.pop();draw();}
         for(let i=0;i<total;i++){
           const used=s.path.includes(i),current=i===last;
           const action=current&&s.path.length>1?undo:valid.includes(i)?()=>{s.path.push(i);draw();}:null;
-          const label=posts.includes(i)?String(posts.indexOf(i)+1):current?"?":used?"�":"";
+          const label=posts.includes(i)?String(posts.indexOf(i)+1):current?"●":used?"·":"";
           button(label,action,current?"tip":used?"on":valid.includes(i)?"mark":"")
             .setAttribute("aria-label",t("Square ","Case ")+(i+1)+(posts.includes(i)?t(" post "," poste ")+label:""));
         }
         button(t("Undo","Annuler"),s.path.length>1?undo:null,"",true);
-        button(t("Reset","R�initialiser"),()=>{s.path=[s.route[0]];draw();},"",true);
-        if(s.path.length===total)finish(true,t("All posts connected!","Tous les postes reli�s !"));
+        button(t("Reset","Réinitialiser"),()=>{s.path=[s.route[0]];draw();},"",true);
+        if(s.path.length===total)finish(true,t("All posts connected!","Tous les postes reliés !"));
       }
       draw();
     });
 })();
-
