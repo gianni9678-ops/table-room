@@ -137,7 +137,16 @@
         .trdeck .picks button:disabled{opacity:.58}
       </style><div class="trdeck"><div class="scores"><b></b><b></b></div><div class="felt"><strong></strong><span></span></div><div class="picks"></div><p aria-live="polite"></p></div>`;
       const panel=root.querySelector(".trdeck");
+      const history=document.createElement("ol");
+      history.className="recent-turns";
+      panel.append(history);
+      s.recent??=[];
       function paint(){
+        history.replaceChildren(...s.recent.map(text=>{
+          const item=document.createElement("li");
+          item.textContent=text;
+          return item;
+        }));
         const bot=api.bot&&s.turn===1;
         panel.querySelectorAll(".scores b").forEach((el,i)=>{
           el.textContent=api.tokens[i]+" "+api.names[i]+" · "+s.points[i];
@@ -158,7 +167,12 @@
         const moves=game.actions(s,t);
         function play(i){
           if(!api.active()||!panel.isConnected||s.over||moves[i].disabled)return;
+          const player=s.turn;
+          const before=s.points[player];
           game.play(s,i,t);
+          const gain=s.points[player]-before;
+          s.recent.unshift(api.names[player]+" · "+moves[i].text+(gain?" (+"+gain+")":""));
+          s.recent.length=Math.min(5,s.recent.length);
           api.sound();
           if(!s.over)api.save(s);
           paint();
@@ -170,6 +184,15 @@
           button.onclick=()=>play(i);
           picks.append(button);
         });
+        if(!bot){
+          const tips=document.createElement("button");
+          tips.textContent=t("Suggest action","Suggérer une action");
+          tips.onclick=()=>{
+            const best=moves.reduce((pick,m,i)=>!m.disabled&&(pick<0||m.value>moves[pick].value)?i:pick,-1);
+            if(best>=0)picks.children[best].classList.add("suggestion");
+          };
+          picks.append(tips);
+        }
         if(bot){
           const possible=moves.map((m,i)=>i).filter(i=>!moves[i].disabled);
           const best=possible.reduce((a,b)=>moves[a].value>=moves[b].value?a:b);
