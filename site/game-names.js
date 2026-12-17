@@ -15,6 +15,8 @@ const gameNames = Object.freeze({
   "vault-echo": ["Codebreaker", "Déchiffreur de code", "Crack the Code", "Déchiffrer le code"],
   "tidal-loom": ["Row & Column Shift", "Décalage de rangées et colonnes"],
   "ridge-post": ["Number Path Puzzle", "Parcours numéroté"],
+  checkers: ["Checkers", "Dames anglaises"],
+  sudoku: ["Sudoku", "Sudoku"],
   reversi: ["Reversi", "Reversi"],
   kalah: ["Mancala (Kalah)", "Mancala (Kalah)"],
 });

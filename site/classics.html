@@ -151,6 +151,7 @@ body{background:radial-gradient(ellipse at top left,#373257 0,#24233e 35%,#111d3
 #cells .lit{background:#ffcb66;color:#623612}
 #cells .second{background:#a7d9fa;color:#163748}
 #cells button:disabled{opacity:1}
+#cells button.winning-cell{outline:3px solid #fff9db;outline-offset:-4px;box-shadow:0 0 12px #f7d37e}
 </style></head>
 <body>
 <div id="storefront" class="store">
@@ -579,7 +580,9 @@ function renderTurn(){
  const dispatch=pile?`<div class="dispatch-card ${draw.type}"><span aria-hidden="true">${pile.icon}</span><div><small>${pile.name} card</small>${esc(pile.cards[draw.index][0])}</div></div>`:"";
  const progress=owned(p.id).filter(i=>board[i].type==="lot"&&complete(i,p.id));
  const sets=new Set(progress.map(i=>board[i].g)).size;
- const summary='<p class="turn-location">'+(french?"Valeur nette ":"Net worth ")+cash(worth(p))+" · "+sets+(french?" quartiers complets":" complete districts")+"</p>";
+ const squaresLeft=p.jail?0:board.length-p.pos;
+ const gate=squaresLeft?(" · "+squaresLeft+(french?" cases avant le départ":" spaces to pass Go")):"";
+ const summary='<p class="turn-location">'+(french?"Valeur nette ":"Net worth ")+cash(worth(p))+" · "+sets+(french?" quartiers complets":" complete districts")+gate+"</p>";
  const location=s.phase==="auction"||s.phase==="done"?"":`<p class="turn-location">${esc(label(p.pos))}${p.bot?" · Bot is playing":""}</p>`;
  $("turn").innerHTML=`<small>Round ${Math.min(s.round,s.cfg.rounds||s.round)}${s.cfg.rounds?" / "+s.cfg.rounds:""}${s.cfg.jackpot?" · Commons "+cash(s.pot):""}</small><h2>${title}</h2>${location}${s.phase==="done"||s.phase==="auction"?"":summary}${dispatch}<p>${prompt}</p><div class="actions">${actions}</div>`;
 }
@@ -791,6 +794,7 @@ function chooseCell(){
  return best;
 }
 function paintMini(){
+ const winning=!puzzle&&finished?streaks.find(line=>line.every(i=>grid[i]===side)):null;
  undoMove.disabled=!priorMove||!!finished;
  const id=puzzle?"lights":"lines";
  const stats=readData("tr-stats-"+id);
@@ -806,7 +810,7 @@ function paintMini(){
  cells.innerHTML=grid.map((v,i)=>{
   const symbol=puzzle?(v?"☀":"·"):["","●","×"][v];
   const state=puzzle?(v?"lit":"dark"):["empty","gold","blue"][v];
-  return '<button data-cell="'+i+'" aria-label="Row '+(Math.floor(i/5)+1)+', column '+(i%5+1)+', '+state+'" class="'+["","lit","second"][v]+'" '+(finished||(!puzzle&&v)?"disabled":"")+'>'+symbol+'</button>';
+  return '<button data-cell="'+i+'" aria-label="Row '+(Math.floor(i/5)+1)+', column '+(i%5+1)+', '+state+'" class="'+["","lit","second"][v]+(winning?.includes(i)?" winning-cell":"")+'" '+(finished||(!puzzle&&v)?"disabled":"")+'>'+symbol+'</button>';
  }).join("");
 }
 let priorMove=null;

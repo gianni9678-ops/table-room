@@ -47,3 +47,34 @@ dialog{max-width:min(90vw,430px);border:0;border-radius:14px;color:#1a3930}
 .recent-turns{font-size:14px;padding:0;list-style:none;color:#315549}
 .recent-turns li{border-bottom:1px solid #cdd7cb;padding:5px}
 .recent-turns li:first-child{font-weight:700}
+
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.round-tools{flex-wrap:wrap;gap:8px}
+.classic-score{background:#193f38;color:#fff8e6;border-radius:10px;padding:12px;text-align:center;font-weight:750;white-space:pre-wrap}
+.classic-status{min-height:1.5em;font-weight:700}
+.checkers-board,.sudoku-board{display:grid;width:min(100%,520px);margin:12px auto;border:3px solid #193f38;border-radius:12px;overflow:hidden}
+.checkers-board{grid-template-columns:repeat(8,minmax(0,1fr))}
+.checkers-board button,.sudoku-board button{border-radius:0;aspect-ratio:1;padding:0;font-weight:750;border:0;min-width:0;line-height:1;min-height:0}
+.checkers-board button:hover,.sudoku-board button:hover{transform:none}
+.checkers-board button:disabled,.sudoku-board button:disabled{opacity:1}
+.checkers-board .light{background:#f0e5c8}
+.checkers-board .dark{background:#5f7561}
+.checkers-board .dark.previous{background:#799454}
+.checkers-board .dark.selected,.checkers-board .destination{box-shadow:inset 0 0 0 3px #fff4d3}
+.checkers-board .destination{color:#fff5d6;font-size:22px}
+.checkers-board .checker{display:grid;place-items:center;width:74%;height:74%;margin:auto;border-radius:50%;box-shadow:inset 0 0 0 2px #271f1644,0 2px 2px #0006;font-size:clamp(16px,5vw,31px)}
+.checker.gold{background:#ffc86c;color:#593510}.checker.blue{background:#a8dfff;color:#204969}
+.checkers-board .movable:not(:disabled) .checker{outline:2px solid #fff9e6;outline-offset:1px}
+.sudoku-board{grid-template-columns:repeat(9,minmax(0,1fr));background:#fbfaf1}
+.sudoku-board button{position:relative;border-right:1px solid #c9d0c4;border-bottom:1px solid #c9d0c4;background:#fbfaf1;color:#115777;font-size:clamp(15px,4vw,24px)}
+.sudoku-board button.box-right{border-right:2px solid #193f38}
+.sudoku-board button.box-bottom{border-bottom:2px solid #193f38}
+.sudoku-board button.related{background:#eaf2e4}.sudoku-board button.selected{background:#cce1b7;box-shadow:inset 0 0 0 2px #193f38}
+.sudoku-board button.conflict{color:#9b3027;background:#f7d3cb}.sudoku-board button.given{color:#263f35}
+.sudoku-board .pencil-digits{display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(6px,2vw,12px);font-weight:450;padding:2px}
+.sudoku-board .pencil-digits i{font-style:normal;min-height:1em}
+.sudoku-keys,.sudoku-options{display:flex;gap:6px;justify-content:center;margin:10px auto;max-width:520px}
+.sudoku-options{flex-wrap:wrap}
+.sudoku-keys button{flex:1;min-width:0;padding:7px 0}
+.sudoku-options button[aria-pressed=true]{background:#d8e8b8;border-color:#41694d}
+.checkers-board button:focus-visible,.sudoku-board button:focus-visible{outline:3px solid #c47f1b;outline-offset:-3px;z-index:1}
