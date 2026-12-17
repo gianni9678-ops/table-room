@@ -42,7 +42,7 @@ function catalogue(){
   const searchText=normalizeSearch([...gameNames[g.id],g.title,g.frTitle,categories[g.category]].join(" "));
   if(!words.every(word=>searchText.includes(word)))return;
   const item=document.createElement("article");
-  item.className="game";
+  item.className="game";item.dataset.game=g.id;
   const resumable=hasSavedRound(g);
   const st=stats(g);
   item.innerHTML=`<div class="art" aria-hidden="true" style="--tint:${hues[i%6]}"><span>${g.art||art[i]}</span></div><button class="star" aria-pressed="${favorites.has(g.id)}">${favorites.has(g.id)?"★":"☆"}</button><h3></h3><small></small><p></p><button class="primary">${t("Play","Jouer")}</button>`;
@@ -51,7 +51,7 @@ function catalogue(){
   item.querySelector("small").textContent=categories[g.category]+(st.played?" · "+st.wins+"/"+st.played+t(" wins"," victoires"):"");
   const star=item.querySelector(".star");
   star.setAttribute("aria-label",t("Favorite ","Favori ")+titleOf(g));
-  star.onclick=()=>{if(favorites.has(g.id))favorites.delete(g.id);else favorites.add(g.id);write("tr-favs",[...favorites]);catalogue()};
+  star.onclick=()=>{if(favorites.has(g.id))favorites.delete(g.id);else favorites.add(g.id);write("tr-favs",[...favorites]);catalogue();(cardFor(g)?.querySelector(".star")||el("filters").querySelector('[aria-pressed="true"]')).focus({preventScroll:true})};
   const play=item.querySelector(".primary");
   play.onclick=()=>openGame(g);
   if(resumable) {
@@ -65,6 +65,7 @@ function catalogue(){
    actions.append(play,settings);
    item.append(actions);
   }
+  play.setAttribute("aria-label",play.textContent+" · "+titleOf(g));
   el("library").append(item);
  });
  if(!el("library").children.length){
@@ -86,6 +87,12 @@ function hasSavedRound(g){
  const saved=read(g.id==="deed"?"deed-district-v1":"tr-round-"+g.id,null);
  return !!saved&&!saved.finished&&saved.phase!=="done";
 }
+function cardFor(g){return Array.from(el("library").children).find(card=>card.dataset.game===g.id)}
+function focusHeading(id){
+ const target=el(id);
+ target.tabIndex=-1;
+ target.focus({preventScroll:true});
+}
 function openGame(g,resume=false){
  if(g.classic){location.href="classics.html?game="+g.id+"&lang="+t("en","fr");return}
  current=g;session++;clearTimeout(roundTimer);
@@ -94,14 +101,15 @@ function openGame(g,resume=false){
  el("options").hidden=false;el("players").hidden=!!g.solo;
  el("arena").replaceChildren();el("end").hidden=true;
  el("resume").hidden=!read("tr-save-"+g.id,null);
- window.scrollTo(0,0);
+ el("opponent").onchange();
+ focusHeading("gameTitle");window.scrollTo(0,0);
  if(resume&&hasSavedRound(g))begin(true);
 }
 function begin(resume,reuseSettings=false){
  clearTimeout(roundTimer);
  const g=current,id=++session,key="tr-save-"+g.id;
  const past=resume?read(key,null):null;
- const settings=past?.settings||(reuseSettings?lastSettings:null)||{names:[el("first").value,el("second").value],tokens:[el("one").value,el("two").value],bot:el("opponent").selectedIndex===0,hard:el("difficulty").selectedIndex===1};
+ const settings=past?.settings||(reuseSettings?lastSettings:null)||{names:[el("first").value,el("second").value],tokens:[el("one").value,el("two").value],bot:el("opponent").selectedIndex===0,hard:!el("difficulty").hidden&&el("difficulty").selectedIndex===1};
  if(settings.tokens[0]===settings.tokens[1])settings.tokens[1]=settings.tokens[0]==="●"?"▲":"●";
  if(settings.bot&&!past&&!reuseSettings)settings.names[1]=t("Bot","Robot");
  lastSettings=settings;
@@ -129,6 +137,7 @@ function begin(resume,reuseSettings=false){
  tick();
  tools.append(elapsed,buttons);
  el("arena").replaceChildren(tools,root);
+ focusHeading("gameTitle");window.scrollTo(0,0);
  const active=()=>id===session;
  g.start({...settings,fr,root,active,sound,saved:past?.state??null,
  save(state){if(active())write(key,{settings,state,elapsed:Date.now()-started})},
@@ -166,8 +175,12 @@ function launch(){
  volume();el("sound").onclick=()=>{sounds=!sounds;write("tr-sound",sounds);volume();sound()};
  el("featured-title").textContent=titleOf(games[0]);
  el("featured").onclick=()=>openGame(games[0]);
- el("return").onclick=()=>{session++;clearTimeout(roundTimer);el("play").hidden=true;el("lobby").hidden=false;catalogue()};
- el("options").onsubmit=e=>{e.preventDefault();begin(false)};
+ el("return").onclick=()=>{session++;clearTimeout(roundTimer);el("play").hidden=true;el("lobby").hidden=false;catalogue();const target=cardFor(current)?.querySelector(".primary")||el("search");target.focus({preventScroll:true});target.scrollIntoView({block:"center"})};
+ el("options").onsubmit=e=>{
+  e.preventDefault();
+  if(hasSavedRound(current)&&!confirm(t("Replace your saved game with a new round?","Remplacer votre sauvegarde par une nouvelle partie ?")))return;
+  begin(false);
+ };
  el("resume").onclick=()=>begin(true);el("again").onclick=()=>begin(false,true);
  el("result-settings").textContent=t("Game options","Options");
  el("result-settings").onclick=()=>openGame(current);
@@ -180,6 +193,25 @@ function launch(){
   const select=el(i?"two":"one");select.setAttribute("aria-label",t("Token ","Pion ")+(i+1));
   for(const glyph of ["●","▲","★","◆","♥","■"])select.add(new Option(glyph,glyph));
   select.selectedIndex=i;
+ }
+ el("opponentLabel").textContent=t("Opponent ","Adversaire ");
+ el("opponent").options[0].textContent=t("Bot","Robot");
+ const botLabel=document.createElement("span");
+ botLabel.textContent=t("Bot token","Pion du robot");
+ el("two").before(botLabel);
+ el("opponent").onchange=()=>{
+  botLabel.hidden=el("opponent").selectedIndex!==0;
+  const bot=el("opponent").selectedIndex===0;
+  el("second").disabled=bot||!!current?.solo;
+  el("first").disabled=!!current?.solo;
+  el("second").hidden=bot;
+  el("difficulty").hidden=!bot&&!current?.solo;
+ };
+ for(const id of ["one","two"]){
+  el(id).onchange=()=>{
+   const other=el(id==="one"?"two":"one");
+   if(other.value===el(id).value)other.selectedIndex=(el(id).selectedIndex+1)%other.options.length;
+  };
  }
  el("preferences").onclick=()=>el("consent").showModal();
  for(const choice of ["allow","reject"])el(choice).onclick=()=>{write("tr-ads",choice);el("consent").close()};
