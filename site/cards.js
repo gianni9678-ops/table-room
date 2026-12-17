@@ -1,0 +1,183 @@
+(() => {
+  const random = n => Math.floor(Math.random() * n);
+  const die = () => 1 + random(6);
+  function shuffledDeck() {
+    const deck = Array.from({length: 24}, (_, i) => i);
+    for (let i = 23; i; i--) {
+      const j = random(i + 1);
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+  }
+  const games = [
+    {
+      id: "ember-run", title: "Ember Run", frTitle: "Braise vive", category: "dice",
+      rules: "Roll to collect sparks. A one burns your unbanked sparks and ends your turn. Bank to keep your sparks and pass. Reach 45 banked sparks to win.",
+      frRules: "Lancez le d� pour accumuler des �tincelles. Un 1 efface les gains du tour et passe la main. Encaissez pour garder les gains et passer la main. Atteignez 45 points.",
+      init: () => ({pot: 0, last: 0}),
+      view(s,t) {
+        return [s.last ? "??????"[s.last-1] : "?", t("At risk","En jeu")+" +"+s.pot+" � "+t("Target","But")+" 45"];
+      },
+      actions(s,t) {
+        const target = 45 - s.points[s.turn];
+        const stop = s.pot >= target || s.pot >= (s.points[1-s.turn] > 36 ? 20 : 14);
+        const moves = [{text:t("Roll","Lancer"),value: stop ? 0 : 2}];
+        if(s.pot) moves.push({text:t("Bank","Encaisser")+" +"+s.pot,value:1});
+        return moves;
+      },
+      play(s,i,t) {
+        if(i===1){
+          s.points[s.turn]+=s.pot;
+          s.note=t("Banked","Encaiss�")+" +"+s.pot;
+        } else {
+          s.last=die();
+          if(s.last!==1){
+            s.pot+=s.last;
+            s.note=t("Rolled","R�sultat")+" "+s.last;
+            return;
+          }
+          s.note=t("Burned","Perdu")+" -"+s.pot;
+        }
+        s.pot=0;
+        s.over=s.points[s.turn]>=45;
+        s.turn=1-s.turn;
+      }
+    },
+    {
+      id:"orchard-auction",title:"Orchard Row",frTitle:"Le verger",category:"cards",
+      rules:"Pick a card from the shared row. Score its number plus 2 per matching symbol you already own. Each missing card is replaced while the deck lasts. Highest total after all 24 cards wins.",
+      frRules:"Choisissez une carte. Marquez sa valeur et 2 points par symbole identique d�j� acquis. La pioche remplit les places libres. Le meilleur total apr�s les 24 cartes gagne.",
+      init:()=>{const deck=shuffledDeck();return {row:deck.splice(0,4),deck,sets:[[0,0,0,0],[0,0,0,0]]};},
+      view(s,t){
+        return [t("Harvest","R�colte")+" "+(24-s.row.length-s.deck.length)+"/24",s.sets.map(row=>row.map((n,i)=>""[i]+n).join("  ")).join("   /   ")];
+      },
+      actions(s){
+        return s.row.map(card=>{
+          const suit=card%4,rank=1+Math.floor(card/4);
+          const gain=rank+2*s.sets[s.turn][suit];
+          return {text:""[suit]+" "+rank+" � +"+gain,value:gain+s.sets[1-s.turn][suit]*0.65,gain};
+        });
+      },
+      play(s,i,t){
+        const move=this.actions(s)[i];
+        s.points[s.turn]+=move.gain;
+        s.note=t("Picked","Choix")+" "+move.text;
+        s.sets[s.turn][s.row.splice(i,1)[0]%4]++;
+        if(s.deck.length)s.row.push(s.deck.pop());
+        s.turn=1-s.turn;
+        s.over=!s.row.length;
+      }
+    },
+    {
+      id:"sky-vault",title:"Sky Vault",frTitle:"Coffre c�leste",category:"dice",
+      rules:"Place each die into one of your four vaults. Each vault holds two dice. The first scores nothing. The second scores their sum, doubled for a pair or a sum of seven. Highest score after eight dice each wins.",
+      frRules:"Placez chaque d� dans un de vos quatre coffres. Le deuxi�me d� d'un coffre rapporte la somme des deux d�s. Une paire ou un total de 7 double les points. Le meilleur score apr�s huit d�s chacun gagne.",
+      init:()=>({roll:die(),vaults:[[0,0,0,0],[0,0,0,0]],count:0}),
+      view(s,t){return ["??????"[s.roll],t("Die","D�")+" "+(1+Math.floor(s.count/2))+"/8 � "+t("Choose a vault","Choisissez un coffre")];},
+      actions(s,t){
+        return s.vaults[s.turn].map((v,i)=>{
+          const gain=v>0?(s.roll+v)*(v===s.roll||s.roll+v===7?2:1):0;
+          const text=v<0?t("Closed","Ferm�"):v?"??????"[v-1]+"  +"+gain:t("Open","Ouvrir");
+          return {text:(i+1)+" � "+text,disabled:v<0,gain,value:v?gain:9+s.roll/2};
+        });
+      },
+      play(s,i,t){
+        const move=this.actions(s,t)[i];
+        s.points[s.turn]+=move.gain;
+        s.note=t("Vault","Coffre")+" "+(i+1)+" � "+s.roll+" � +"+move.gain;
+        s.vaults[s.turn][i]=move.gain?-1:s.roll;
+        s.turn=1-s.turn;
+        s.over=++s.count===16;
+        if(!s.over)s.roll=die();
+      }
+    },
+    {
+      id:"tidal-take",title:"Tidal Take",frTitle:"Mar�e haute",category:"cards",
+      rules:"Take the left or right card from the line. Every third pick scores double, whoever takes it. Plan ahead to deny your rival the high cards. Most points after 12 picks wins.",
+      frRules:"Prenez la carte de gauche ou de droite. Chaque troisi�me choix rapporte le double. Pr�voyez les choix de votre adversaire. Le plus de points apr�s 12 choix gagne.",
+      init:()=>({line:shuffledDeck().slice(0,12).map(n=>1+n%9)}),
+      view(s,t){return [s.line.join("  "),s.line.length%3===1?t("Double tide x2","Mar�e double x2"):t("Next double in","Double dans")+" "+(s.line.length%3||3)];},
+      actions(s,t){
+        function best(line,depth){
+          if(!depth||!line.length)return 0;
+          const factor=line.length%3===1?2:1;
+          return Math.max(line[0]*factor-best(line.slice(1),depth-1),line.at(-1)*factor-best(line.slice(0,-1),depth-1));
+        }
+        return (s.line.length===1?[0]:[0,1]).map(i=>{
+          const gain=s.line.at(i?-1:0)*(s.line.length%3===1?2:1);
+          return {text:(i?t("Right","Droite"):t("Left","Gauche"))+" +"+gain,gain,value:gain-best(i?s.line.slice(0,-1):s.line.slice(1),7)};
+        });
+      },
+      play(s,i,t){
+        const move=this.actions(s,t)[i];
+        s.note=move.text;
+        s.points[s.turn]+=move.gain;
+        if(i)s.line.pop();else s.line.shift();
+        s.turn=1-s.turn;
+        s.over=!s.line.length;
+      }
+    }
+  ];
+  for(const game of games){
+    registerGame({...game,start(api){
+      const t=(en,fr)=>api.fr?fr:en;
+      const s=api.saved||{turn:0,points:[0,0],note:"",over:false,...game.init()};
+      const root=api.root;
+      root.innerHTML=`<style>
+        .trdeck{max-width:620px;margin:12px auto;text-align:center}
+        .trdeck .scores,.trdeck .picks{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+        .trdeck .scores b{flex:1;padding:12px;border-radius:10px;background:#e2e8e2;color:#203d33;overflow-wrap:anywhere}
+        .trdeck .scores b.current{background:#244e44;color:#ffdf95}
+        .trdeck .felt{background:#183932;color:#fbefcd;border:5px double #b99d66;border-radius:16px;padding:20px 8px;margin:14px 0}
+        .trdeck .felt strong{display:block;font:700 clamp(20px,4vw,32px) Georgia,serif;white-space:pre-wrap}
+        .trdeck .felt strong.dieface{font:70px/1 sans-serif}
+        .trdeck .felt span{display:block;margin-top:12px;line-height:1.6}
+        .trdeck .picks button{background:#ffebba;color:#273b33;border:1px solid #a9844d;min-height:58px;flex:1;min-width:110px;font-weight:750;border-radius:10px}
+        .trdeck .picks button:enabled:hover{background:#ffcf72;transform:translateY(-2px)}
+        .trdeck .picks button:disabled{opacity:.58}
+      </style><div class="trdeck"><div class="scores"><b></b><b></b></div><div class="felt"><strong></strong><span></span></div><div class="picks"></div><p aria-live="polite"></p></div>`;
+      const panel=root.querySelector(".trdeck");
+      function paint(){
+        const bot=api.bot&&s.turn===1;
+        panel.querySelectorAll(".scores b").forEach((el,i)=>{
+          el.textContent=api.tokens[i]+" "+api.names[i]+" � "+s.points[i];
+          el.className=s.turn===i&&!s.over?"current":"";
+        });
+        const [face,hint]=game.view(s,t);
+        const title=panel.querySelector("strong");
+        title.className=face.length===1?"dieface":"";
+        title.textContent=s.over?t("Round complete","Manche termin�e"):face;
+        panel.querySelector(".felt span").textContent=s.over?s.note:hint;
+        panel.querySelector("p").textContent=s.over?"":[s.note,t("Turn","Tour")+" � "+api.names[s.turn]].filter(Boolean).join(" | ");
+        const picks=panel.querySelector(".picks");
+        picks.replaceChildren();
+        if(s.over){
+          api.finish(s.points[0]===s.points[1]?-1:s.points[0]>s.points[1]?0:1);
+          return;
+        }
+        const moves=game.actions(s,t);
+        function play(i){
+          if(!api.active()||!panel.isConnected||s.over||moves[i].disabled)return;
+          game.play(s,i,t);
+          api.sound();
+          if(!s.over)api.save(s);
+          paint();
+        }
+        moves.forEach((move,i)=>{
+          const button=document.createElement("button");
+          button.textContent=move.text;
+          button.disabled=bot||!!move.disabled;
+          button.onclick=()=>play(i);
+          picks.append(button);
+        });
+        if(bot){
+          const possible=moves.map((m,i)=>i).filter(i=>!moves[i].disabled);
+          const best=possible.reduce((a,b)=>moves[a].value>=moves[b].value?a:b);
+          setTimeout(()=>play(api.hard?best:possible[random(possible.length)]),550);
+        }
+      }
+      paint();
+    }});
+  }
+})();
+
