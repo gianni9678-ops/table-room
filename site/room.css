@@ -31,4 +31,3 @@ footer{margin:40px auto;padding:24px 0;border-top:1px solid #ced4ca;gap:20px;fon
 dialog{max-width:min(90vw,430px);border:0;border-radius:14px;color:#1a3930}
 @media(max-width:620px){.hero{grid-template-columns:1fr}.table{display:none}.bar input{width:100%}header button{font-size:13px;padding:7px}.logo{font-size:22px}}
 @media(prefers-reduced-motion:no-preference){.game,#arena{animation:arrive .24s ease-out}@keyframes arrive{from{opacity:.4;transform:translateY(6px)}}}
-
