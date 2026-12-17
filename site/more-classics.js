@@ -184,6 +184,7 @@
       const i=state.selected;
       if(!api.active()||state.clues[i])return;
       if(value&&pencil&&!hint&&state.board[i])return;
+      if(!hint&&value===state.board[i]&&(value||!state.notes[i]))return;
       state.history.push({i,value:state.board[i],notes:state.notes[i]});
       if(value&&pencil&&!hint)state.notes[i]^=1<<(value-1);
       else {state.board[i]=value;state.notes[i]=0;}
@@ -191,7 +192,7 @@
       api.sound();draw();
     }
     function draw(){
-      const focus=board.contains(document.activeElement);
+      const focus=[board,keys,options].some(group=>group.contains(document.activeElement));
       const solved=state.board.every((v,i)=>v===state.solution[i]);
       const conflicts=new Set(state.board.flatMap((v,i)=>v&&!state.clues[i]&&!candidates(state.board.map((n,j)=>i===j?0:n),i).includes(v)?[i]:[]));
       const filled=state.board.filter(Boolean).length;
@@ -202,7 +203,9 @@
         const label=String.fromCharCode(65+col)+(row+1)+", "+(v||tr("empty","vide"))+(conflicts.has(i)?tr(", conflict",", conflit"):"");
         const btn=action(board,v||"",()=>{state.selected=i;draw();board.children[i].focus();},solved);
         btn.dataset.boardCell=i;
-        btn.setAttribute("aria-label",label);
+        const marks=list(9).filter(n=>state.notes[i]&(1<<n)).map(n=>n+1);
+        const detail=state.clues[i]?tr(", fixed",", fixe"):marks.length?tr(", pencil marks ",", notes ")+marks.join(", "):"";
+        btn.setAttribute("aria-label",label+detail);
         btn.tabIndex=i===state.selected?0:-1;
         if(state.clues[i])btn.classList.add("given");
         if(row%3===2&&row!==8)btn.classList.add("box-bottom");
@@ -235,7 +238,7 @@
       api.save(state);
     }
     board.onkeydown=e=>{
-      if(!api.active())return;
+      if(!api.active()||e.altKey||e.ctrlKey||e.metaKey)return;
       if(/^[1-9]$/.test(e.key)){e.preventDefault();edit(Number(e.key));}
       else if(["Backspace","Delete","0"].includes(e.key)){e.preventDefault();edit(0);}
       else if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){
