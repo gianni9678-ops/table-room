@@ -10,7 +10,8 @@ function write(key,value){
 }
 const fr=read("tr-lang","en")==="fr";
 const t=(en,french)=>fr?french:en;
-const categories={all:t("All games","Tous"),saved:t("Saved games","Sauvegardes"),star:t("Favorites","Favoris"),strategy:t("Strategy","Stratégie"),cards:t("Cards","Cartes"),dice:t("Dice","Dés"),puzzle:t("Puzzles","Casse-têtes"),property:t("Trading","Commerce")};
+const categoryLabels={all:["All games","Tous"],saved:["Saved games","Sauvegardes"],star:["Favorites","Favoris"],strategy:["Strategy","Stratégie"],cards:["Cards","Cartes"],dice:["Dice","Dés"],puzzle:["Puzzles","Casse-têtes"],property:["Trading","Commerce"]};
+const categories=Object.fromEntries(Object.entries(categoryLabels).map(([id,labels])=>[id,t(...labels)]));
 let filter="all",sounds=read("tr-sound",false),audio,current,lastSettings,roundTimer,session=0;
 const favorites=new Set(read("tr-favs",[]));
 const classics=[
@@ -39,8 +40,8 @@ function catalogue(){
  const hues=["#f4c97d","#a6d6ce","#f3b491","#bdd6ed","#c7dca8","#c6bde0"];
  games.forEach((g,i)=>{
   if(filter==="saved"?!hasSavedRound(g):filter==="star"?!favorites.has(g.id):filter!=="all"&&filter!==g.category)return;
-  const searchText=normalizeSearch([...gameNames[g.id],g.title,g.frTitle,categories[g.category]].join(" "));
-  if(!words.every(word=>searchText.includes(word)))return;
+  const searchText=normalizeSearch([...gameNames[g.id],g.title,g.frTitle,...categoryLabels[g.category]].join(" "));
+  if(!words.every(word=>words.length===1&&word==="des"?g.category==="dice":searchText.includes(word)))return;
   const item=document.createElement("article");
   item.className="game";item.dataset.game=g.id;
   const resumable=hasSavedRound(g);
@@ -68,7 +69,9 @@ function catalogue(){
   play.setAttribute("aria-label",play.textContent+" · "+titleOf(g));
   el("library").append(item);
  });
- if(!el("library").children.length){
+ const count=el("library").children.length;
+ el("shelf-count").textContent=" · "+count;
+ if(!count){
   const panel=document.createElement("div"),note=document.createElement("p"),reset=document.createElement("button");
   panel.style.gridColumn="1 / -1";
   note.setAttribute("role","status");
@@ -162,6 +165,11 @@ function launch(){
  for(const [id,value] of Object.entries(labels))el(id).textContent=value;
  document.querySelectorAll("footer a").forEach((a,i)=>a.textContent=t(["About","Contact","Privacy","Terms"],["À propos","Contact","Confidentialité","Conditions"])[i]);
  el("search").placeholder=t("Search games","Rechercher");el("search").setAttribute("aria-label",el("search").placeholder);
+ const total=document.createElement("span");
+ total.id="shelf-count";
+ el("title").setAttribute("aria-live","polite");
+ el("title").setAttribute("aria-atomic","true");
+ el("title").append(total);
  el("search").oninput=catalogue;
  for(const [key,value] of Object.entries(categories)){
   const btn=document.createElement("button");btn.textContent=value;btn.setAttribute("aria-pressed",key===filter);
