@@ -1,0 +1,20 @@
+// Public labels use the same IDs as saved games, favorites and statistics.
+const gameNames = Object.freeze({
+  deed: ["Property Trading", "Commerce immobilier"],
+  lines: ["Four in a Row", "Quatre en ligne"],
+  lights: ["Lights Puzzle", "Casse-tête des lumières"],
+  frostwalk: ["Ice Trap", "Piège de glace"],
+  orchards: ["Territory Capture", "Conquête de territoires"],
+  skyworks: ["Tower Stacking", "Empilement de tours"],
+  riverlink: ["Connect the Sides", "Relier les côtés"],
+  "ember-run": ["Roll or Bank", "Relancer ou encaisser"],
+  "orchard-auction": ["Card Set Collector", "Collections de cartes"],
+  "sky-vault": ["Dice Pairs & Sevens", "Dés : paires et sept"],
+  "tidal-take": ["Pick Left or Right", "Cartes : gauche ou droite"],
+  "twin-orbit": ["Memory Match", "Jeu de mémoire"],
+  "vault-echo": ["Crack the Code", "Déchiffrer le code"],
+  "tidal-loom": ["Row & Column Shift", "Décalage de rangées et colonnes"],
+  "ridge-post": ["Number Path Puzzle", "Parcours numéroté"],
+  reversi: ["Reversi", "Reversi"],
+  kalah: ["Mancala (Kalah)", "Mancala (Kalah)"],
+});
