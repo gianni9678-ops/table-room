@@ -188,6 +188,7 @@ body{background:radial-gradient(ellipse at top left,#373257 0,#24233e 35%,#111d3
 </div>
 <section id="mini" hidden class="store"><div class="shorts"><button id="leave">← All games</button><h1 id="miniTitle"></h1><p id="instructions"></p><div class="mini-actions"><select id="opponent" aria-label="Opponent"><option value="cpu">Play a bot</option><option value="friend">Two players</option></select><button id="restart">New round</button></div><h3 id="status" aria-live="polite"></h3><div id="cells"></div><p id="record"></p></div></section><div id="gameView" hidden><header class="top"><div class="brand">Deed &amp; District</div><nav class="toolbar"><button id="backToStore">All games</button><button id="properties">Properties</button><button id="names">Players &amp; tokens</button><button id="rules">Rules</button><button id="save">Export save</button><button id="load">Import save</button><button id="setup">New game</button><input id="file" type="file" accept=".json" hidden></nav></header>
 <main class="frame"><section class="board" id="board" aria-label="Game board"></section><aside class="game-sidebar"><section class="panel" id="turn" aria-live="polite"></section><section class="panel"><h2>Players</h2><div id="players"></div></section><section class="panel"><h2>Game log</h2><ol class="log" id="log"></ol></section></aside></main><aside id="resultsAd" class="ad-placement results-ad" data-ad-placement="results" aria-label="Results ad placement" hidden></aside></div><dialog id="modal"></dialog>
+<script src="game-names.js"></script>
 <script>
 "use strict";
 const groups=[
@@ -825,7 +826,7 @@ function startMini(mode,resume=false){
  }
  store.hidden=true;mini.hidden=false;opponent.hidden=puzzle;
  level.hidden=!puzzle&&opponent.value==="friend";
- $("miniTitle").textContent=puzzle?"Lantern Grove":"Signal Lines";
+ $("miniTitle").textContent=gameNames[mode][french?1:0];
  $("instructions").textContent=puzzle?"Turn all 25 lanterns gold. Tapping one toggles it and the lanterns above, below, left and right. Tap again to undo that move.":"Choose an empty square. Connect four symbols horizontally, vertically or diagonally to win.";
  if(french)$("instructions").textContent=puzzle?"Allumez les 25 lanternes. Chaque clic inverse la lanterne choisie et ses voisines directes. Cliquez à nouveau pour annuler ce coup.":"Alignez quatre symboles horizontalement, verticalement ou en diagonale.";
  paintMini();window.scrollTo(0,0);
@@ -868,7 +869,10 @@ undoMove.onclick=()=>{
 };
 $("restart").after(undoMove);
 const gameId=params.get("game");
+if(gameNames[gameId])document.title=gameNames[gameId][french?1:0]+" | Table Room";
 if(gameId==="deed"){
+ const brand=game.querySelector(".brand");
+ if(brand)brand.textContent=gameNames.deed[french?1:0];
  if(french){
   const labels={"All games":"Tous les jeux","Properties":"Propriétés","Players & tokens":"Joueurs et pions","Rules":"Règles","Export save":"Exporter","Import save":"Importer","New game":"Nouvelle partie","Players":"Joueurs","Game log":"Historique","Quick Game preset":"Partie rapide","25 rounds, 2 Expert bots, and the Commons jackpot.":"25 tours, 2 robots experts et une cagnotte.","Local players":"Joueurs locaux","Bots":"Robots","Starting cash":"Capital initial","Gate income":"Revenu au départ","Bail":"Caution","Round limit (0 = unlimited)":"Nombre de tours (0 = illimité)","Bot difficulty":"Niveau des robots","Bot speed":"Vitesse des robots","Standard":"Normale","Slow":"Lente","Fast":"Rapide","Casual":"Facile","Auction declined deeds":"Vendre aux enchères les propriétés refusées","Commons jackpot from city fees":"Cagnotte financée par les taxes","Your name":"Votre nom","Board token":"Pion","Bot names and tokens":"Noms et pions des robots","Board names":"Noms des cases","Start game":"Commencer","Roll dice":"Lancer les dés","Trade":"Échanger","Manage deeds":"Gérer les titres","End turn":"Fin du tour","Buy deed":"Acheter","Pass on property":"Passer","Ready to roll.":"Lancez les dés.","Close":"Fermer","Save changes":"Enregistrer","You can manage deeds before ending your turn.":"Vous pouvez gérer vos titres avant de terminer votre tour.","Passing opens an auction. Bidding is optional.":"Une enchère aura lieu si vous passez. La participation est facultative.","Passing leaves the deed available for another turn.":"Cette propriété restera disponible.","Continue to next roll":"Relancer","Place bid":"Enchérir","Pass":"Passer"};
   function translate(root){
