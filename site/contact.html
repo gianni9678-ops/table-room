@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact &amp; feedback | Table Room</title>
+<style>
+body{background:#f5f1e7;color:#203b32;margin:0;font:17px/1.65 system-ui,sans-serif}
+header,main,footer{margin:auto;width:min(92%,760px)}
+header,footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;border-bottom:1px solid #c6c9bc}
+header>a{font:bold 24px Georgia;text-decoration:none}
+a{color:#225849;text-underline-offset:4px}
+h1,h2{font-family:Georgia,serif;line-height:1.05;letter-spacing:-.035em}
+h1{font-size:clamp(40px,7vw,68px)}h2{font-size:27px;margin:32px 0 0}
+p{color:#344e45}
+footer{border-top:1px solid #c6c9bc;border-bottom:none;margin-top:50px;font-size:15px}
+textarea{display:block;font:inherit;width:100%;box-sizing:border-box;padding:10px;margin:10px 0 16px;border-radius:7px}
+button{font:inherit;background:#205344;color:white;padding:10px 14px;border:none;border-radius:6px}
+</style></head><body>
+<header><a href="index.html"> Table Room</a><nav><a href="?lang=en">English</a> � <a href="?lang=fr">Fran�ais</a></nav></header>
+<main lang="en">
+<h1>Contact &amp; feedback</h1>
+<p>For help or feedback, email <a style="overflow-wrap:anywhere" href="mailto:noventrainteractive@gmail.com">noventrainteractive@gmail.com</a>.</p><p>Pour obtenir de l'aide ou nous faire part de vos commentaires, �crivez � <a style="overflow-wrap:anywhere" href="mailto:noventrainteractive@gmail.com">noventrainteractive@gmail.com</a>.</p><h2>Pr�parer un commentaire</h2><p>Indiquez le jeu, votre appareil et ce qui s'est pass�. T�l�chargez votre brouillon et joignez-le � votre courriel.</p><label>Your message<textarea rows="6" maxlength="4000"></textarea></label><button type="button">Download draft</button>
+<footer><a href="about.html?lang=en">About Table Room</a><a href="privacy.html?lang=en">Privacy &amp; storage</a><a href="terms.html?lang=en">Terms of use</a></footer></main>
+<main lang="fr" hidden>
+<h1>Contact et commentaires</h1>
+<h2>Pr�parer un commentaire</h2>
+<p>D�crivez le jeu, votre appareil et ce qui s'est pass�. �vitez les renseignements personnels. T�l�chargez un fichier texte � partager vous-m�me. Cette page ne dispose d'aucune bo�te de r�ception et ne transmet rien automatiquement.</p>
+<label>Votre message<textarea rows="6" maxlength="4000"></textarea></label><button type="button">T�l�charger le brouillon</button>
+<footer><a href="about.html?lang=fr">A propos de Table Room</a><a href="privacy.html?lang=fr">Confidentialit� et stockage</a><a href="terms.html?lang=fr">Conditions d'utilisation</a></footer></main>
+<script>
+const language=new URLSearchParams(location.search).get('lang')||(navigator.language.startsWith('fr')?'fr':'en');
+document.documentElement.lang=language==='fr'?'fr':'en';
+for(const section of document.querySelectorAll('main')){
+ section.hidden=section.lang!==document.documentElement.lang;
+ if(!section.hidden)document.title=section.querySelector('h1').textContent+' | Table Room';
+}
+for(const button of document.querySelectorAll('button')){
+ const field=button.parentElement.querySelector('textarea');
+ button.disabled=true;
+ field.oninput=()=>button.disabled=!field.value.trim();
+ button.onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([field.value],{type:'text/plain;charset=utf-8'}));
+  link.download='table-room-feedback.txt';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ };
+}
+</script></body></html>
+
