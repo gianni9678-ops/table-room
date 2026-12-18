@@ -164,34 +164,46 @@
     ({t,show,button,finish,initial,save,hard})=>{
       const n=hard?4:3;
       const s=initial??{tiles:range(n*n).map(i=>Math.floor(i/n)),history:[]};
+      const line=k=>range(n).map(j=>k<n?k*n+j:j*n+k-n);
+      const changes=k=>new Set(line(k).map(i=>s.tiles[i])).size>1;
       function shift(k,reverse=false){
-        const indices=range(n).map(j=>k<n?k*n+j:j*n+k-n);
+        const indices=line(k);
         const values=indices.map(i=>s.tiles[i]);
         indices.forEach((i,j)=>s.tiles[i]=values[(j+(reverse?1:n-1))%n]);
       }
       const solved=()=>s.tiles.every((v,i)=>v===Math.floor(i/n));
       if(!initial){
-        for(let i=0;i<(hard?12:6);i++)shift(pick(range(n*2)));
+        for(let i=0;i<(hard?12:6);i++)shift(pick(range(n*2).filter(changes)));
         if(solved())shift(n);
         s.original=s.tiles.slice();
       }
-      function move(k){shift(k);s.history.push(k);draw();}
-      function draw(){
+      const names=t(["diamond","circle","triangle","star"],["losange","cercle","triangle","étoile"]);
+      function draw(event,previous){
         save(s);
-        show(n+1,t("Moves ","Coups ")+s.history.length);
-        button("↘",null,"mark");
-        for(let j=0;j<n;j++)button("↓",()=>move(n+j),"on").setAttribute("aria-label",t("Column ","Colonne ")+(j+1));
-        for(let i=0;i<n;i++){
-          button(signs[i]+"→",()=>move(i),"on").setAttribute("aria-label",t("Row ","Rangée ")+(i+1)+" "+signs[i]);
-          for(const v of s.tiles.slice(i*n,i*n+n))button(signs[v],null,i===v?"tip":"");
+        const misplaced=s.tiles.filter((v,i)=>v!==Math.floor(i/n)).length;
+        show(n+1,t("Moves ","Coups ")+s.history.length+t(" · Misplaced tiles "," · Cases mal placées ")+misplaced);
+        const controls=[],tiles=[];
+        function arrow(k,label,description){
+          const enabled=changes(k);
+          const key=button(label,enabled?e=>{shift(k);s.history.push(k);draw(e,k);}:null,enabled?"on":"mark");
+          key.setAttribute("aria-label",description+", "+line(k).map(i=>names[s.tiles[i]]).join(", "));
+          controls[k]=key;
         }
-        button(t("Undo","Annuler"),s.history.length?()=>{shift(s.history.pop(),true);draw();}:null,"",true);
+        button("↘",null,"mark");
+        for(let j=0;j<n;j++)arrow(n+j,"↓",t("Shift down, column ","Décaler vers le bas, colonne ")+(j+1));
+        for(let i=0;i<n;i++){
+          arrow(i,signs[i]+"→",t("Shift right, row ","Décaler vers la droite, rangée ")+(i+1)+t(", target ",", objectif ")+names[i]);
+          for(const v of s.tiles.slice(i*n,i*n+n))tiles.push(button(signs[v],null,i===v?"tip":""));
+        }
+        controls[2*n]=button(t("Undo","Annuler"),s.history.length?e=>{shift(s.history.pop(),true);draw(e,2*n);}:null,"",true);
         button(t("Highlight misplaced tiles","Repérer les erreurs"),()=>{
-          const target=s.tiles.map((_,i)=>Math.floor(i/n));
-          const buttons=document.querySelectorAll(".pz-grid button");
-          if(buttons.length===(n+1)**2)s.tiles.forEach((v,i)=>{if(v!==target[i])buttons[n+2+i+Math.floor(i/n)].classList.add("suggestion")});
+          tiles.forEach((tile,i)=>{if(s.tiles[i]!==Math.floor(i/n))tile.classList.add("suggestion");});
         },"",true);
-        button(t("Reset","Réinitialiser"),()=>{s.tiles=s.original.slice();s.history=[];draw();},"",true);
+        button(t("Reset","Réinitialiser"),e=>{s.tiles=s.original.slice();s.history=[];draw(e);},"",true);
+        if(event?.detail===0&&misplaced){
+          const key=controls[previous];
+          (key&&!key.disabled?key:controls.find(c=>!c.disabled)).focus();
+        }
         if(solved())finish(true,t("Rows aligned in ","Rangées alignées en ")+s.history.length+t(" moves!"," coups !"));
       }
       draw();
