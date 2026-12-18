@@ -562,6 +562,12 @@ function purchaseBalance(balance,price){
  return left<0?tr("Short by ","Il manque ")+cash(-left)
               :tr("Cash after purchase: ","Solde après achat : ")+cash(left);
 }
+function debtGuidance(){
+ const amount=s.pending.amount, gap=amount-me().cash;
+ if(gap<=0)return tr("Ready to pay. Cash after payment · ","Paiement possible. Solde après paiement · ")+cash(-gap);
+ if(liquidation()<amount)return tr("Even after selling buildings and mortgaging deeds, you would still need ","Même après la vente des bâtiments et les hypothèques, il manquerait ")+cash(amount-liquidation())+".";
+ return tr("Still needed · ","Il manque ")+cash(gap)+tr(". Manage deeds to sell building levels or mortgage property.",". Gérez vos titres pour vendre des niveaux ou hypothéquer une propriété.");
+}
 function renderTurn(){
  
  const p=me();let title=esc(p.name)+"’s turn",prompt="",actions="";
@@ -588,7 +594,11 @@ function renderTurn(){
    actions=action("buy","Buy deed",true,p.cash<board[i].price)+action("decline","Pass on property");
   }
   if(s.phase==="end"){prompt=s.extra?"Doubles earned another roll.":"You can manage deeds before ending your turn.";actions=action("next",s.extra?"Continue to next roll":"End turn",true);}
-  if(s.phase==="debt"){const d=s.pending;prompt=`Pay ${cash(d.amount)} for ${esc(d.reason)}. Cash available: ${cash(p.cash)}.`;actions=action("pay","Pay debt",true,p.cash<d.amount)+action("bankrupt","Declare bankruptcy",false,liquidation()>=d.amount);}
+  if(s.phase==="debt"){
+   const d=s.pending;
+   prompt=tr("Amount due · ","Montant dû · ")+cash(d.amount)+" ("+esc(d.reason)+")<br>"+tr("Cash · ","Solde · ")+cash(p.cash)+"<br><strong>"+debtGuidance()+"</strong>";
+   actions=action("pay",tr("Pay debt","Payer la dette"),true,p.cash<d.amount)+action("bankrupt",tr("Declare bankruptcy","Déclarer faillite"),false,liquidation()>=d.amount);
+  }
   if(p.bot)actions="";
   else if(["roll","end","buy","debt"].includes(s.phase)){actions+=action("assets","Manage deeds",false,!owned(p.id).length);if(s.phase!=="debt")actions+=action("trade","Trade");}
  }
@@ -635,10 +645,10 @@ function showAssets(){
  const contents=deedSections.map(section=>{
   const ids=section.ids.filter(i=>own.has(i));
   if(!ids.length)return "";
-  const rows=ids.map(i=>{const a=s.assets[i],b=board[i],canSpend=s.phase!=="debt";return `<div class="asset"><span><b>${esc(label(i))}</b><br><small>${a.mort?"Mortgaged":a.level===5?"Tower":a.level?"Level "+a.level:"Unimproved"}</small></span><div class="actions">${[["Build",b.build,canSpend&&buildAllowed(i)&&p.cash>=b.build],["Sell level",Math.floor(b.build/2),sellAllowed(i)],["Mortgage",mortgageValue(i),canMortgage(i)],["Redeem",redeemCost(i),canSpend&&a.mort&&p.cash>=redeemCost(i)]].filter((_,j)=>j>1||b.type==="lot").map(([op,price,able])=>`<button data-manage="${op}" data-index="${i}" ${able?"":"disabled"}>${op} ${cash(price)}</button>`).join("")}</div></div>`;}).join("");
+  const rows=ids.map(i=>{const a=s.assets[i],b=board[i],canSpend=s.phase!=="debt";return `<div class="asset"><span><b>${esc(label(i))}</b><br><small>${a.mort?"Mortgaged":a.level===5?"Tower":a.level?"Level "+a.level:"Unimproved"}</small></span><div class="actions">${[["Build",b.build,canSpend&&buildAllowed(i)&&p.cash>=b.build],["Sell level",Math.floor(b.build/2),sellAllowed(i)],["Mortgage",mortgageValue(i),canMortgage(i)],["Redeem",redeemCost(i),canSpend&&a.mort&&p.cash>=redeemCost(i)]].filter((_,j)=>j>1||b.type==="lot").map(([op,price,able])=>`<button data-manage="${op}" data-index="${i}" ${able?"":"disabled"}>${tr(op,{"Build":"Construire","Sell level":"Vendre un niveau","Mortgage":"Hypothéquer","Redeem":"Lever l’hypothèque"}[op])} ${cash(price)}</button>`).join("")}</div></div>`;}).join("");
   return deedGroup(section,rows,"managed-group");
  }).join("");
- openDialog(`<h2>Manage deeds</h2><p>${esc(p.name)} · ${cash(p.cash)}</p>${contents}<p>${closeButton()}</p>`);
+ openDialog(`<h2>${tr("Manage deeds","Gérer les titres")}</h2><p>${esc(p.name)} · ${cash(p.cash)}</p>${s.phase==="debt"?`<p role="status">${debtGuidance()}</p>`:""}${contents}<p>${closeButton()}</p>`);
  modal.querySelectorAll("[data-manage]").forEach(btn=>btn.onclick=()=>{manage(Number(btn.dataset.index),btn.dataset.manage);refresh();showAssets();});
 }
 
