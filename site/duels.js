@@ -106,17 +106,30 @@ function start(api,isDisk){
   }
   return best;
  }
+ // Search five sowings, keeping the same side in control on bonus moves.
+ function pitValue(board,turn,left,alpha,beta){
+  const margin=model.rate(board,s.p);
+  const moves=model.moves(board,turn);
+  if(!moves.length)return Math.sign(margin)*1000+margin;
+  if(!left)return margin;
+  const maximize=turn===s.p;
+  let best=maximize?-Infinity:Infinity;
+  for(const i of moves){
+   const next=model.play(board,i,turn);
+   const value=pitValue(next,next.extra?turn:1-turn,left-1,alpha,beta);
+   if(maximize){best=Math.max(best,value);alpha=Math.max(alpha,best);}
+   else{best=Math.min(best,value);beta=Math.min(beta,best);}
+   if(alpha>=beta)break;
+  }
+  return best;
+ }
  function choose(){
   const depth=isDisk&&s.board.filter(v=>v===-1).length<=6?6:2;
   const choices=model.moves(s.board,s.p);
   function evaluate(i){
    const after=model.play(s.board,i,s.p);
    if(isDisk)return diskValue(after,1-s.p,depth-1,-Infinity,Infinity);
-   const turn=after.extra?s.p:1-s.p;
-   const replies=model.moves(after,turn);
-   if(!replies.length)return model.rate(after,s.p)*2;
-   const values=replies.map(j=>model.rate(model.play(after,j,turn),s.p));
-   return turn===s.p?Math.max(...values):Math.min(...values);
+   return pitValue(after,after.extra?s.p:1-s.p,4,-Infinity,Infinity);
   }
   return choices.map(i=>({i,value:evaluate(i)})).sort((a,b)=>b.value-a.value)[0].i;
  }
