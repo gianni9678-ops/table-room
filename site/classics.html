@@ -187,8 +187,8 @@ body{background:radial-gradient(ellipse at top left,#373257 0,#24233e 35%,#111d3
  <aside class="ad-placement store-ad" data-ad-placement="lobby" aria-label="Lobby ad placement" hidden></aside>
  <footer class="store-footer">Table Room · <a href="privacy.html">Privacy &amp; storage</a></footer>
 </div>
-<section id="mini" hidden class="store"><div class="shorts"><button id="leave">← All games</button><h1 id="miniTitle"></h1><p id="instructions"></p><div class="mini-actions"><select id="opponent" aria-label="Opponent"><option value="cpu">Play a bot</option><option value="friend">Two players</option></select><button id="restart">New round</button></div><h3 id="status" aria-live="polite"></h3><div id="cells"></div><p id="record"></p></div></section><div id="gameView" hidden><header class="top"><div class="brand">Deed &amp; District</div><nav class="toolbar"><button id="backToStore">All games</button><button id="properties">Properties</button><button id="names">Players &amp; tokens</button><button id="rules">Rules</button><button id="save">Export save</button><button id="load">Import save</button><button id="setup">New game</button><input id="file" type="file" accept=".json" hidden></nav></header>
-<main class="frame"><section class="board" id="board" aria-label="Game board"></section><aside class="game-sidebar"><section class="panel" id="turn" aria-live="polite"></section><section class="panel"><h2>Players</h2><div id="players"></div></section><section class="panel"><h2>Game log</h2><ol class="log" id="log"></ol></section></aside></main><aside id="resultsAd" class="ad-placement results-ad" data-ad-placement="results" aria-label="Results ad placement" hidden></aside></div><dialog id="modal"></dialog>
+<section id="mini" hidden class="store"><div class="shorts"><button id="leave">← All games</button><h1 id="miniTitle"></h1><p id="instructions"></p><p id="miniSave" role="alert" hidden></p><div class="mini-actions"><select id="opponent" aria-label="Opponent"><option value="cpu">Play a bot</option><option value="friend">Two players</option></select><button id="restart">New round</button></div><h3 id="status" aria-live="polite"></h3><div id="cells"></div><p id="record"></p></div></section><div id="gameView" hidden><header class="top"><div class="brand">Deed &amp; District</div><nav class="toolbar"><button id="backToStore">All games</button><button id="properties">Properties</button><button id="names">Players &amp; tokens</button><button id="rules">Rules</button><button id="save">Export save</button><button id="load">Import save</button><button id="setup">New game</button><input id="file" type="file" accept=".json" hidden></nav></header>
+<p id="deedSave" role="alert" hidden></p><main class="frame"><section class="board" id="board" aria-label="Game board"></section><aside class="game-sidebar"><section class="panel" id="turn" aria-live="polite"></section><section class="panel"><h2>Players</h2><div id="players"></div></section><section class="panel"><h2>Game log</h2><ol class="log" id="log"></ol></section></aside></main><aside id="resultsAd" class="ad-placement results-ad" data-ad-placement="results" aria-label="Results ad placement" hidden></aside></div><dialog id="modal"></dialog>
 <script src="game-names.js"></script>
 <script>
 "use strict";
@@ -591,7 +591,7 @@ function refresh(){
  resolveExit();renderBoard();animateMove(rollVisual);rollVisual=null;renderTurn();
  $("players").innerHTML=s.players.map(p=>`<div class="player ${p.id===s.current?"active":""} ${p.out?"out":""}" style="--player-accent:${colors[p.id]}">${tokenBadge(p)}<strong>${esc(p.name)}</strong><small>${p.out?"Bankrupt":(p.bot?"Bot":"Local")+" · "+owned(p.id).length+" deeds"}</small><span>${cash(p.cash)}</span></div>`).join("");
  $("log").innerHTML=s.log.map(x=>`<li>${esc(x)}</li>`).join("");
- try{localStorage.setItem(key,JSON.stringify(s));}catch{}
+ saveRound(key,s,"deedSave");
  if(!modal.open&&s.phase!=="done"&&(s.phase==="auction"?bidder().bot:me().bot)){timer=setTimeout(()=>{if(modal.open)return;botStep();refresh();},s.cfg.speed);}
 }
 function showDeed(i,back=null){
@@ -741,7 +741,15 @@ function readData(k){
  try{return JSON.parse(localStorage.getItem(k));}catch{return null;}
 }
 function writeData(k,data){
- try{localStorage.setItem(k,JSON.stringify(data));}catch{}
+ try{localStorage.setItem(k,JSON.stringify(data));return true;}catch{return false;}
+}
+function saveRound(k,data,id){
+ const warning=$(id);
+ if(writeData(k,data)){warning.hidden=true;return;}
+ if(!warning.hidden)return;
+ warning.hidden=false;
+ warning.textContent=tr("Couldn’t save. Stay in this game to keep your progress.","Échec de la sauvegarde. Restez dans la partie pour conserver votre progression.")+
+  (id==="deedSave"?tr(" Use Export save for a backup."," Utilisez Exporter pour garder une copie."):"");
 }
 function recordResult(id,won){
  const k="tr-stats-"+id,stats=readData(k)||{};
@@ -799,7 +807,7 @@ function paintMini(){
  const id=puzzle?"lights":"lines";
  const stats=readData("tr-stats-"+id);
  $("record").textContent=stats?tr("Wins ","Victoires ")+stats.wins+" / "+stats.played:"";
- writeData("tr-round-"+id,{grid,moves,side,finished,level:level.value,opponent:opponent.value});
+ saveRound("tr-round-"+id,{grid,moves,side,finished,level:level.value,opponent:opponent.value},"miniSave");
  const name=side===1?"Gold ●":opponent.value==="cpu"?"Blue bot":"Blue ×";
  $("status").textContent=finished||(puzzle?"Lanterns lit "+grid.filter(Boolean).length+"/25 · Moves "+moves:name+" to play");
  cells.style.gridTemplateColumns="repeat(5,1fr)";
