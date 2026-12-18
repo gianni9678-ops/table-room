@@ -53,13 +53,23 @@
     },0);
   }
 
-  function checkerBot(state, depth, perspective) {
-    if (state.quiet>=80) return 0;
+  function checkerBot(state, depth, perspective, alpha=-Infinity, beta=Infinity) {
     const moves=checkerMoves(state.board,state.side,state.chain);
     if(!moves.length)return state.side===perspective?-9000-depth:9000+depth;
-    if(depth===0)return checkerScore(state.board,perspective);
-    const scores=moves.map(move=>checkerBot(checkerPosition(state,move),depth-1,perspective));
-    return state.side===perspective?Math.max(...scores):Math.min(...scores);
+    if(state.quiet>=80)return 0;
+    // Count turns, not individual jumps. Resolve mandatory exchanges before scoring.
+    if(depth===0&&moves[0].taken===-1)return checkerScore(state.board,perspective);
+    const maximize=state.side===perspective;
+    let best=maximize?-Infinity:Infinity;
+    for(const move of moves){
+      const next=checkerPosition(state,move);
+      const remaining=next.side===state.side?depth:Math.max(0,depth-1);
+      const score=checkerBot(next,remaining,perspective,alpha,beta);
+      if(maximize){best=Math.max(best,score);alpha=Math.max(alpha,best);}
+      else{best=Math.min(best,score);beta=Math.min(beta,best);}
+      if(alpha>=beta)break;
+    }
+    return best;
   }
 
   function playCheckers(api) {
@@ -110,7 +120,7 @@
         btn.onclick=()=>{if(move)take(move);else{selected=i;paint();board.children[i].focus();}};
         board.append(btn);
       });
-      if(ended){api.finish(state.quiet>=80?-1:state.side===1?1:0);return;}
+      if(ended){api.finish(moves.length?-1:state.side===1?1:0);return;}
       api.save(state);
       if(bot)setTimeout(()=>{
         if(!api.active())return;
