@@ -71,6 +71,9 @@ function start(api,isDisk){
  const root=api.root;
  root.innerHTML='<div class="duel-score"></div><p role="status"></p><div class="duel-board"></div><button class="suggest"></button>';
  const grid=root.querySelector(".duel-board");
+ grid.tabIndex=-1;
+ grid.setAttribute("role","group");
+ grid.setAttribute("aria-label",isDisk?translate("Reversi board","Plateau de Reversi"):translate("Mancala board","Plateau de Mancala"));
  grid.classList.add(isDisk?"disks":"pits");
  function position(i){
   if(isDisk)return String.fromCharCode(65+i%8)+(1+Math.floor(i/8));
@@ -132,6 +135,7 @@ function start(api,isDisk){
   const scores=[0,1].map(p=>model.score(s.board,p));
   root.querySelector(".duel-score").textContent=api.names.map((name,p)=>api.tokens[p]+" "+name+"  "+scores[p]).join("     ·     ");
   root.querySelector("p").textContent=legal.length?[s.note,translate("Turn · ","Tour · ")+api.names[s.p]].filter(Boolean).join(" / "):"";
+  const keepFocus=document.activeElement===grid;
   grid.replaceChildren();
   const order=isDisk?range(64):[13,12,11,10,9,8,7,6,0,1,2,3,4,5];
   for(const i of order){
@@ -144,9 +148,14 @@ function start(api,isDisk){
     v+translate(v===1?" seed":" seeds",v>1?" graines":" graine");
    button.setAttribute("aria-label",position(i)+", "+detail);
    if(i===s.last)button.classList.add("last");
-   button.onclick=()=>take(i);
+   button.onclick=event=>{
+    // Keep keyboard focus on the persistent board while the bot plays.
+    if(event?.detail===0)grid.focus({preventScroll:true});
+    take(i);
+   };
    grid.append(button);
   }
+  if(keepFocus&&!auto&&legal.length)grid.querySelector("button:not(:disabled)").focus();
   hint.disabled=auto||!legal.length;
   const status=root.querySelector("p"),turnText=status.textContent;
   hint.onclick=()=>{
