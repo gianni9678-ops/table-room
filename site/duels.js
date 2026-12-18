@@ -74,10 +74,34 @@ function start(api,isDisk){
  grid.classList.add(isDisk?"disks":"pits");
  const hint=root.querySelector(".suggest");
  hint.textContent=translate("Show a strong move","Suggérer un coup");
+ // A forced pass consumes no placement. Only the final disc count decides a finished game.
+ function diskValue(board,turn,left,alpha,beta){
+  let moves=model.moves(board,turn);
+  if(!moves.length){
+   turn=1-turn;
+   moves=model.moves(board,turn);
+   if(!moves.length){
+    const margin=model.score(board,s.p)-model.score(board,1-s.p);
+    return Math.sign(margin)*1000+margin;
+   }
+  }
+  if(!left)return model.rate(board,s.p);
+  const maximize=turn===s.p;
+  let best=maximize?-Infinity:Infinity;
+  for(const move of moves){
+   const score=diskValue(model.play(board,move,turn),1-turn,left-1,alpha,beta);
+   if(maximize){best=Math.max(best,score);alpha=Math.max(alpha,best);}
+   else{best=Math.min(best,score);beta=Math.min(beta,best);}
+   if(alpha>=beta)break;
+  }
+  return best;
+ }
  function choose(){
+  const depth=isDisk&&s.board.filter(v=>v===-1).length<=6?6:2;
   const choices=model.moves(s.board,s.p);
   function evaluate(i){
    const after=model.play(s.board,i,s.p);
+   if(isDisk)return diskValue(after,1-s.p,depth-1,-Infinity,Infinity);
    const turn=after.extra?s.p:1-s.p;
    const replies=model.moves(after,turn);
    if(!replies.length)return model.rate(after,s.p)*2;
