@@ -49,7 +49,7 @@
         const target = 45 - s.points[s.turn];
         const stop = s.pot >= target || s.pot >= (s.points[1-s.turn] > 36 ? 20 : 14);
         const moves = [{text:t("Roll","Lancer"),value: stop ? 0 : 2}];
-        if(s.pot) moves.push({text:t("Bank","Encaisser")+" +"+s.pot,value:1});
+        if(s.pot) moves.push({text:t("Bank","Encaisser")+" +"+s.pot,value:1,wins:s.pot>=target});
         return moves;
       },
       play(s,i,t) {
@@ -216,14 +216,19 @@
           tips.textContent=t("Suggest action","Suggérer une action");
           tips.onclick=()=>{
             const best=moves.reduce((pick,m,i)=>!m.disabled&&(pick<0||m.value>moves[pick].value)?i:pick,-1);
-            if(best>=0)picks.children[best].classList.add("suggestion");
+            if(best>=0){
+              const choice=picks.children[best];
+              choice.classList.add("suggestion");
+              panel.querySelector("p").textContent=t("Suggested move","Action suggérée")+" · "+choice.textContent;
+              choice.focus();
+            }
           };
           picks.append(tips);
         }
         if(bot){
           const possible=moves.map((m,i)=>i).filter(i=>!moves[i].disabled);
           const best=possible.reduce((a,b)=>moves[a].value>=moves[b].value?a:b);
-          setTimeout(()=>play(api.hard?best:possible[random(possible.length)]),550);
+          setTimeout(()=>play(api.hard||moves[best].wins?best:possible[random(possible.length)]),550);
         }
       }
       if(!s.over)api.save(s);
