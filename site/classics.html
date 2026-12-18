@@ -566,7 +566,19 @@ function renderTurn(){
  
  const p=me();let title=esc(p.name)+"’s turn",prompt="",actions="";
  if(s.phase==="done"){const w=s.players[s.winner];title=esc(w.name)+" wins";prompt=live().slice().sort((a,b)=>worth(b)-worth(a)).map(q=>esc(q.name)+" · "+cash(worth(q))).join("<br>");actions=action("setup","New game",true);}
- else if(s.phase==="auction"){const a=s.pending,q=bidder(),min=minimum(a);title="Auction · "+esc(label(a.i));prompt=`${esc(q.name)} to bid · ${a.price?"Current bid "+cash(a.price):"Opening bid "+cash(min)}`;if(!q.bot)actions=`<label>Bid amount<input id="bid" aria-label="Bid amount" type="number" min="${min}" max="${q.cash}" value="${min}"></label>`+action("bid","Place bid",true,q.cash<min)+action("pass","Pass");}
+ else if(s.phase==="auction"){
+  const a=s.pending,q=bidder(),min=minimum(a);
+  title=tr("Auction · ","Enchères · ")+esc(label(a.i));
+  prompt=tr("Bidder · ","Enchérisseur · ")+esc(q.name);
+  if(a.price)prompt+=" · "+tr("Current bid ","Offre actuelle ")+cash(a.price);
+  prompt+="<br>"+tr("Minimum ","Minimum ")+cash(min)+" · "+tr("Cash ","Solde ")+cash(q.cash);
+  if(!q.bot){
+   if(q.cash<min)prompt+="<br>"+tr("Short by ","Il manque ")+cash(min-q.cash)+tr(". Please pass.",". Passez votre tour.");
+   else actions=`<label>${tr("Bid amount","Montant de l’offre")}<input id="bid" type="number" inputmode="numeric" required min="${min}" max="${q.cash}" value="${min}" aria-describedby="bidHelp"></label>`
+    +action("bid",tr("Place bid","Enchérir"),true);
+   actions+=action("pass",tr("Pass","Passer"));
+  }
+ }
  else {
   if(s.phase==="roll"){prompt=p.jail?`In custody · attempt ${p.jail} of 3`:"Ready to roll.";actions=action("roll",p.jail?"Roll for doubles":"Roll dice",true);if(p.jail)actions+=action("bail","Pay "+cash(s.cfg.bail),false,p.cash<s.cfg.bail)+(p.passes?action("release","Use release pass"):"");}
   if(s.phase==="buy"){
@@ -590,6 +602,19 @@ function renderTurn(){
  const summary='<p class="turn-location">'+(french?"Valeur nette ":"Net worth ")+cash(worth(p))+" · "+sets+(french?" quartiers complets":" complete districts")+gate+"</p>";
  const location=s.phase==="auction"||s.phase==="done"?"":`<p class="turn-location">${esc(label(p.pos))}${p.bot?" · Bot is playing":""}</p>`;
  $("turn").innerHTML=`<small>Round ${Math.min(s.round,s.cfg.rounds||s.round)}${s.cfg.rounds?" / "+s.cfg.rounds:""}${s.cfg.jackpot?" · Commons "+cash(s.pot):""}</small><h2>${title}</h2>${location}${s.phase==="done"||s.phase==="auction"?"":summary}${dispatch}<p>${prompt}</p><div class="actions">${actions}</div>`;
+ if(s.phase==="auction"&&$("bid")){
+  const field=$("bid"),button=$("turn").querySelector('[data-act="bid"]');
+  const help=document.createElement("small");
+  help.id="bidHelp";
+  help.setAttribute("role","status");
+  $("turn").append(help);
+  field.oninput=()=>{
+   button.disabled=!field.validity.valid;
+   field.setAttribute("aria-invalid",String(button.disabled));
+   help.textContent=button.disabled?tr("Enter a whole amount from ","Entrez un montant entier de ")+cash(+field.min)+tr(" to "," à ")+cash(+field.max):tr("Cash if you win · ","Solde si vous gagnez · ")+cash(+field.max-field.valueAsNumber);
+  };
+  field.oninput();
+ }
 }
 function refresh(){
  clearTimeout(timer);if(!s)return;
