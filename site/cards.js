@@ -9,6 +9,33 @@
     }
     return deck;
   }
+  // Vault order doesn't affect future scores. Cache each remaining hand once.
+  const vaultMemo = new Map();
+  function vaultGain(v, roll) {
+    return v > 0 ? (roll + v) * (v === roll || roll + v === 7 ? 2 : 1) : 0;
+  }
+  function vaultValue(hand, i, roll) {
+    const next = hand.slice();
+    if (hand[i]) next.splice(i, 1);
+    else next[i] = roll;
+    return vaultGain(hand[i], roll) + expectedVaultScore(next);
+  }
+  function expectedVaultScore(hand) {
+    if (!hand.length) return 0;
+    const key = hand.sort().join("");
+    if (!vaultMemo.has(key)) {
+      let total = 0;
+      for (let roll = 1; roll <= 6; roll++) {
+        let best = 0;
+        for (let i = 0; i < hand.length; i++) {
+          if (!i || hand[i] !== hand[i-1]) best = Math.max(best, vaultValue(hand, i, roll));
+        }
+        total += best;
+      }
+      vaultMemo.set(key, total / 6);
+    }
+    return vaultMemo.get(key);
+  }
   const games = [
     {
       id: "ember-run", title: "Ember Run", frTitle: "Braise vive", category: "dice",
@@ -76,9 +103,9 @@
       view(s,t){return ["⚀⚁⚂⚃⚄⚅"[s.roll-1],t("Die","Dé")+" "+(1+Math.floor(s.count/2))+"/8 · "+t("Choose a vault","Choisissez un coffre")];},
       actions(s,t){
         return s.vaults[s.turn].map((v,i)=>{
-          const gain=v>0?(s.roll+v)*(v===s.roll||s.roll+v===7?2:1):0;
+          const gain=vaultGain(v,s.roll);
           const text=v<0?t("Closed","Fermé"):v?"⚀⚁⚂⚃⚄⚅"[v-1]+" → +"+gain:t("Open","Ouvrir");
-          return {text:(i+1)+" · "+text,disabled:v<0,gain,value:v?gain:9+s.roll/2};
+          return {text:(i+1)+" · "+text,disabled:v<0,gain,value:v<0?0:vaultValue([v,...s.vaults[s.turn].filter((x,j)=>j!==i&&x>=0)],0,s.roll)};
         });
       },
       play(s,i,t){
