@@ -6,7 +6,7 @@ function read(key,fallback){
  try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
 }
 function write(key,value){
- try{localStorage.setItem(key,JSON.stringify(value))}catch{}
+ try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}
 }
 const fr=read("tr-lang","en")==="fr";
 const t=(en,french)=>fr?french:en;
@@ -142,11 +142,22 @@ function begin(resume,reuseSettings=false){
  el("arena").replaceChildren(tools,root);
  focusHeading("gameTitle");window.scrollTo(0,0);
  const active=()=>id===session;
+ const saveWarning=document.createElement("p");
+ saveWarning.setAttribute("role","alert");
+ saveWarning.hidden=true;
+ tools.after(saveWarning);
  g.start({...settings,fr,root,active,sound,saved:past?.state??null,
- save(state){if(active())write(key,{settings,state,elapsed:Date.now()-started})},
+ save(state){
+  if(!active())return;
+  const saved=write(key,{settings,state,elapsed:Date.now()-started});
+  if(!saved&&saveWarning.hidden){
+   saveWarning.hidden=false;
+   saveWarning.textContent=t("Couldn’t save this round. Keep this tab open and stay in the game to avoid losing progress.","Impossible de sauvegarder la partie. Gardez cet onglet ouvert et restez dans la partie pour éviter de perdre votre progression.");
+  }else if(saved)saveWarning.hidden=true;
+ },
  finish(winner,{assisted=false}={}){
   if(!active())return;
-  session++;clearTimeout(roundTimer);tick();write(key,null);
+  session++;saveWarning.hidden=true;clearTimeout(roundTimer);tick();write(key,null);
   const st=stats(g);st.played++;if(winner===0)st.wins++;
   const duration=Date.now()-started;
   if(g.solo&&winner===0&&!assisted){
