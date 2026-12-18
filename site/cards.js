@@ -134,14 +134,19 @@
       init:()=>({line:shuffledDeck().slice(0,12).map(n=>1+n%9)}),
       view(s,t){return [s.line.join("  "),s.line.length%3===1?t("Double tide ×2","Marée double ×2"):t("Next double in","Double dans")+" "+(s.line.length%3||3)];},
       actions(s,t){
-        function best(line,depth){
-          if(!depth||!line.length)return 0;
-          const factor=line.length%3===1?2:1;
-          return Math.max(line[0]*factor-best(line.slice(1),depth-1),line.at(-1)*factor-best(line.slice(0,-1),depth-1));
+        // Each remaining line is a contiguous interval of the visible cards.
+        const memo=s.line.map(()=>[]);
+        function best(left,right){
+          if(left>right)return 0;
+          const factor=(right-left)%3===0?2:1;
+          return memo[left][right]??=Math.max(
+            s.line[left]*factor-best(left+1,right),
+            s.line[right]*factor-best(left,right-1)
+          );
         }
         return (s.line.length===1?[0]:[0,1]).map(i=>{
           const gain=s.line.at(i?-1:0)*(s.line.length%3===1?2:1);
-          return {text:(i?t("Right","Droite"):t("Left","Gauche"))+" +"+gain,gain,value:gain-best(i?s.line.slice(0,-1):s.line.slice(1),7)};
+          return {text:(i?t("Right","Droite"):t("Left","Gauche"))+" +"+gain,gain,value:gain-best(i?0:1,s.line.length-1-i)};
         });
       },
       play(s,i,t){
