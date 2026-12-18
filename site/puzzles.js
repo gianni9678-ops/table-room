@@ -198,8 +198,8 @@
     });
 
   game("ridge-post","Ridge Post","Postes des crêtes",
-    "Start at 1. Visit every square once, moving up, down, left or right. Reach numbered posts in order and finish on the last post. Tap the current square to backtrack.",
-    "Pars de 1. Passe une fois par case, sans diagonale. Suis les postes dans l’ordre et termine au dernier. Touche la case actuelle pour reculer.",
+    "Start at 1. Visit every square once, moving up, down, left or right. Reach numbered posts in order and finish on the last post. Tap the current square to backtrack. On a keyboard, use the arrows to move and Backspace to undo.",
+    "Pars de 1. Passe une fois par case, sans diagonale. Suis les postes dans l’ordre et termine au dernier. Touche la case actuelle pour reculer. Au clavier, utilise les flèches pour avancer et Retour arrière pour annuler.",
     ({t,show,button,finish,initial,save,hard})=>{
       const n=hard?6:5,total=n*n;
       const adjacent=(a,b)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n))===1;
@@ -214,26 +214,40 @@
       }
       const s=initial??generate();
       const posts=s.route.filter((_,i)=>i%(hard?7:4)===0||i===total-1);
-      function draw(){
+      function draw(event){
         save(s);
         const next=posts.find(i=>!s.path.includes(i)),last=s.path.at(-1);
         const valid=range(total).filter(i=>adjacent(last,i)&&!s.path.includes(i)&&(!posts.includes(i)||i===next)&&(i!==posts.at(-1)||s.path.length===total-1));
         show(n,s.path.length+"/"+total+" · "+(valid.length?t("Next post ","Prochain poste ")+(posts.indexOf(next)+1):t("Retrace your steps","Reviens en arrière")));
-        function undo(){s.path.pop();draw();}
+        const tiles=[];
+        function undo(e){s.path.pop();draw(e);}
         for(let i=0;i<total;i++){
           const used=s.path.includes(i),current=i===last;
-          const action=current&&s.path.length>1?undo:valid.includes(i)?()=>{s.path.push(i);draw();}:null;
+          const action=current&&s.path.length>1?undo:valid.includes(i)?e=>{s.path.push(i);draw(e);}:null;
           const label=posts.includes(i)?String(posts.indexOf(i)+1):current?"●":used?"·":"";
-          button(label,action,current?"tip":used?"on":valid.includes(i)?"mark":"")
-            .setAttribute("aria-label",t("Square ","Case ")+(i+1)+(posts.includes(i)?t(" post "," poste ")+label:""));
+          const tile=button(label,action,current?"tip":used?"on":valid.includes(i)?"mark":"");
+          tiles.push(tile);
+          const detail=current?t(", current",", actuelle"):used?t(", visited",", visitée"):action?t(", available",", disponible"):"";
+          tile.setAttribute("aria-label",t("Square ","Case ")+(i+1)+(posts.includes(i)?t(" post "," poste ")+label:"")+detail);
         }
-        button(t("Undo","Annuler"),s.path.length>1?undo:null,"",true);
-        button(t("Back to last post","Dernier poste"),s.path.length>1?()=>{
+        const back=button(t("Undo","Annuler"),s.path.length>1?undo:null,"",true);
+        const post=button(t("Back to last post","Dernier poste"),s.path.length>1?e=>{
           s.path.pop();
           while(s.path.length>1&&!posts.includes(s.path.at(-1)))s.path.pop();
-          draw();
+          draw(e);
         }:null,"",true);
-        button(t("Reset","Réinitialiser"),()=>{s.path=[s.route[0]];draw();},"",true);
+        const reset=button(t("Reset","Réinitialiser"),e=>{s.path=[s.route[0]];draw(e);},"",true);
+        const steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-n,ArrowDown:n};
+        for(const control of [...tiles,back,post,reset])control.onkeydown=e=>{
+          if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+          if(e.key!=="Backspace"&&!Object.hasOwn(steps,e.key))return;
+          e.preventDefault();
+          if(e.repeat)return;
+          const dest=last+steps[e.key];
+          if(e.key==="Backspace")back.click();
+          else if(valid.includes(dest))tiles[dest].click();
+        };
+        if(event?.detail===0&&s.path.length<total)tiles[s.path.length===1?valid[0]:last].focus();
         if(s.path.length===total)finish(true,t("All posts connected!","Tous les postes reliés !"));
       }
       draw();
