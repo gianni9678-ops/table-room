@@ -45,10 +45,10 @@
         item.textContent=label;
         item.disabled=!click;
         if(theme)item.className="pz-"+theme;
-        item.onclick=()=>{
+        item.onclick=event=>{
           if(ended||!api.active()||!click)return;
           api.sound();
-          click();
+          click(event);
         };
         (action?actions:grid).append(item);
         return item;
@@ -68,7 +68,9 @@
     ({t,show,button,finish,initial,save,hard})=>{
       const n=hard?12:8;
       const s=initial??{deck:mix([...range(n),...range(n)]),found:[],open:[],left:hard?22:18};
-      function reveal(i){
+      const symbols=t(["diamond","circle","triangle","star","sun","club","heart","plus","umbrella","music notes","flower","crescent moon"],
+        ["losange","cercle","triangle","étoile","soleil","trèfle","cœur","plus","parapluie","notes de musique","fleur","croissant de lune"]);
+      function reveal(i,event){
         if(s.open.length===2)s.open=[];
         s.open.push(i);
         if(s.open.length===2){
@@ -78,19 +80,27 @@
             s.open=[];
           }
         }
-        draw();
+        draw(event?.detail===0?i:-1,s.found.includes(i)?t("Pair found! ","Paire trouvée ! ")+symbols[s.deck[i]]:"");
       }
-      function draw(){
+      function draw(after=-1,message=""){
         save(s);
-        show(n===8?4:6,t("Pairs ","Paires ")+s.found.length/2+"/"+n+" · "+t("Turns left ","Tours restants ")+s.left);
+        const tiles=[];
+        if(s.open.length)message=s.open.map(i=>symbols[s.deck[i]]).join(" + ")+(s.open.length===2?t(" — no match"," — paire différente"):"");
+        show(n===8?4:6,t("Pairs ","Paires ")+s.found.length/2+"/"+n+" · "+t("Turns left ","Tours restants ")+s.left+(message?" · "+message:""));
         s.deck.forEach((v,i)=>{
           const found=s.found.includes(i),open=s.open.includes(i);
-          button(found||open?signs[v]:"?",found||open?null:()=>reveal(i),found?"on":open?"tip":"")
-            .setAttribute("aria-label",t("Tile ","Tuile ")+(i+1)+(found||open?" "+signs[v]:""));
+          const tile=button(found||open?signs[v]:"?",found||open?null:event=>reveal(i,event),found?"on":open?"tip":"");
+          tiles.push(tile);
+          const description=found?symbols[v]+t(", matched",", paire trouvée"):open?symbols[v]:t("hidden","cachée");
+          tile.setAttribute("aria-label",t("Tile ","Tuile ")+(i+1)+", "+description);
         });
-        if(s.open.length===2)button(t("Hide pair","Masquer la paire"),()=>{s.open=[];draw();},"",true);
+        if(s.open.length===2)button(t("Hide pair","Masquer la paire"),event=>{const last=s.open[1];s.open=[];draw(event?.detail===0?last:-1);},"",true);
         if(s.found.length===2*n)finish(true,t("All pairs found!","Toutes les paires trouvées !"));
         else if(!s.left)finish(false,t("Out of turns.","Plus de tours."));
+        else if(after>=0){
+          const ordered=tiles.slice(after+1).concat(tiles.slice(0,after+1));
+          ordered.find(tile=>!tile.disabled)?.focus();
+        }
       }
       draw();
     });
