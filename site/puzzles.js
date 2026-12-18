@@ -111,26 +111,45 @@
     ({t,show,button,finish,initial,save,hard,history})=>{
       const pool=signs.slice(0,hard?7:6),length=hard?5:4;
       const s=initial??{secret:mix(pool.slice()).slice(0,length),guess:[],past:[]};
-      function check(){
+      const labels=t(["diamond","circle","triangle","star","sun","club","heart"],["losange","cercle","triangle","étoile","soleil","trèfle","cœur"]);
+      function check(event){
         const exact=s.guess.filter((v,i)=>s.secret[i]===v).length;
         const other=s.guess.filter(v=>s.secret.includes(v)).length-exact;
         s.past.unshift({guess:s.guess.join(" "),exact,other});
         s.guess=[];
-        draw();
+        draw(event);
       }
-      function draw(){
+      function draw(event){
         save(s);
         show(pool.length,[...s.guess,...Array(length-s.guess.length).fill("＿")].join(" ")+" · "+(10-s.past.length)+t(" guesses left"," essais restants"));
-        for(const v of pool){
+        const choices=pool.map((v,i)=>{
           const selected=s.guess.includes(v);
-          button(v,selected||s.guess.length===length?null:()=>{s.guess.push(v);draw();},selected?"mark":"");
+          const key=button(v,selected||s.guess.length===length?null:e=>{s.guess.push(v);draw(e);},selected?"mark":"");
+          key.setAttribute("aria-label",(i+1)+", "+labels[i]+(selected?t(", selected",", sélectionné"):""));
+          const digit=document.createElement("small");
+          digit.style.cssText="display:block;font-size:11px";
+          digit.textContent=i+1;
+          key.append(digit);
+          return key;
+        });
+        const undo=button(t("Undo","Annuler"),s.guess.length?e=>{s.guess.pop();draw(e);}:null,"",true);
+        const submit=button(t("Check","Vérifier"),s.guess.length===length?check:null,"on",true);
+        const clear=button(t("Clear guess","Effacer"),s.guess.length?e=>{s.guess=[];draw(e);}:null,"",true);
+        for(const key of [...choices,undo,submit,clear])key.onkeydown=e=>{
+          if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
+          const target=e.key==="Backspace"?undo:/^[1-7]$/.test(e.key)?choices[Number(e.key)-1]:null;
+          if(!target)return;
+          e.preventDefault();
+          if(!e.repeat&&!target.disabled)target.click();
+        };
+        if(event?.detail===0&&s.past.length<10&&s.past[0]?.exact!==length){
+          (submit.disabled?choices.find(key=>!key.disabled):submit).focus();
         }
-        button(t("Undo","Annuler"),s.guess.length?()=>{s.guess.pop();draw();}:null,"",true);
-        button(t("Check","Vérifier"),s.guess.length===length?check:null,"on",true);
-        button(t("Clear guess","Effacer"),s.guess.length?()=>{s.guess=[];draw();}:null,"",true);
         for(const row of s.past){
           const line=document.createElement("div");
           line.textContent=row.guess+"  ·  "+row.exact+t(" exact"," bien placés")+"  ·  "+row.other+t(" misplaced"," mal placés");
+          line.setAttribute("role","group");
+          line.setAttribute("aria-label",row.guess.split(" ").map(v=>labels[pool.indexOf(v)]).join(", ")+line.textContent.slice(row.guess.length));
           history.append(line);
         }
         if(s.past[0]?.exact===length)finish(true,t("Vault unlocked! ","Coffre ouvert ! ")+s.secret.join(" "));
