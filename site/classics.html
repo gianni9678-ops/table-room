@@ -557,6 +557,11 @@ function renderBoard(){
  $("board").innerHTML=center+tiles;
 }
 const action=(name,verb,primary=false,disabled=false)=>`<button data-act="${name}" class="${primary?"primary":""}" ${disabled?"disabled":""}>${verb}</button>`;
+function purchaseBalance(balance,price){
+ const left=balance-price;
+ return left<0?tr("Short by ","Il manque ")+cash(-left)
+              :tr("Cash after purchase: ","Solde après achat : ")+cash(left);
+}
 function renderTurn(){
  
  const p=me();let title=esc(p.name)+"’s turn",prompt="",actions="";
@@ -567,7 +572,7 @@ function renderTurn(){
   if(s.phase==="buy"){
    const i=p.pos;
    const passHint=s.cfg.auctions?"Passing opens an auction. Bidding is optional.":"Passing leaves the deed available for another turn.";
-   prompt=`Buy ${esc(label(i))} for ${cash(board[i].price)}?<br><small>${passHint}</small>`;
+   prompt=`Buy ${esc(label(i))} for ${cash(board[i].price)}?<br><strong>${purchaseBalance(p.cash,board[i].price)}</strong><br><small>${passHint}</small>`;
    actions=action("buy","Buy deed",true,p.cash<board[i].price)+action("decline","Pass on property");
   }
   if(s.phase==="end"){prompt=s.extra?"Doubles earned another roll.":"You can manage deeds before ending your turn.";actions=action("next",s.extra?"Continue to next roll":"End turn",true);}
@@ -693,7 +698,11 @@ $("rules").onclick=()=>openDialog(`<h2>How to play</h2><p>Roll two dice, buy vac
  }
  if(g.phase==="debt")return d&&int(d.amount,1,1e12)&&typeof d.reason==="string"&&(d.creditor===null||id(d.creditor))&&typeof d.pot==="boolean"&&["exit","end"].includes(d.next);
  if(g.phase==="done")return id(g.winner);
- return ["roll","end","buy","exit"].includes(g.phase)&&!g.players[g.current].out;
+ if(g.phase==="buy"){
+  const p=g.players[g.current];
+  return !p.out&&g.assets[p.pos].owner===null&&["lot","hub","utility"].includes(board[p.pos].type);
+ }
+ return ["roll","end","exit"].includes(g.phase)&&!g.players[g.current].out;
  }
  $("save").onclick=()=>{if(!s)return;const url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="deed-and-district-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
  $("load").onclick=()=>$("file").click();
