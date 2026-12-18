@@ -683,7 +683,14 @@ $("rules").onclick=()=>openDialog(`<h2>How to play</h2><p>Roll two dice, buy vac
  if(g.dispatch!=null&&!int(g.dispatch,0,cards.length-1))return false;
  if(g.players.some(p=>p.icon!==undefined&&!int(p.icon,0,tokenIcons.length-1))||new Set(g.players.map(tokenChoice)).size!==g.players.length)return false;
  const d=g.pending;
- if(g.phase==="auction")return d&&index(d.i)&&Array.isArray(d.bids)&&d.bids.length>=1&&d.bids.every(n=>id(n)&&!g.players[n].out)&&int(d.at,0,d.bids.length-1)&&(d.best===null||d.bids.includes(d.best))&&int(d.price,0,1e12);
+ if(g.phase==="auction"){
+  if(!d||!index(d.i)||g.assets[d.i].owner!==null||!["lot","hub","utility"].includes(board[d.i].type))return false;
+  const bids=d.bids;
+  if(!Array.isArray(bids)||!int(bids.length,1,g.players.length)||new Set(bids).size!==bids.length||
+     !bids.every(n=>id(n)&&!g.players[n].out)||!int(d.at,0,bids.length-1))return false;
+  if(d.best===null)return d.price===0;
+  return bids.includes(d.best)&&bids[d.at]!==d.best&&int(d.price,1,g.players[d.best].cash);
+ }
  if(g.phase==="debt")return d&&int(d.amount,1,1e12)&&typeof d.reason==="string"&&(d.creditor===null||id(d.creditor))&&typeof d.pot==="boolean"&&["exit","end"].includes(d.next);
  if(g.phase==="done")return id(g.winner);
  return ["roll","end","buy","exit"].includes(g.phase)&&!g.players[g.current].out;
