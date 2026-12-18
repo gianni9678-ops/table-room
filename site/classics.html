@@ -690,7 +690,25 @@ $("rules").onclick=()=>openDialog(`<h2>How to play</h2><p>Roll two dice, buy vac
  }
  $("save").onclick=()=>{if(!s)return;const url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="deed-and-district-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
  $("load").onclick=()=>$("file").click();
- $("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{if(f.size>500000)throw Error();const g=JSON.parse(await f.text());if(!validSave(g))throw Error();s=g;if(modal.open)modal.close();refresh();}catch{alert("This file is not a valid Deed & District save.");}};
+ $("file").onchange=async e=>{
+  const f=e.target.files[0];
+  e.target.value="";
+  if(!f)return;
+  let incoming;
+  try{
+   if(f.size>500000)throw Error();
+   incoming=JSON.parse(await f.text());
+   if(!validSave(incoming))throw Error();
+  }catch{
+   alert(tr("This file is not a valid Deed & District save.","Ce fichier ne contient pas de sauvegarde valide de Deed & District."));
+   return;
+  }
+  const summary=tr("Round ","Manche ")+incoming.round+" · "+incoming.players.length+tr(" players"," joueurs");
+  if(s&&s.phase!=="done"&&!confirm(summary+"\n"+tr("Replace the current game with this backup?","Remplacer la partie en cours par cette sauvegarde ?")))return;
+  s=incoming;
+  if(modal.open)modal.close();
+  refresh();
+ };
  try{const g=JSON.parse(localStorage.getItem(key));if(validSave(g))s=g;}catch{}
  
 const modes={
