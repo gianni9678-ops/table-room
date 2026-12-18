@@ -72,6 +72,13 @@ function start(api,isDisk){
  root.innerHTML='<div class="duel-score"></div><p role="status"></p><div class="duel-board"></div><button class="suggest"></button>';
  const grid=root.querySelector(".duel-board");
  grid.classList.add(isDisk?"disks":"pits");
+ function position(i){
+  if(isDisk)return String.fromCharCode(65+i%8)+(1+Math.floor(i/8));
+  if(i===6)return translate("Right store","Réserve de droite");
+  if(i===13)return translate("Left store","Réserve de gauche");
+  return (i<6?translate("Bottom row, pit ","Rangée du bas, case "):translate("Top row, pit ","Rangée du haut, case "))+
+   (i<6?i+1:13-i)+translate(" from the left"," à partir de la gauche");
+ }
  const hint=root.querySelector(".suggest");
  hint.textContent=translate("Show a strong move","Suggérer un coup");
  // A forced pass consumes no placement. Only the final disc count decides a finished game.
@@ -133,13 +140,22 @@ function start(api,isDisk){
    button.disabled=auto||!legal.includes(i);
    button.className=isDisk?(v===0?"gold":v===1?"blue":""):i===6||i===13?"bank":i<6?"gold":"blue";
    button.textContent=isDisk?(v<0?legal.includes(i)?"·":"":api.tokens[v]):String(v);
-   button.setAttribute("aria-label",(isDisk?String.fromCharCode(65+i%8)+(1+Math.floor(i/8)):translate("Pit ","Case ")+(i+1))+" "+button.textContent);
+   const detail=isDisk?(v<0?(legal.includes(i)?translate("legal move","coup possible"):translate("empty","vide")):api.names[v]):
+    v+translate(v===1?" seed":" seeds",v>1?" graines":" graine");
+   button.setAttribute("aria-label",position(i)+", "+detail);
    if(i===s.last)button.classList.add("last");
    button.onclick=()=>take(i);
    grid.append(button);
   }
   hint.disabled=auto||!legal.length;
-  hint.onclick=()=>grid.querySelector('[data-slot="'+choose()+'"]').classList.add("suggestion");
+  const status=root.querySelector("p"),turnText=status.textContent;
+  hint.onclick=()=>{
+   if(hint.disabled||!api.active())return;
+   const i=choose(),target=grid.querySelector('[data-slot="'+i+'"]');
+   target.classList.add("suggestion");
+   status.textContent=turnText+" · "+translate("Suggested move — ","Coup suggéré — ")+position(i);
+   target.focus();
+  };
   if(!legal.length){api.finish(Math.sign(scores[0]-scores[1])===0?-1:scores[0]>scores[1]?0:1);return}
   api.save(s);
   if(auto)setTimeout(()=>{if(api.active())take(api.hard?choose():legal[Math.floor(Math.random()*legal.length)])},420);
