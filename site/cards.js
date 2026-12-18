@@ -168,7 +168,9 @@
       history.className="recent-turns";
       panel.append(history);
       s.recent??=[];
-      function paint(){
+      const status=panel.querySelector("p");
+      status.tabIndex=-1;
+      function paint(returnFocus=false){
         history.replaceChildren(...s.recent.map(text=>{
           const item=document.createElement("li");
           item.textContent=text;
@@ -202,7 +204,7 @@
           s.recent.length=Math.min(5,s.recent.length);
           api.sound();
           if(!s.over)api.save(s);
-          paint();
+          paint(bot ? document.activeElement===status : document.activeElement===picks.children[i]);
         }
         moves.forEach((move,i)=>{
           const button=document.createElement("button");
@@ -211,6 +213,11 @@
           button.onclick=()=>play(i);
           picks.append(button);
         });
+        if(returnFocus){
+          // Keep keyboard navigation inside the game unless the player moved away.
+          const target=bot ? status : picks.querySelector("button:enabled");
+          target?.focus();
+        }
         if(!bot){
           const tips=document.createElement("button");
           tips.textContent=t("Suggest action","Suggérer une action");
