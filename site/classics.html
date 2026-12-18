@@ -413,7 +413,21 @@ function trade(from,to,give,take,pay,ask,check=true){
  return "";
 }
 
-function botStep(){if(s.phase==="auction"){const p=bidder(),a=s.pending,price=minimum(a),expert=s.cfg.difficulty==="expert";const cap=Math.min(value(a.i,p)*(expert?1.08:.9),p.cash-(expert?reserve(p):75));auction(price<=cap?price:null);return;}const p=me(),expert=s.cfg.difficulty==="expert";if(s.phase==="roll"){if(p.jail&&p.passes)release(true);else if(p.jail&&expert&&s.round<9&&p.cash>reserve(p)+s.cfg.bail)release(false);roll();return;}if(s.phase==="buy"){const i=p.pos,b=board[i],buffer=expert?reserve(p):85;const payoff=value(i,p)>=b.price*1.45;if(p.cash>=b.price&&p.cash-b.price>=(payoff?Math.floor(buffer*.35):buffer))buy();else decline();return;}if(s.phase==="debt"){const ids=owned(p.id);const opts=ids.filter(canMortgage).sort((a,b)=>value(a,p)/mortgageValue(a)-value(b,p)/mortgageValue(b));if(p.cash>=s.pending.amount)finishDebt();else if(opts.length)manage(opts[0],"Mortgage");else{const i=ids.filter(sellAllowed).sort((a,b)=>rent(a,7)-rent(b,7))[0];if(i!==undefined)manage(i,"Sell level");else bankrupt();}return;}if(s.phase==="end"){const buffer=expert?reserve(p):145;const ids=owned(p.id);const upgrade=ids.filter(i=>buildAllowed(i)&&p.cash>=board[i].build+buffer).sort((a,b)=>{const score=i=>(board[i].rents[s.assets[i].level+1]-rent(i,7))/board[i].build;return score(b)-score(a);})[0];if(upgrade!==undefined){manage(upgrade,"Build");return;}const redeem=ids.find(i=>s.assets[i].mort&&p.cash>=redeemCost(i)+buffer+65);if(redeem!==undefined){manage(redeem,"Redeem");return;}if(expert){for(const q of live().filter(q=>q.bot&&q.id!==p.id)){for(const i of tradable(q.id)){if(board[i].type!=="lot"||!family(i).every(j=>j===i||s.assets[j].owner===p.id))continue;const assets=tradeAssets(p,q,[],[i]);const price=balancedCash(p,q,assets);if(price===null||price<0||p.cash-price<buffer||assets.from-price<0)continue;if(!trade(p,q,[],[i],price,0))return;}}}advance();}}
+// Minimize redemption fees plus one missed rent per deed (average utility roll).
+function debtMortgage(options,shortfall){
+ const plans=new Map([[0,{cost:0}]]);
+ for(const i of options){
+  const raised=mortgageValue(i),cost=redeemCost(i)-raised+rent(i,7);
+  for(const [total,plan] of [...plans]){
+   const next=Math.min(shortfall,total+raised);
+   if(plan.cost+cost<(plans.get(next)?.cost??Infinity)){
+    plans.set(next,{cost:plan.cost+cost,first:plan.first??i});
+   }
+  }
+ }
+ return plans.get(shortfall)?.first??options[0];
+}
+function botStep(){if(s.phase==="auction"){const p=bidder(),a=s.pending,price=minimum(a),expert=s.cfg.difficulty==="expert";const cap=Math.min(value(a.i,p)*(expert?1.08:.9),p.cash-(expert?reserve(p):75));auction(price<=cap?price:null);return;}const p=me(),expert=s.cfg.difficulty==="expert";if(s.phase==="roll"){if(p.jail&&p.passes)release(true);else if(p.jail&&expert&&s.round<9&&p.cash>reserve(p)+s.cfg.bail)release(false);roll();return;}if(s.phase==="buy"){const i=p.pos,b=board[i],buffer=expert?reserve(p):85;const payoff=value(i,p)>=b.price*1.45;if(p.cash>=b.price&&p.cash-b.price>=(payoff?Math.floor(buffer*.35):buffer))buy();else decline();return;}if(s.phase==="debt"){const ids=owned(p.id);const opts=ids.filter(canMortgage).sort((a,b)=>value(a,p)/mortgageValue(a)-value(b,p)/mortgageValue(b));if(p.cash>=s.pending.amount)finishDebt();else if(opts.length)manage(expert?debtMortgage(opts,s.pending.amount-p.cash):opts[0],"Mortgage");else{const i=ids.filter(sellAllowed).sort((a,b)=>rent(a,7)-rent(b,7))[0];if(i!==undefined)manage(i,"Sell level");else bankrupt();}return;}if(s.phase==="end"){const buffer=expert?reserve(p):145;const ids=owned(p.id);const upgrade=ids.filter(i=>buildAllowed(i)&&p.cash>=board[i].build+buffer).sort((a,b)=>{const score=i=>(board[i].rents[s.assets[i].level+1]-rent(i,7))/board[i].build;return score(b)-score(a);})[0];if(upgrade!==undefined){manage(upgrade,"Build");return;}const redeem=ids.find(i=>s.assets[i].mort&&p.cash>=redeemCost(i)+buffer+65);if(redeem!==undefined){manage(redeem,"Redeem");return;}if(expert){for(const q of live().filter(q=>q.bot&&q.id!==p.id)){for(const i of tradable(q.id)){if(board[i].type!=="lot"||!family(i).every(j=>j===i||s.assets[j].owner===p.id))continue;const assets=tradeAssets(p,q,[],[i]);const price=balancedCash(p,q,assets);if(price===null||price<0||p.cash-price<buffer||assets.from-price<0)continue;if(!trade(p,q,[],[i],price,0))return;}}}advance();}}
 const key="deed-district-v1";
 const modal=$("modal");
 function openDialog(html){modal.innerHTML=html;if(!modal.open)modal.showModal();}
