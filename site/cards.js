@@ -79,10 +79,19 @@
         return [t("Harvest","Récolte")+" "+(24-s.row.length-s.deck.length)+"/24",s.sets.map(row=>row.map((n,i)=>"♠♥♣♦"[i]+n).join("  ")).join("   /   ")];
       },
       actions(s){
-        return s.row.map(card=>{
+        return s.row.map((card,index)=>{
           const suit=card%4,rank=1+Math.floor(card/4);
           const gain=rank+2*s.sets[s.turn][suit];
-          return {text:"♠♥♣♦"[suit]+" "+rank+" · +"+gain,value:gain+s.sets[1-s.turn][suit]*0.65,gain};
+          let value=gain+s.sets[1-s.turn][suit]*0.65;
+          // Once the deck is empty, all remaining choices are public (at most four).
+          if(!s.deck.length){
+            const sets=s.sets.map(counts=>counts.slice());
+            sets[s.turn][suit]++;
+            const row=s.row.filter((_,i)=>i!==index);
+            const replies=this.actions({...s,row,sets,turn:1-s.turn});
+            value=gain-(replies.length?Math.max(...replies.map(move=>move.value)):0);
+          }
+          return {text:"♠♥♣♦"[suit]+" "+rank+" · +"+gain,value,gain};
         });
       },
       play(s,i,t){
