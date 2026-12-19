@@ -152,7 +152,7 @@
     const model=engine(game);
     const {root,names,tokens,fr}=api;
     let state=api.saved || model.initial();
-    root.innerHTML='<style>'+css+'</style><div class="tactic-wrap"><div class="tactic-tally"><span></span><span></span></div><p role="status"></p><div class="tactic-grid"></div></div>';
+    root.innerHTML='<style>'+css+'</style><div class="tactic-wrap"><div class="tactic-tally"><span></span><span></span></div><p role="status" aria-atomic="true"></p><div class="tactic-grid"></div></div>';
     const grid=root.querySelector(".tactic-grid");
     grid.classList.add(game.id);
     grid.style.gridTemplateColumns="repeat("+model.n+",minmax(0,1fr))";
@@ -213,7 +213,7 @@
         el.textContent=tokens[i]+" "+names[i]+detail;
       });
       if(winner===null){
-        status.textContent=(fr?"Au tour de ":"Turn · ")+names[state.side]+" · "+available.length+(fr?" coups possibles":" legal moves");
+        status.textContent=(fr?"Au tour de ":"Turn · ")+names[state.side]+" · "+available.length+(available.length===1?(fr?" coup possible":" legal move"):(fr?" coups possibles":" legal moves"));
         if(model.bridge)status.textContent+=" · "+direction(state.side);
       }else if(path){
         status.textContent=names[winner]+(fr?" gagne ! Chemin ":" wins! Path ")+direction(winner);
@@ -225,6 +225,9 @@
           names[winner]+(fr?" gagne par ":" wins by ")+margin+unit+" · "+score;
       }else{
         status.textContent=winner<0?(fr?"Égalité":"Draw"):names[winner]+(fr?" gagne !":" wins!");
+      }
+      if(api.bot && state.side===0 && state.last>=0){
+        status.textContent+=" · "+names[1]+(fr?" a joué · ":" played · ")+positionLabel(state.last);
       }
       suggested=undefined;
       grid.replaceChildren();
@@ -243,7 +246,7 @@
           model.farm?(fr?"Récolte ":"Harvest ")+marker:(fr?"Case libre":"Empty");
         const linked=path?.has(i);
         if(linked)button.dataset.path="";
-        button.setAttribute("aria-label",position+" · "+detail+(linked?(fr?" · Chemin gagnant":" · Winning path"):""));
+        button.setAttribute("aria-label",position+" · "+detail+(state.last===i?(fr?" · Dernier coup":" · Last move"):"")+(linked?(fr?" · Chemin gagnant":" · Winning path"):""));
         button.disabled=winner!==null || auto || !available.includes(i);
         if(!button.disabled){
           button.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown");
