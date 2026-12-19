@@ -703,7 +703,7 @@ function renderTurn(){
  const squaresLeft=p.jail?0:board.length-p.pos;
  const gate=squaresLeft?(" · "+squaresLeft+(french?" cases avant le départ":" spaces to pass Go")):"";
  const summary='<p class="turn-location">'+(french?"Valeur nette ":"Net worth ")+cash(worth(p))+" · "+sets+(french?" quartiers complets":" complete districts")+gate+"</p>";
- const location=s.phase==="auction"||s.phase==="done"?"":`<p class="turn-location">${esc(label(p.pos))}${p.bot?" · Bot is playing":""}</p>`;
+ const location=s.phase==="auction"||s.phase==="done"?"":`<p class="turn-location">${esc(label(p.pos))}${p.bot?tr(" · Bot is playing"," · Le robot joue"):""}</p>`;
  const panel=$("turn"),active=document.activeElement;
  const followTurn=active && panel.contains(active) && active.matches(":focus-visible") && !modal.open;
  $("turn").innerHTML=`<small>Round ${Math.min(s.round,s.cfg.rounds||s.round)}${s.cfg.rounds?" / "+s.cfg.rounds:""}${s.cfg.jackpot?" · Commons "+cash(s.pot):""}</small><h2 tabindex="-1">${title}</h2>${location}${s.phase==="done"||s.phase==="auction"?"":summary}${dispatch}<p>${prompt}</p><div class="actions">${actions}</div>`;
@@ -725,10 +725,21 @@ function renderTurn(){
 function refresh(){
  clearTimeout(timer);if(!s)return;
  resolveExit();renderBoard();animateMove(rollVisual);rollVisual=null;renderTurn();
- $("players").innerHTML=s.players.map(p=>`<div class="player ${p.id===s.current?"active":""} ${p.out?"out":""}" style="--player-accent:${colors[p.id]}">${tokenBadge(p)}<strong>${esc(p.name)}</strong><small>${p.out?"Bankrupt":(p.bot?"Bot":"Local")+" · "+owned(p.id).length+" deeds"}</small><span>${cash(p.cash)}</span></div>`).join("");
+ renderPlayers();
  $("log").innerHTML=s.log.map(x=>`<li>${esc(x)}</li>`).join("");
  saveRound(key,s,"deedSave");
  if(!modal.open&&s.phase!=="done"&&(s.phase==="auction"?bidder().bot:me().bot)){timer=setTimeout(()=>{if(modal.open)return;botStep();refresh();},s.cfg.speed);}
+}
+function renderPlayers(){
+ const auction=s.phase==="auction",done=s.phase==="done";
+ const activeId=auction?bidder().id:done?s.winner:s.current;
+ const role=auction?tr("Bidding","Enchère"):done?tr("Winner","Victoire"):tr("Playing","À son tour");
+ $("players").innerHTML=s.players.map(p=>{
+  const active=p.id===activeId,count=owned(p.id).length;
+  const deeds=tr(count===1?"deed":"deeds",count>1?"titres":"titre");
+  const status=p.out?tr("Bankrupt","En faillite"):(p.bot?tr("Bot","Robot"):tr("Local","Joueur"))+" · "+count+" "+deeds;
+  return `<div class="player ${active?"active":""} ${p.out?"out":""}"${active&&!done?' aria-current="true"':""} style="--player-accent:${colors[p.id]}">${tokenBadge(p)}<strong>${esc(p.name)}</strong><small>${active?role+" · ":""}${status}</small><span>${cash(p.cash)}</span></div>`;
+ }).join("");
 }
 function showDeed(i,back=null){
  const b=board[i],a=s.assets[i];const details={start:"Collect gate income when you pass or reach this space moving forward.",card:"Draw a Chance card and follow its instructions.",fund:"Draw a Community Fund card and follow its instructions.",jail:"You are visiting unless a space or card sends you here.",park:s.cfg.jackpot?"Collect the current Commons jackpot.":"A free space.",send:"Move directly to custody without collecting gate income.",tax:"Pay the city fee."};
