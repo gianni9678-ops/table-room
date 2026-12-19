@@ -70,15 +70,16 @@ body{background:radial-gradient(ellipse at top left,#294d63,#142137 50%,#101828 
 
 body{background:radial-gradient(ellipse at top left,#373257 0,#24233e 35%,#111d30 78%)}
 .top .brand{color:#ffe19d}.top .toolbar button{background:#3b3559;border-color:#645784}.top .toolbar button:hover{background:#52446f}
-.game-sidebar .panel{background:#1e2b44;border-color:#455674;border-top:3px solid #73c8df}
+.game-sidebar .panel{min-width:0;overflow-wrap:anywhere;background:#1e2b44;border-color:#455674;border-top:3px solid #73c8df}
 .game-sidebar #turn{border-top-color:#f0bd72;background:linear-gradient(145deg,#36334d,#252d48 70%)}
 .game-sidebar .panel:last-child{border-top-color:#bf9be6;background:#26253f}
 .game-sidebar .panel:last-child h2{color:#ddc4f7}
 .game-sidebar #turn h2{color:#ffe1a4}
 .game-sidebar .turn-location{color:#bde4ee}
-.game-sidebar .player{border-radius:6px;padding-inline:7px}
+.game-sidebar .player{flex-wrap:wrap;border-radius:6px;padding-inline:7px}
+.game-sidebar .player span:last-child{margin-inline-start:auto}
 .game-sidebar .player.active{background:#46405a}
-.game-sidebar .player strong{color:var(--player-accent,#ecf4ff)}
+.game-sidebar .player strong{flex:1 1 6em;min-width:0;color:var(--player-accent,#ecf4ff)}
 .game-sidebar .log li{padding-left:8px;border-left:2px solid #76649b}
 .game-sidebar .log li:first-child{background:#39304d;border-left-color:#d0a8f3}
 #modal{background:#222941;border-color:#736188}
