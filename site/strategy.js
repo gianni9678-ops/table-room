@@ -260,7 +260,11 @@
         button.onclick=event=>take(i,event?.detail===0?i:undefined);
         grid.append(button);
       });
-      if(winner!==null){api.finish(winner);return;}
+      if(winner!==null){
+        api.finish(winner);
+        if(origin!==undefined && document.activeElement!==status)status.focus();
+        return;
+      }
       api.save(state);
       if(origin!==undefined){
         if(auto)status.focus();
