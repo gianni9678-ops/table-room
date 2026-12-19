@@ -653,14 +653,23 @@ function renderTurn(){
   }
  }
  else {
-  if(s.phase==="roll"){prompt=p.jail?`In custody · attempt ${p.jail} of 3`:"Ready to roll.";actions=action("roll",p.jail?"Roll for doubles":"Roll dice",true);if(p.jail)actions+=action("bail","Pay "+cash(s.cfg.bail),false,p.cash<s.cfg.bail)+(p.passes?action("release","Use release pass"):"");}
+  if(s.phase==="roll"){
+   prompt=p.jail?tr(`In custody · attempt ${p.jail} of 3`,`En détention · essai ${p.jail} sur 3`):"Ready to roll.";
+   actions=action("roll",p.jail?tr("Roll for doubles","Tenter un double"):"Roll dice",true);
+   if(p.jail){
+    const bail=cash(s.cfg.bail);
+    if(p.jail===3)prompt+="<br>"+tr(`Without doubles, you must pay ${bail}.`,`Sans double, vous devrez payer ${bail}.`);
+    actions+=action("bail",tr("Pay ","Payer ")+bail,false,p.cash<s.cfg.bail);
+    if(p.passes)actions+=action("release",tr("Use release pass","Utiliser le laissez-passer"));
+   }
+  }
   if(s.phase==="buy"){
    const i=p.pos;
    const passHint=s.cfg.auctions?"Passing opens an auction. Bidding is optional.":"Passing leaves the deed available for another turn.";
    prompt=`Buy ${esc(label(i))} for ${cash(board[i].price)}?<br><strong>${purchaseBalance(p.cash,board[i].price)}</strong><br><small>${passHint}</small>`;
    actions=action("buy","Buy deed",true,p.cash<board[i].price)+action("decline","Pass on property");
   }
-  if(s.phase==="end"){prompt=s.extra?"Doubles earned another roll.":"You can manage deeds before ending your turn.";actions=action("next",s.extra?"Continue to next roll":"End turn",true);}
+  if(s.phase==="end"){prompt=s.extra?tr("Doubles earned another roll.","Vous avez fait un double. Relancez les dés."):"You can manage deeds before ending your turn.";actions=action("next",s.extra?"Continue to next roll":"End turn",true);}
   if(s.phase==="debt"){
    const d=s.pending;
    prompt=tr("Amount due · ","Montant dû · ")+cash(d.amount)+" ("+esc(d.reason)+")<br>"+tr("Cash · ","Solde · ")+cash(p.cash)+"<br><strong>"+debtGuidance()+"</strong>";
