@@ -107,7 +107,17 @@
       return state.scores[side]-state.scores[1-side];
     }
     function choose(state,hard){
-      const options=moves(state);
+      let options=moves(state);
+      if(!hard && (bridge || frost)){
+        // Keep casual play varied among moves that survive the next reply.
+        const safe=[];
+        for(const i of options){
+          const next=play(state,i);
+          if(result(next)===state.side)return i;
+          if(!moves(next).some(j=>result(play(next,j))===next.side))safe.push(i);
+        }
+        if(safe.length)options=safe;
+      }
       if(!hard && Math.random()<.55)return options[Math.floor(Math.random()*options.length)];
       let best=-Infinity,pick;
       for(const i of options){
