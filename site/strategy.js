@@ -157,13 +157,16 @@
     grid.classList.add(game.id);
     grid.style.gridTemplateColumns="repeat("+model.n+",minmax(0,1fr))";
     const assist=document.createElement("button");
-    assist.textContent=fr?"Suggérer un coup":"Suggest move";
+    assist.style.maxWidth="100%";
+    assist.style.whiteSpace="normal";
+    const hintLabel=fr?"Suggérer un coup":"Suggest move";
     let suggested;
     assist.onclick=()=>{
       if(assist.disabled||!api.active())return;
       if(suggested===undefined){
         suggested=model.choose(state,true);
         const tile=grid.children[suggested];
+        assist.textContent=hintLabel+" · "+positionLabel(suggested);
         tile.classList.add("suggestion");
         tile.setAttribute("aria-label",(fr?"Coup suggéré · ":"Suggested move · ")+tile.getAttribute("aria-label"));
       }
@@ -194,7 +197,11 @@
       api.sound();
       draw(origin);
     }
+    function positionLabel(i){
+      return (fr?"Ligne ":"Row ")+(model.row(i)+1)+(fr?", colonne ":", column ")+(model.col(i)+1);
+    }
     function draw(origin){
+      assist.textContent=hintLabel;
       const winner=model.result(state), auto=api.bot && state.side===1;
       const available=model.moves(state);
       const path=model.bridge && winner!==null && winner>=0?new Set():null;
@@ -230,7 +237,7 @@
         const preview=model.tower && !auto && winner===null && available.includes(i);
         const gain=preview?model.play(state,i).scores[state.side]-state.scores[state.side]:null;
         button.textContent=preview?"+"+gain:marker;
-        const position=(fr?"Ligne ":"Row ")+(model.row(i)+1)+(fr?", colonne ":", column ")+(model.col(i)+1);
+        const position=positionLabel(i);
         const detail=owner===2?(fr?"Glace brisée":"Broken ice"):owner>=0?names[owner]:
           preview?(fr?"Gain de ":"Gain of ")+gain+((fr?gain<=1:gain===1)?" point":" points"):
           model.farm?(fr?"Récolte ":"Harvest ")+marker:(fr?"Case libre":"Empty");
