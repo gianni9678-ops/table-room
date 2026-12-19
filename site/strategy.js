@@ -106,6 +106,12 @@
       if(frost)return moves({...state,side}).length-moves({...state,side:1-side}).length;
       return state.scores[side]-state.scores[1-side];
     }
+    // At most six open plots or foundations, so at most 720 move orders.
+    function finalMargin(state){
+      const options=moves(state);
+      if(!options.length)return state.scores[state.side]-state.scores[1-state.side];
+      return Math.max(...options.map(i=>-finalMargin(play(state,i))));
+    }
     function choose(state,hard){
       let options=moves(state);
       if(!hard && (bridge || frost)){
@@ -119,11 +125,12 @@
         if(safe.length)options=safe;
       }
       if(!hard && Math.random()<.55)return options[Math.floor(Math.random()*options.length)];
+      const solve=hard && (farm || tower) && state.cells.filter(cell=>cell===-1).length<=6;
       let best=-Infinity,pick;
       for(const i of options){
         const next=play(state,i);
-        let score=rate(next,state.side);
-        if(hard && result(next)===null){
+        let score=solve?-finalMargin(next):rate(next,state.side);
+        if(hard && !solve && result(next)===null){
           const replies=moves(next).map(j=>rate(play(next,j),state.side));
           score=.1*score+Math.min(...replies);
         }
