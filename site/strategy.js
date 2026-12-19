@@ -177,6 +177,11 @@
     status.tabIndex=-1;
     const directions=new Map([["ArrowLeft",[-1,0]],["ArrowRight",[1,0]],["ArrowUp",[0,-1]],["ArrowDown",[0,1]]]);
     function navigate(event,i,available){
+      // Focus moves to another legal tile after a turn. A held Enter must not play it.
+      if(event.repeat && event.key==="Enter"){
+        event.preventDefault();
+        return;
+      }
       if(!api.active()||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!directions.has(event.key))return;
       event.preventDefault();
       const [dx,dy]=directions.get(event.key);
