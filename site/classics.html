@@ -631,6 +631,22 @@ function debtGuidance(){
  if(liquidation()<amount)return tr("Even after selling buildings and mortgaging deeds, you would still need ","Même après la vente des bâtiments et les hypothèques, il manquerait ")+cash(amount-liquidation())+".";
  return tr("Still needed · ","Il manque ")+cash(gap)+tr(". Manage deeds to sell building levels or mortgage property.",". Gérez vos titres pour vendre des niveaux ou hypothéquer une propriété.");
 }
+function debtReason(d){
+ if(d.creditor!==null){
+  const rent=d.reason.startsWith("rent at ")?tr("Rent at ","Loyer pour ")+d.reason.slice(8):d.reason;
+  return rent+tr(" · Pay "," · À payer à ")+s.players[d.creditor].name;
+ }
+ if(!french)return d.reason;
+ if(d.next==="exit"&&d.reason==="mandatory bail")return "Caution obligatoire";
+ const i=me().pos;
+ if(board[i].type==="tax"&&s.cfg.names[i])return d.reason;
+ switch(d.reason){
+  case "Permit Fee":return "Frais de permis";
+  case "City Levy":return "Taxe municipale";
+  case "Community Fund":return "Fonds communautaire";
+  default:return d.reason;
+ }
+}
 function renderTurn(){
  
  const p=me();let title=esc(p.name)+"’s turn",prompt="",actions="";
@@ -672,7 +688,7 @@ function renderTurn(){
   if(s.phase==="end"){prompt=s.extra?tr("Doubles earned another roll.","Vous avez fait un double. Relancez les dés."):"You can manage deeds before ending your turn.";actions=action("next",s.extra?"Continue to next roll":"End turn",true);}
   if(s.phase==="debt"){
    const d=s.pending;
-   prompt=tr("Amount due · ","Montant dû · ")+cash(d.amount)+" ("+esc(d.reason)+")<br>"+tr("Cash · ","Solde · ")+cash(p.cash)+"<br><strong>"+debtGuidance()+"</strong>";
+   prompt=tr("Amount due · ","Montant dû · ")+cash(d.amount)+" ("+esc(debtReason(d))+")<br>"+tr("Cash · ","Solde · ")+cash(p.cash)+"<br><strong>"+debtGuidance()+"</strong>";
    actions=action("pay",tr("Pay debt","Payer la dette"),true,p.cash<d.amount)+action("bankrupt",tr("Declare bankruptcy","Déclarer faillite"),false,liquidation()>=d.amount);
   }
   if(p.bot)actions="";
