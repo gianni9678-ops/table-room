@@ -146,13 +146,15 @@
       grid.children[suggested].focus();
     };
     root.querySelector(".tactic-wrap").append(assist);
-    function take(i){
+    const status=root.querySelector("p");
+    status.tabIndex=-1;
+    function take(i,origin){
       if(!api.active() || !model.moves(state).includes(i))return;
       state=model.play(state,i);
       api.sound();
-      draw();
+      draw(origin);
     }
-    function draw(){
+    function draw(origin){
       const winner=model.result(state), auto=api.bot && state.side===1;
       const available=model.moves(state);
       assist.disabled=auto||winner!==null;
@@ -177,12 +179,22 @@
           model.farm?(fr?"Récolte ":"Harvest ")+marker:(fr?"Case libre":"Empty");
         button.setAttribute("aria-label",position+" · "+detail);
         button.disabled=winner!==null || auto || !available.includes(i);
-        button.onclick=()=>take(i);
+        button.onclick=event=>take(i,event?.detail===0?i:undefined);
         grid.append(button);
       });
       if(winner!==null){api.finish(winner);return;}
       api.save(state);
-      if(auto)setTimeout(()=>{if(api.active())take(model.choose(state,api.hard));},380);
+      if(origin!==undefined){
+        if(auto)status.focus();
+        else if(available.length){
+          const distance=i=>Math.abs(model.row(i)-model.row(origin))+Math.abs(model.col(i)-model.col(origin));
+          const nearest=available.reduce((a,b)=>distance(b)<distance(a)?b:a);
+          grid.children[nearest].focus();
+        }
+      }
+      if(auto)setTimeout(()=>{
+        if(api.active())take(model.choose(state,api.hard),document.activeElement===status?origin:undefined);
+      },380);
     }
     draw();
   }
