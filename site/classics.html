@@ -337,7 +337,24 @@ function manage(i,action){const p=me(),a=s.assets[i],b=board[i];if(!a||a.owner!=
 function liquidation(){const ids=owned(me().id);return ids.reduce((sum,i)=>sum+(!s.assets[i].mort?mortgageValue(i):0)+(s.assets[i].level?Math.floor(board[i].build/2)*s.assets[i].level:0),me().cash);}
 function bankrupt(){const p=me(),d=s.pending;if(s.phase!=="debt"||liquidation()>=d.amount)return;const creditor=d.creditor===null?null:s.players[d.creditor];for(const i of owned(p.id)){const a=s.assets[i];p.cash+=a.level?Math.floor(board[i].build/2)*a.level:0;a.level=0;a.owner=creditor?creditor.id:null;if(!creditor)a.mort=false;}if(creditor){creditor.cash+=p.cash;creditor.passes+=p.passes;}else if(d.pot&&s.cfg.jackpot)s.pot+=p.cash;p.cash=0;p.passes=0;p.out=true;s.pending=null;s.extra=false;log(p.name+" went bankrupt.");advance();}
 function worth(p){return owned(p.id).reduce((n,i)=>n+(s.assets[i].mort?mortgageValue(i):board[i].price)+s.assets[i].level*Math.floor(board[i].build/2),p.cash);}
-function advance(){s.dispatch=null;s.draw=null;if(live().length===1){win(live()[0]);return;}if(s.extra&&!me().out){s.extra=false;s.phase="roll";return;}const old=s.current;do{s.current=(s.current+1)%s.players.length;}while(me().out);if(s.current<=old){s.round++;if(s.cfg.rounds&&s.round>s.cfg.rounds){win(live().sort((a,b)=>worth(b)-worth(a)||b.cash-a.cash||a.id-b.id)[0]);return;}}s.phase="roll";s.streak=0;s.dice=[0,0];}
+function standings(){
+ return live().sort((a,b)=>worth(b)-worth(a)||b.cash-a.cash||a.id-b.id);
+}
+function finalScores(){
+ const ranked=standings(),[first,second]=ranked;
+ let reason=tr("Highest net worth wins.","La valeur nette la plus élevée gagne.");
+ if(!second)reason=tr("Last player remaining.","Dernier joueur en lice.");
+ else if(worth(first)===worth(second)){
+  reason=first.cash===second.cash
+   ?tr("Net worth and cash tied. Turn order broke the tie.","Valeur nette et solde identiques. L’ordre de jeu a départagé les joueurs.")
+   :tr("Net worth tied. More cash won.","Valeur nette égale. Le solde le plus élevé a fait la différence.");
+ }
+ return reason+"<br>"+ranked.map((q,i)=>
+  "<strong>"+(i+1)+". "+esc(q.name)+"</strong><br>"+
+  tr("Net worth ","Valeur nette ")+cash(worth(q))+tr(" · Cash "," · Solde ")+cash(q.cash)
+ ).join("<br>");
+}
+function advance(){s.dispatch=null;s.draw=null;if(live().length===1){win(live()[0]);return;}if(s.extra&&!me().out){s.extra=false;s.phase="roll";return;}const old=s.current;do{s.current=(s.current+1)%s.players.length;}while(me().out);if(s.current<=old){s.round++;if(s.cfg.rounds&&s.round>s.cfg.rounds){win(standings()[0]);return;}}s.phase="roll";s.streak=0;s.dice=[0,0];}
 function win(p){s.winner=p.id;s.phase="done";recordResult("deed",p.id===0);log(p.name+" won with "+cash(worth(p))+" in net worth.");}
 function tradable(id){return owned(id).filter(i=>board[i].type!=="lot"||family(i).every(j=>!s.assets[j].level));}
 function reserve(p){const risk=board.reduce((big,_,i)=>s.assets[i].owner!==null&&s.assets[i].owner!==p.id?Math.max(big,rent(i,7)):big,0);return Math.min(520,Math.max(110,Math.round(risk*.7)+55));}
@@ -617,7 +634,11 @@ function debtGuidance(){
 function renderTurn(){
  
  const p=me();let title=esc(p.name)+"’s turn",prompt="",actions="";
- if(s.phase==="done"){const w=s.players[s.winner];title=esc(w.name)+" wins";prompt=live().slice().sort((a,b)=>worth(b)-worth(a)).map(q=>esc(q.name)+" · "+cash(worth(q))).join("<br>");actions=action("setup","New game",true);}
+ if(s.phase==="done"){
+  title=esc(s.players[s.winner].name)+tr(" wins"," gagne");
+  prompt=finalScores();
+  actions=action("setup",tr("New game","Nouvelle partie"),true);
+ }
  else if(s.phase==="auction"){
   const a=s.pending,q=bidder(),min=minimum(a);
   title=tr("Auction · ","Enchères · ")+esc(label(a.i));
