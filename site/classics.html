@@ -659,8 +659,8 @@ function renderTurn(){
  else if(s.phase==="auction"){
   const a=s.pending,q=bidder(),min=minimum(a);
   title=tr("Auction · ","Enchères · ")+esc(label(a.i));
-  prompt=tr("Bidder · ","Enchérisseur · ")+esc(q.name);
-  if(a.price)prompt+=" · "+tr("Current bid ","Offre actuelle ")+cash(a.price);
+  prompt=tr("Turn to bid · ","Au tour de · ")+"<strong>"+esc(q.name)+"</strong>";
+  prompt+="<br>"+(a.best!=null?tr("Highest bid · ","Meilleure offre · ")+cash(a.price)+" — "+esc(s.players[a.best].name):tr("No bids yet","Aucune offre pour le moment"));
   prompt+="<br>"+tr("Minimum ","Minimum ")+cash(min)+" · "+tr("Cash ","Solde ")+cash(q.cash);
   if(!q.bot){
    if(q.cash<min)prompt+="<br>"+tr("Short by ","Il manque ")+cash(min-q.cash)+tr(". Please pass.",". Passez votre tour.");
