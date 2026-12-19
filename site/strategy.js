@@ -148,6 +148,22 @@
     root.querySelector(".tactic-wrap").append(assist);
     const status=root.querySelector("p");
     status.tabIndex=-1;
+    const directions=new Map([["ArrowLeft",[-1,0]],["ArrowRight",[1,0]],["ArrowUp",[0,-1]],["ArrowDown",[0,1]]]);
+    function navigate(event,i,available){
+      if(!api.active()||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!directions.has(event.key))return;
+      event.preventDefault();
+      const [dx,dy]=directions.get(event.key);
+      let next=i,best=Infinity;
+      for(const j of available){
+        const x=model.col(j)-model.col(i),y=model.row(j)-model.row(i);
+        const forward=x*dx+y*dy;
+        if(forward<=0)continue;
+        // Prefer the same row or column, then the closest parallel one.
+        const score=Math.abs(x*dy-y*dx)*model.n+forward;
+        if(score<best){best=score;next=j;}
+      }
+      if(next!==i)grid.children[next].focus();
+    }
     function take(i,origin){
       if(!api.active() || !model.moves(state).includes(i))return;
       state=model.play(state,i);
@@ -179,6 +195,10 @@
           model.farm?(fr?"Récolte ":"Harvest ")+marker:(fr?"Case libre":"Empty");
         button.setAttribute("aria-label",position+" · "+detail);
         button.disabled=winner!==null || auto || !available.includes(i);
+        if(!button.disabled){
+          button.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown");
+          button.onkeydown=event=>navigate(event,i,available);
+        }
         button.onclick=event=>take(i,event?.detail===0?i:undefined);
         grid.append(button);
       });
