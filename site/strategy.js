@@ -38,7 +38,7 @@
     .tactic-wrap .tactic-tally{display:flex;gap:6px;margin:10px 0}
     .tactic-tally span{flex:1;overflow-wrap:anywhere;text-align:center;border-radius:8px;padding:8px;background:#ffca70;color:#382701;font-weight:700}
     .tactic-tally span+span{background:#91dafb;color:#0d354f}
-    .tactic-wrap p{font-weight:700;text-align:center}
+    .tactic-wrap p{overflow-wrap:anywhere;font-weight:700;text-align:center}
   `;
   function engine(game) {
     const n = game.size, count = n*n;
@@ -195,9 +195,17 @@
         const detail=model.bridge?(i?" ↔":" ↕"):model.tower||model.farm?" · "+state.scores[i]:"";
         el.textContent=tokens[i]+" "+names[i]+detail;
       });
-      root.querySelector("p").textContent=winner!==null?(winner<0?(fr?"Égalité":"Draw"):names[winner]+(fr?" gagne !":" wins!")):
-        (fr?"Au tour de ":"Turn · ")+names[state.side];
-      if(winner===null)root.querySelector("p").textContent+=" · "+available.length+(fr?" coups possibles":" legal moves");
+      if(winner===null){
+        status.textContent=(fr?"Au tour de ":"Turn · ")+names[state.side]+" · "+available.length+(fr?" coups possibles":" legal moves");
+      }else if(model.tower||model.farm){
+        const [a,b]=state.scores,margin=Math.abs(a-b);
+        const score=Math.max(a,b)+"–"+Math.min(a,b);
+        const unit=margin===1?" point":" points";
+        status.textContent=winner<0?(fr?"Égalité · ":"Draw · ")+score:
+          names[winner]+(fr?" gagne par ":" wins by ")+margin+unit+" · "+score;
+      }else{
+        status.textContent=winner<0?(fr?"Égalité":"Draw"):names[winner]+(fr?" gagne !":" wins!");
+      }
       suggested=undefined;
       grid.replaceChildren();
       state.cells.forEach((owner,i)=>{
