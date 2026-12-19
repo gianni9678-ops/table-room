@@ -473,10 +473,10 @@ function finalMove(){
 }
 function botStep(){if(s.phase==="auction"){const p=bidder(),a=s.pending,price=minimum(a),expert=s.cfg.difficulty==="expert";// Only discounted bids improve net worth when no rent can be collected.
  const last=finalMove();
- if(expert&&last&&a.price===0){
+ if(expert&&last){
   // Keep a profit while forcing a tied rival's next bid above list price.
-  const target=board[a.i].price-4,score=worth(p);
-  if(target>=price&&target<=p.cash&&live().every(q=>worth(q)<=score)&&
+  const target=Math.max(price,board[a.i].price-4),score=worth(p);
+  if(target<board[a.i].price&&target<=p.cash&&live().every(q=>worth(q)<=score)&&
      a.bids.some(id=>id!==p.id&&s.players[id].cash>=target&&worth(s.players[id])===score)){
    auction(target);return;
   }
