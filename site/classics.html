@@ -356,6 +356,16 @@ function finalScores(){
  ).join("<br>");
 }
 function advance(){s.dispatch=null;s.draw=null;if(live().length===1){win(live()[0]);return;}if(s.extra&&!me().out){s.extra=false;s.phase="roll";return;}const old=s.current;do{s.current=(s.current+1)%s.players.length;}while(me().out);if(s.current<=old){s.round++;if(s.cfg.rounds&&s.round>s.cfg.rounds){win(standings()[0]);return;}}s.phase="roll";s.streak=0;s.dice=[0,0];}
+function reconcileResult(){
+ if(s.phase!=="done")return;
+ // Older hub and utility scores could leave a stale winner in a finished save.
+ const winner=standings()[0],previous=s.players[s.winner];
+ if(previous===winner&&!s.log[0]?.endsWith(" won with $NaN in net worth."))return;
+ if(s.log[0]?.startsWith(previous.name+" won with $")&&s.log[0].endsWith(" in net worth.")){
+  s.log[0]=winner.name+" won with "+cash(worth(winner))+" in net worth.";
+ }
+ s.winner=winner.id;
+}
 function win(p){s.winner=p.id;s.phase="done";recordResult("deed",p.id===0);log(p.name+" won with "+cash(worth(p))+" in net worth.");}
 function tradable(id){return owned(id).filter(i=>board[i].type!=="lot"||family(i).every(j=>!s.assets[j].level));}
 function reserve(p){const risk=board.reduce((big,_,i)=>s.assets[i].owner!==null&&s.assets[i].owner!==p.id?Math.max(big,rent(i,7)):big,0);return Math.min(520,Math.max(110,Math.round(risk*.7)+55));}
@@ -724,7 +734,7 @@ function renderTurn(){
 }
 function refresh(){
  clearTimeout(timer);if(!s)return;
- resolveExit();renderBoard();animateMove(rollVisual);rollVisual=null;renderTurn();
+ reconcileResult();resolveExit();renderBoard();animateMove(rollVisual);rollVisual=null;renderTurn();
  renderPlayers();
  $("log").innerHTML=s.log.map(x=>`<li>${esc(x)}</li>`).join("");
  saveRound(key,s,"deedSave");
