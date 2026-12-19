@@ -678,7 +678,9 @@ function renderTurn(){
  const gate=squaresLeft?(" · "+squaresLeft+(french?" cases avant le départ":" spaces to pass Go")):"";
  const summary='<p class="turn-location">'+(french?"Valeur nette ":"Net worth ")+cash(worth(p))+" · "+sets+(french?" quartiers complets":" complete districts")+gate+"</p>";
  const location=s.phase==="auction"||s.phase==="done"?"":`<p class="turn-location">${esc(label(p.pos))}${p.bot?" · Bot is playing":""}</p>`;
- $("turn").innerHTML=`<small>Round ${Math.min(s.round,s.cfg.rounds||s.round)}${s.cfg.rounds?" / "+s.cfg.rounds:""}${s.cfg.jackpot?" · Commons "+cash(s.pot):""}</small><h2>${title}</h2>${location}${s.phase==="done"||s.phase==="auction"?"":summary}${dispatch}<p>${prompt}</p><div class="actions">${actions}</div>`;
+ const panel=$("turn"),active=document.activeElement;
+ const followTurn=active && panel.contains(active) && active.matches(":focus-visible") && !modal.open;
+ $("turn").innerHTML=`<small>Round ${Math.min(s.round,s.cfg.rounds||s.round)}${s.cfg.rounds?" / "+s.cfg.rounds:""}${s.cfg.jackpot?" · Commons "+cash(s.pot):""}</small><h2 tabindex="-1">${title}</h2>${location}${s.phase==="done"||s.phase==="auction"?"":summary}${dispatch}<p>${prompt}</p><div class="actions">${actions}</div>`;
  if(s.phase==="auction"&&$("bid")){
   const field=$("bid"),button=$("turn").querySelector('[data-act="bid"]');
   const help=document.createElement("small");
@@ -692,6 +694,7 @@ function renderTurn(){
   };
   field.oninput();
  }
+ if(followTurn)panel.querySelector("h2").focus();
 }
 function refresh(){
  clearTimeout(timer);if(!s)return;
