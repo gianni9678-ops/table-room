@@ -34,6 +34,7 @@
     .tactic-grid button[data-last]{box-shadow:inset 0 0 0 3px #fff;animation:tactic-pop .25s ease-out}
     @keyframes tactic-pop{from{transform:scale(.86)}to{transform:scale(1)}}
     @media(prefers-reduced-motion:reduce){.tactic-grid button[data-last]{animation:none}}
+    .riverlink button[data-path]{box-shadow:inset 0 0 0 4px #32251c,inset 0 0 0 6px #fff9df}
     .tactic-wrap .riverlink{border-block:5px solid #ffca70;border-inline:5px solid #91dafb}
     .tactic-wrap .tactic-tally{display:flex;gap:6px;margin:10px 0}
     .tactic-tally span{flex:1;overflow-wrap:anywhere;text-align:center;border-radius:8px;padding:8px;background:#ffca70;color:#382701;font-weight:700}
@@ -78,7 +79,8 @@
       cells[i]=side;
       return {...state,side:1-side,last:i,cells,scores};
     }
-    function distance(state,side){
+    function distance(state,side,path){
+      const parent=path?[]:null;
       const costs=ids.map(()=>Infinity);
       const axis=side===0?row:col;
       const cost=i=>state.cells[i]===side?0:state.cells[i]===-1?1:Infinity;
@@ -87,10 +89,15 @@
       for(const i of queue){
         for(const j of neighbors[i]){
           const next=costs[i]+cost(j);
-          if(next<costs[j]){costs[j]=next;queue.push(j);}
+          if(next<costs[j]){if(parent)parent[j]=i;costs[j]=next;queue.push(j);}
         }
       }
-      return Math.min(...ids.filter(i=>axis(i)===n-1).map(i=>costs[i]));
+      const ends=ids.filter(i=>axis(i)===n-1);
+      if(path){
+        let i=ends.find(i=>costs[i]===0);
+        while(i!==undefined){path.add(i);i=parent[i];}
+      }
+      return Math.min(...ends.map(i=>costs[i]));
     }
     function result(state){
       if(bridge && distance(state,1-state.side)===0)return 1-state.side;
@@ -139,7 +146,7 @@
       }
       return pick;
     }
-    return {initial,moves,play,result,choose,n,farm,tower,bridge,row,col};
+    return {initial,moves,play,result,choose,n,farm,tower,bridge,row,col,distance};
   }
   function start(api,game){
     const model=engine(game);
@@ -190,6 +197,9 @@
     function draw(origin){
       const winner=model.result(state), auto=api.bot && state.side===1;
       const available=model.moves(state);
+      const path=model.bridge && winner!==null && winner>=0?new Set():null;
+      if(path)model.distance(state,winner,path);
+      const direction=side=>fr?(side?"de gauche à droite":"de haut en bas"):(side?"left to right":"top to bottom");
       assist.disabled=auto||winner!==null;
       root.querySelectorAll(".tactic-tally span").forEach((el,i)=>{
         const detail=model.bridge?(i?" ↔":" ↕"):model.tower||model.farm?" · "+state.scores[i]:"";
@@ -197,6 +207,9 @@
       });
       if(winner===null){
         status.textContent=(fr?"Au tour de ":"Turn · ")+names[state.side]+" · "+available.length+(fr?" coups possibles":" legal moves");
+        if(model.bridge)status.textContent+=" · "+direction(state.side);
+      }else if(path){
+        status.textContent=names[winner]+(fr?" gagne ! Chemin ":" wins! Path ")+direction(winner);
       }else if(model.tower||model.farm){
         const [a,b]=state.scores,margin=Math.abs(a-b);
         const score=Math.max(a,b)+"–"+Math.min(a,b);
@@ -221,7 +234,9 @@
         const detail=owner===2?(fr?"Glace brisée":"Broken ice"):owner>=0?names[owner]:
           preview?(fr?"Gain de ":"Gain of ")+gain+((fr?gain<=1:gain===1)?" point":" points"):
           model.farm?(fr?"Récolte ":"Harvest ")+marker:(fr?"Case libre":"Empty");
-        button.setAttribute("aria-label",position+" · "+detail);
+        const linked=path?.has(i);
+        if(linked)button.dataset.path="";
+        button.setAttribute("aria-label",position+" · "+detail+(linked?(fr?" · Chemin gagnant":" · Winning path"):""));
         button.disabled=winner!==null || auto || !available.includes(i);
         if(!button.disabled){
           button.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown");
