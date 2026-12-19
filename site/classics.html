@@ -440,9 +440,22 @@ function debtSale(ids,shortfall,expert){
  if(enough.length)return enough.sort((a,b)=>a.loss-b.loss||a.raised-b.raised)[0].i;
  return choices.sort((a,b)=>a.loss/b.raised-b.loss/a.raised)[0]?.i;
 }
-function botStep(){if(s.phase==="auction"){const p=bidder(),a=s.pending,price=minimum(a),expert=s.cfg.difficulty==="expert";const cap=Math.min(value(a.i,p)*(expert?1.08:.9),p.cash-(expert?reserve(p):75));auction(price<=cap?price:null);return;}const p=me(),expert=s.cfg.difficulty==="expert";if(s.phase==="roll"){if(p.jail&&p.passes)release(true);else if(p.jail&&expert&&s.round<9&&p.cash>reserve(p)+s.cfg.bail)release(false);roll();return;}if(s.phase==="buy"){const i=p.pos,b=board[i],buffer=expert?reserve(p):85;const payoff=value(i,p)>=b.price*1.45;if(p.cash>=b.price&&p.cash-b.price>=(payoff?Math.floor(buffer*.35):buffer))buy();else decline();return;}if(s.phase==="debt"){const ids=owned(p.id);const opts=ids.filter(canMortgage).sort((a,b)=>value(a,p)/mortgageValue(a)-value(b,p)/mortgageValue(b));if(p.cash>=s.pending.amount)finishDebt();else if(opts.length)manage(expert?debtMortgage(opts,s.pending.amount-p.cash):opts[0],"Mortgage");else{const i=debtSale(ids,s.pending.amount-p.cash,expert);if(i!==undefined)manage(i,"Sell level");else bankrupt();}return;}if(s.phase==="end"){
+function finalMove(){
+ return s.cfg.rounds&&s.round>=s.cfg.rounds&&!s.extra&&!s.players.slice(s.current+1).some(q=>!q.out);
+}
+function botStep(){if(s.phase==="auction"){const p=bidder(),a=s.pending,price=minimum(a),expert=s.cfg.difficulty==="expert";// Only discounted bids improve net worth when no rent can be collected.
+ const cap=finalMove()?Math.min(p.cash,board[a.i].price-1):Math.min(value(a.i,p)*(expert?1.08:.9),p.cash-(expert?reserve(p):75));auction(price<=cap?price:null);return;}const p=me(),expert=s.cfg.difficulty==="expert";if(s.phase==="roll"){if(p.jail&&p.passes)release(true);else if(p.jail&&expert&&s.round<9&&p.cash>reserve(p)+s.cfg.bail)release(false);roll();return;}if(s.phase==="buy"){const i=p.pos,b=board[i],buffer=expert?reserve(p):85;if(finalMove()){
+  // Buying at list price keeps net worth unchanged but spends tie-breaking cash.
+  const score=worth(p),left=p.cash-b.price;
+  const staysAhead=live().every(q=>q===p||score>worth(q)||
+   (score===worth(q)&&(left>q.cash||(left===q.cash&&p.id<q.id))));
+  if(s.cfg.auctions&&left>=0&&staysAhead)buy();
+  else decline();
+  return;
+ }
+ const payoff=value(i,p)>=b.price*1.45;if(p.cash>=b.price&&p.cash-b.price>=(payoff?Math.floor(buffer*.35):buffer))buy();else decline();return;}if(s.phase==="debt"){const ids=owned(p.id);const opts=ids.filter(canMortgage).sort((a,b)=>value(a,p)/mortgageValue(a)-value(b,p)/mortgageValue(b));if(p.cash>=s.pending.amount)finishDebt();else if(opts.length)manage(expert?debtMortgage(opts,s.pending.amount-p.cash):opts[0],"Mortgage");else{const i=debtSale(ids,s.pending.amount-p.cash,expert);if(i!==undefined)manage(i,"Sell level");else bankrupt();}return;}if(s.phase==="end"){
  // No one can land on improved deeds after the last move. Preserve net worth.
- if(s.cfg.rounds&&s.round>=s.cfg.rounds&&!s.extra&&!s.players.slice(s.current+1).some(q=>!q.out)){
+ if(finalMove()){
   advance();
   return;
  }
