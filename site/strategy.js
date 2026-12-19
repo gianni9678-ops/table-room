@@ -206,9 +206,12 @@
         button.dataset.side=String(owner);
         if(state.last===i)button.dataset.last="";
         const marker=owner===2?"×":owner>=0?tokens[owner]:model.farm?state.yields[i]:available.includes(i)?"·":"";
-        button.textContent=marker;
+        const preview=model.tower && !auto && winner===null && available.includes(i);
+        const gain=preview?model.play(state,i).scores[state.side]-state.scores[state.side]:null;
+        button.textContent=preview?"+"+gain:marker;
         const position=(fr?"Ligne ":"Row ")+(model.row(i)+1)+(fr?", colonne ":", column ")+(model.col(i)+1);
         const detail=owner===2?(fr?"Glace brisée":"Broken ice"):owner>=0?names[owner]:
+          preview?(fr?"Gain de ":"Gain of ")+gain+((fr?gain<=1:gain===1)?" point":" points"):
           model.farm?(fr?"Récolte ":"Harvest ")+marker:(fr?"Case libre":"Empty");
         button.setAttribute("aria-label",position+" · "+detail);
         button.disabled=winner!==null || auto || !available.includes(i);
