@@ -134,9 +134,16 @@
     grid.style.gridTemplateColumns="repeat("+model.n+",minmax(0,1fr))";
     const assist=document.createElement("button");
     assist.textContent=fr?"Suggérer un coup":"Suggest move";
+    let suggested;
     assist.onclick=()=>{
-      const pick=model.choose(state,true);
-      grid.children[pick].classList.add("suggestion");
+      if(assist.disabled||!api.active())return;
+      if(suggested===undefined){
+        suggested=model.choose(state,true);
+        const tile=grid.children[suggested];
+        tile.classList.add("suggestion");
+        tile.setAttribute("aria-label",(fr?"Coup suggéré · ":"Suggested move · ")+tile.getAttribute("aria-label"));
+      }
+      grid.children[suggested].focus();
     };
     root.querySelector(".tactic-wrap").append(assist);
     function take(i){
@@ -156,6 +163,7 @@
       root.querySelector("p").textContent=winner!==null?(winner<0?(fr?"Égalité":"Draw"):names[winner]+(fr?" gagne !":" wins!")):
         (fr?"Au tour de ":"Turn · ")+names[state.side];
       if(winner===null)root.querySelector("p").textContent+=" · "+available.length+(fr?" coups possibles":" legal moves");
+      suggested=undefined;
       grid.replaceChildren();
       state.cells.forEach((owner,i)=>{
         const button=document.createElement("button");
@@ -164,7 +172,10 @@
         if(state.last===i)button.dataset.last="";
         const marker=owner===2?"×":owner>=0?tokens[owner]:model.farm?state.yields[i]:available.includes(i)?"·":"";
         button.textContent=marker;
-        button.setAttribute("aria-label",(model.row(i)+1)+", "+(model.col(i)+1)+" "+marker);
+        const position=(fr?"Ligne ":"Row ")+(model.row(i)+1)+(fr?", colonne ":", column ")+(model.col(i)+1);
+        const detail=owner===2?(fr?"Glace brisée":"Broken ice"):owner>=0?names[owner]:
+          model.farm?(fr?"Récolte ":"Harvest ")+marker:(fr?"Case libre":"Empty");
+        button.setAttribute("aria-label",position+" · "+detail);
         button.disabled=winner!==null || auto || !available.includes(i);
         button.onclick=()=>take(i);
         grid.append(button);
