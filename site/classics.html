@@ -472,7 +472,16 @@ function finalMove(){
  return s.cfg.rounds&&s.round>=s.cfg.rounds&&!s.extra&&!s.players.slice(s.current+1).some(q=>!q.out);
 }
 function botStep(){if(s.phase==="auction"){const p=bidder(),a=s.pending,price=minimum(a),expert=s.cfg.difficulty==="expert";// Only discounted bids improve net worth when no rent can be collected.
- const cap=finalMove()?Math.min(p.cash,board[a.i].price-1):Math.min(value(a.i,p)*(expert?1.08:.9),p.cash-(expert?reserve(p):75));auction(price<=cap?price:null);return;}const p=me(),expert=s.cfg.difficulty==="expert";if(s.phase==="roll"){if(p.jail&&p.passes)release(true);else if(p.jail&&expert&&s.round<9&&p.cash>reserve(p)+s.cfg.bail)release(false);roll();return;}if(s.phase==="buy"){const i=p.pos,b=board[i],buffer=expert?reserve(p):85;if(finalMove()){
+ const last=finalMove();
+ if(expert&&last&&a.price===0){
+  // Keep a profit while forcing a tied rival's next bid above list price.
+  const target=board[a.i].price-4,score=worth(p);
+  if(target>=price&&target<=p.cash&&live().every(q=>worth(q)<=score)&&
+     a.bids.some(id=>id!==p.id&&s.players[id].cash>=target&&worth(s.players[id])===score)){
+   auction(target);return;
+  }
+ }
+ const cap=last?Math.min(p.cash,board[a.i].price-1):Math.min(value(a.i,p)*(expert?1.08:.9),p.cash-(expert?reserve(p):75));auction(price<=cap?price:null);return;}const p=me(),expert=s.cfg.difficulty==="expert";if(s.phase==="roll"){if(p.jail&&p.passes)release(true);else if(p.jail&&expert&&s.round<9&&p.cash>reserve(p)+s.cfg.bail)release(false);roll();return;}if(s.phase==="buy"){const i=p.pos,b=board[i],buffer=expert?reserve(p):85;if(finalMove()){
   // Buying at list price keeps net worth unchanged but spends tie-breaking cash.
   const score=worth(p),left=p.cash-b.price;
   const staysAhead=live().every(q=>q===p||score>worth(q)||
