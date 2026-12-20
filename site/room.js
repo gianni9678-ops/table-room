@@ -37,8 +37,8 @@ const stats=g=>read("tr-stats-"+g.id,{played:0,wins:0});
 const shelfSaves=new Map();
 function syncFavorites(){
  let stored;
- try{stored=JSON.parse(localStorage.getItem("tr-favs"))??[]}catch{return false}
- if(!Array.isArray(stored))return false;
+ try{stored=JSON.parse(localStorage.getItem("tr-favs"))??[]}catch{return null}
+ if(!Array.isArray(stored))return null;
  const next=new Set(stored);
  if(next.size===favorites.size&&stored.every(id=>favorites.has(id)))return false;
  favorites.clear();
@@ -81,11 +81,23 @@ function catalogue(){
   const star=item.querySelector(".star");
   star.setAttribute("aria-label",t("Favorite ","Favori ")+titleOf(g));
   const wasFavorite=favorites.has(g.id);
+  let warning;
   star.onclick=()=>{
-   syncFavorites();
+   const readable=syncFavorites()!==null;
+   const next=new Set(favorites);
+   if(wasFavorite)next.delete(g.id);
+   else next.add(g.id);
+   if(!readable||!write("tr-favs",[...next])){
+    if(!warning){
+     warning=document.createElement("p");
+     warning.setAttribute("role","alert");
+     item.append(warning);
+    }
+    warning.textContent=t("Couldn’t update favorites. Check browser storage and try the star again.","Impossible de modifier les favoris. Vérifiez le stockage du navigateur et réessayez avec l’étoile.");
+    return;
+   }
    if(wasFavorite)favorites.delete(g.id);
    else favorites.add(g.id);
-   write("tr-favs",[...favorites]);
    catalogue();
    (cardFor(g)?.querySelector(".star")||el("filters").querySelector('[aria-pressed="true"]')).focus({preventScroll:true});
   };
