@@ -106,12 +106,22 @@ function openGame(g,resume=false){
  el("resume").hidden=!read("tr-save-"+g.id,null);
  el("opponent").onchange();
  focusHeading("gameTitle");window.scrollTo(0,0);
- if(resume&&hasSavedRound(g))begin(true);
+ if(resume)begin(true);
 }
 function begin(resume,reuseSettings=false){
- clearTimeout(roundTimer);
- const g=current,id=++session,key="tr-save-"+g.id;
+ const g=current,key="tr-save-"+g.id;
  const past=resume?read(key,null):null;
+ if(resume && (past?.state==null || !Array.isArray(past.settings?.tokens) || !Array.isArray(past.settings?.names))){
+  const notice=document.createElement("p");
+  notice.tabIndex=-1;
+  notice.textContent=t("Couldn’t load this save. Try Resume again or start a new game.","Impossible de charger cette sauvegarde. Réessayez avec Reprendre ou commencez une nouvelle partie.");
+  el("resume").hidden=false;
+  el("arena").replaceChildren(notice);
+  notice.focus();
+  return;
+ }
+ clearTimeout(roundTimer);
+ const id=++session;
  const settings=past?.settings||(reuseSettings?lastSettings:null)||{names:[el("first").value,el("second").value],tokens:[el("one").value,el("two").value],bot:el("opponent").selectedIndex===0,hard:!el("difficulty").hidden&&el("difficulty").selectedIndex===1};
  if(settings.tokens[0]===settings.tokens[1])settings.tokens[1]=settings.tokens[0]==="●"?"▲":"●";
  if(settings.bot&&!past&&!reuseSettings)settings.names[1]=t("Bot","Robot");
