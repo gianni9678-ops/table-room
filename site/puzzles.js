@@ -116,6 +116,10 @@
       const pool=signs.slice(0,hard?7:6),length=hard?5:4;
       const s=initial??{secret:mix(pool.slice()).slice(0,length),guess:[],past:[]};
       const labels=t(["diamond","circle","triangle","star","sun","club","heart"],["losange","cercle","triangle","étoile","soleil","trèfle","cœur"]);
+      function score({exact,other}){
+        return exact+t(" exact",exact>1?" bien placés":" bien placé")+" · "+
+          other+t(" misplaced",other>1?" mal placés":" mal placé");
+      }
       function check(event){
         const exact=s.guess.filter((v,i)=>s.secret[i]===v).length;
         const other=s.guess.filter(v=>s.secret.includes(v)).length-exact;
@@ -125,7 +129,12 @@
       }
       function draw(event){
         save(s);
-        show(pool.length,[...s.guess,...Array(length-s.guess.length).fill("＿")].join(" ")+" · "+(10-s.past.length)+t(" guesses left"," essais restants"));
+        const remaining=10-s.past.length;
+        const slots=[...s.guess,...Array(length-s.guess.length).fill("＿")].join(" ");
+        const count=remaining+(remaining===1?t(" guess left"," essai restant"):t(" guesses left"," essais restants"));
+        const last=s.past[0];
+        const feedback=last&&!s.guess.length?t("Last guess","Dernier essai")+" · "+score(last)+" · ":"";
+        show(pool.length,feedback+slots+" · "+count);
         const choices=pool.map((v,i)=>{
           const selected=s.guess.includes(v);
           const key=button(v,selected||s.guess.length===length?null:e=>{s.guess.push(v);draw(e);},selected?"mark":"");
@@ -151,7 +160,7 @@
         }
         for(const row of s.past){
           const line=document.createElement("div");
-          line.textContent=row.guess+"  ·  "+row.exact+t(" exact"," bien placés")+"  ·  "+row.other+t(" misplaced"," mal placés");
+          line.textContent=row.guess+" · "+score(row);
           line.setAttribute("role","group");
           line.setAttribute("aria-label",row.guess.split(" ").map(v=>labels[pool.indexOf(v)]).join(", ")+line.textContent.slice(row.guess.length));
           history.append(line);
