@@ -246,7 +246,8 @@
           arrow(i,signs[i]+"→",t("Shift right, row ","Décaler vers la droite, rangée ")+(i+1)+t(", target ",", objectif ")+names[i]);
           for(const v of s.tiles.slice(i*n,i*n+n))tiles.push(button(signs[v],null,i===v?"tip":""));
         }
-        controls[2*n]=button(t("Undo","Annuler"),s.history.length?e=>{shift(s.history.pop(),true);draw(e,2*n);}:null,"",true);
+        let undoFocus=2*n;
+        controls[2*n]=button(t("Undo","Annuler"),s.history.length?e=>{shift(s.history.pop(),true);draw(e,undoFocus);}:null,"",true);
         button(t("Highlight misplaced tiles","Repérer les erreurs"),()=>{
           tiles.forEach((tile,i)=>{if(s.tiles[i]!==Math.floor(i/n))tile.classList.add("suggestion");});
         },"",true);
@@ -258,7 +259,11 @@
             if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||control.disabled)return;
             if(e.key==="Backspace"){
               e.preventDefault();
-              if(!e.repeat&&!controls[2*n].disabled)controls[2*n].click();
+              if(!e.repeat&&!controls[2*n].disabled){
+                // Stay on the board so the next arrow or Backspace still works.
+                undoFocus=controls.indexOf(control);
+                controls[2*n].click();
+              }
               return;
             }
             const step=["ArrowUp","ArrowRight"].includes(e.key)?1:["ArrowDown","ArrowLeft"].includes(e.key)?-1:0;
