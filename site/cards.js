@@ -108,17 +108,27 @@
       view(s,t){
         return [t("Harvest","Récolte")+" "+(24-s.row.length-s.deck.length)+"/24",s.sets.map(row=>row.map((n,i)=>"♠♥♣♦"[i]+n).join("  ")).join("   /   ")];
       },
-      actions(s){
+      actions(s,t,expert=false){
+        let replacement;
+        if(expert&&s.deck.length===1){
+          // Deduce the final draw from public information. Each suit has
+          // ranks 1–6, and n collected cards add n*(n-1) bonus points.
+          const bonuses=s.sets.flat().reduce((sum,n)=>sum+n*(n-1),0);
+          const shown=s.row.reduce((sum,c)=>sum+1+Math.floor(c/4),0);
+          const rank=4*21-s.points[0]-s.points[1]+bonuses-shown;
+          const suit=s.sets[0].findIndex((n,i)=>n+s.sets[1][i]+s.row.filter(c=>c%4===i).length===5);
+          replacement=4*(rank-1)+suit;
+        }
         return s.row.map((card,index)=>{
           const suit=card%4,rank=1+Math.floor(card/4);
           const gain=rank+2*s.sets[s.turn][suit];
           let value=gain+s.sets[1-s.turn][suit]*0.65;
-          // Once the deck is empty, all remaining choices are public (at most four).
-          if(!s.deck.length){
+          if(!s.deck.length||replacement!==undefined){
             const sets=s.sets.map(counts=>counts.slice());
             sets[s.turn][suit]++;
             const row=s.row.filter((_,i)=>i!==index);
-            const replies=this.actions({...s,row,sets,turn:1-s.turn});
+            if(replacement!==undefined)row.push(replacement);
+            const replies=this.actions({row,sets,deck:[],turn:1-s.turn});
             value=gain-(replies.length?Math.max(...replies.map(move=>move.value)):0);
           }
           return {text:"♠♥♣♦"[suit]+" "+rank+" · +"+gain,value,gain};
