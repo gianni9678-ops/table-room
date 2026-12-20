@@ -36,6 +36,36 @@
     }
     return vaultMemo.get(key);
   }
+  // Estimate win chances for Ember Run from public scores only. Smaller
+  // targets are solved first. Repeat to account for turns ending on a one.
+  let emberPolicy;
+  function emberBank(target, rival, pot){
+    if(pot>=target)return true;
+    if(!pot)return false;
+    if(!emberPolicy){
+      const win=new Float64Array(46*46).fill(0.5);
+      const turn=new Float64Array(51);
+      emberPolicy=new Uint8Array(46*46*45);
+      for(let pass=0;pass<16;pass++){
+        for(let need=1;need<=45;need++)for(let other=1;other<=45;other++){
+          const state=need*46+other;
+          const bust=1-win[other*46+need];
+          turn.fill(1,need,need+6);
+          for(let risk=need-1;risk>=0;risk--){
+            let roll=bust;
+            for(let die=2;die<=6;die++)roll+=turn[risk+die];
+            roll/=6;
+            const bank=risk?1-win[other*46+need-risk]:0;
+            turn[risk]=Math.max(bank,roll);
+            emberPolicy[state*45+risk]=bank>=roll;
+          }
+          win[state]=turn[0];
+        }
+      }
+    }
+    return !!emberPolicy[(target*46+rival)*45+pot];
+  }
+
   const games = [
     {
       id: "ember-run", title: "Ember Run", frTitle: "Braise vive", category: "dice",
@@ -45,9 +75,9 @@
       view(s,t) {
         return [s.last ? "⚀⚁⚂⚃⚄⚅"[s.last-1] : "✧", t("At risk","En jeu")+" +"+s.pot+" · "+t("Target","But")+" 45"];
       },
-      actions(s,t) {
+      actions(s,t,expert=false) {
         const target = 45 - s.points[s.turn];
-        const stop = s.pot >= target || s.pot >= (s.points[1-s.turn] > 36 ? 20 : 14);
+        const stop = expert ? emberBank(target,45-s.points[1-s.turn],s.pot) : s.pot>=target;
         const moves = [{text:t("Roll","Lancer"),value: stop ? 0 : 2}];
         if(s.pot) moves.push({text:t("Bank","Encaisser")+" +"+s.pot,value:1,wins:s.pot>=target});
         return moves;
@@ -207,7 +237,7 @@
           api.finish(s.points[0]===s.points[1]?-1:s.points[0]>s.points[1]?0:1);
           return;
         }
-        const moves=game.actions(s,t);
+        const moves=game.actions(s,t,bot&&api.hard);
         function play(i){
           if(!api.active()||!panel.isConnected||s.over||moves[i].disabled)return;
           const player=s.turn;
