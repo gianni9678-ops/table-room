@@ -53,6 +53,11 @@
           if(ended||!api.active()||!click)return;
           api.sound();
           click(event);
+          if(ended && event?.detail===0){
+            const result=find("status");
+            result.tabIndex=-1;
+            result.focus();
+          }
         };
         (action?actions:grid).append(item);
         return item;
