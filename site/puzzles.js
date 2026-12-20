@@ -210,8 +210,8 @@
     });
 
   game("tidal-loom","Tidal Loom","Tissage des marées",
-    "Make each row match the symbol on its left. Use the arrows to shift a row right or a column down. The last tile wraps around.",
-    "Aligne chaque rangée avec son symbole de gauche. Les flèches décalent une rangée vers la droite ou une colonne vers le bas. La dernière case revient au début.",
+    "Make each row match the symbol on its left. Use the arrows to shift a row right or a column down. The last tile wraps around. Use arrow keys to select a shift, Enter to apply it and Backspace to undo.",
+    "Aligne chaque rangée avec son symbole de gauche. Les flèches décalent une rangée vers la droite ou une colonne vers le bas. La dernière case revient au début. Au clavier, utilise les flèches pour choisir un décalage, Entrée pour l’appliquer et Retour arrière pour annuler.",
     ({t,show,button,finish,initial,save,hard})=>{
       const n=hard?4:3;
       const s=initial??{tiles:range(n*n).map(i=>Math.floor(i/n)),history:[]};
@@ -251,6 +251,22 @@
           tiles.forEach((tile,i)=>{if(s.tiles[i]!==Math.floor(i/n))tile.classList.add("suggestion");});
         },"",true);
         button(t("Reset","Réinitialiser"),e=>{s.tiles=s.original.slice();s.history=[];draw(e);},"",true);
+        // Follow the L-shaped edge from the bottom row up to the rightmost column.
+        const edge=controls.slice(0,n).reverse().concat(controls.slice(n,2*n)).filter(c=>!c.disabled);
+        edge.forEach((control,index)=>{
+          control.onkeydown=e=>{
+            if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||control.disabled)return;
+            if(e.key==="Backspace"){
+              e.preventDefault();
+              if(!e.repeat&&!controls[2*n].disabled)controls[2*n].click();
+              return;
+            }
+            const step=["ArrowUp","ArrowRight"].includes(e.key)?1:["ArrowDown","ArrowLeft"].includes(e.key)?-1:0;
+            if(!step)return;
+            e.preventDefault();
+            edge[(index+step+edge.length)%edge.length].focus();
+          };
+        });
         if(event?.detail===0&&misplaced){
           const key=controls[previous];
           (key&&!key.disabled?key:controls.find(c=>!c.disabled)).focus();
