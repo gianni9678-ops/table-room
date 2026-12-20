@@ -33,18 +33,34 @@ const titleOf=g=>t(...gameNames[g.id]);
 const normalizeSearch=value=>value.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
 const rulesOf=g=>t(g.rules,g.frRules);
 const stats=g=>read("tr-stats-"+g.id,{played:0,wins:0});
+const shelfSaves=new Map();
+function refreshShelf(key){
+ if(el("lobby").hidden)return;
+ const changed=games.some(g=>(key===null||key===saveKey(g))&&shelfSaves.get(g.id)!==hasSavedRound(g));
+ if(!changed)return;
+ const active=document.activeElement;
+ const card=active?.closest("#library .game");
+ const selector=active?.matches(".star")?".star":active?.matches(".card-actions button:not(.primary)")?".card-actions button:not(.primary)":".primary";
+ const inside=el("library").contains(active);
+ catalogue();
+ if(inside){
+  const next=card&&cardFor({id:card.dataset.game});
+  (next?.querySelector(selector)||next?.querySelector(".primary")||el("search")).focus({preventScroll:true});
+ }
+}
 function catalogue(){
  const words=normalizeSearch(el("search").value.trim()).split(/\s+/).filter(Boolean);
  el("library").replaceChildren();
  const art=["⚄ ⚂","● × ●","☀ ✧","❄ ◆","♣ ♣","▥ ▧","≈ ◆","⚀ ⚅","♠ ♡","☁ ◆","♢ ♣","◐ ◒","◈ ◇","✶ ✶","▤ ▥","● ◯","⁙ ⁙"];
  const hues=["#f4c97d","#a6d6ce","#f3b491","#bdd6ed","#c7dca8","#c6bde0"];
  games.forEach((g,i)=>{
-  if(filter==="saved"?!hasSavedRound(g):filter==="star"?!favorites.has(g.id):filter!=="all"&&filter!==g.category)return;
+  const resumable=hasSavedRound(g);
+  shelfSaves.set(g.id,resumable);
+  if(filter==="saved"?!resumable:filter==="star"?!favorites.has(g.id):filter!=="all"&&filter!==g.category)return;
   const searchText=normalizeSearch([...gameNames[g.id],g.title,g.frTitle,...categoryLabels[g.category]].join(" "));
   if(!words.every(word=>words.length===1&&word==="des"?g.category==="dice":searchText.includes(word)))return;
   const item=document.createElement("article");
   item.className="game";item.dataset.game=g.id;
-  const resumable=hasSavedRound(g);
   const st=stats(g);
   item.innerHTML=`<div class="art" aria-hidden="true" style="--tint:${hues[i%6]}"><span>${g.art||art[i]}</span></div><button class="star" aria-pressed="${favorites.has(g.id)}">${favorites.has(g.id)?"★":"☆"}</button><h3></h3><small></small><p></p><button class="primary">${t("Play","Jouer")}</button>`;
   item.querySelector("h3").textContent=titleOf(g);
@@ -85,9 +101,13 @@ function catalogue(){
   el("library").append(panel);
  }
 }
+function saveKey(g){
+ if(!g.classic)return "tr-save-"+g.id;
+ return g.id==="deed"?"deed-district-v1":"tr-round-"+g.id;
+}
 function hasSavedRound(g){
- if(!g.classic)return !!read("tr-save-"+g.id,null);
- const saved=read(g.id==="deed"?"deed-district-v1":"tr-round-"+g.id,null);
+ const saved=read(saveKey(g),null);
+ if(!g.classic)return !!saved;
  return !!saved&&!saved.finished&&saved.phase!=="done";
 }
 function cardFor(g){return Array.from(el("library").children).find(card=>card.dataset.game===g.id)}
@@ -245,5 +265,7 @@ function launch(){
  }
  el("preferences").onclick=()=>el("consent").showModal();
  for(const choice of ["allow","reject"])el(choice).onclick=()=>{write("tr-ads",choice);el("consent").close()};
+ window.addEventListener("storage",event=>refreshShelf(event.key));
+ window.addEventListener("pageshow",event=>{if(event.persisted)refreshShelf(null)});
  catalogue();
 }
