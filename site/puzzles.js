@@ -17,8 +17,17 @@
         .solo-pz{width:min(100%,510px);margin:14px auto;line-height:1.4;text-align:center}
         .solo-pz .pz-status{border-radius:10px;padding:12px;background:#203d40;color:#fff5dc;font-weight:650;margin:10px 0}
         /* Reserve room for translated feedback so the next tap stays on target. */
-        .solo-pz[data-puzzle="vault-echo"]{container-type:inline-size}
-        [data-puzzle="vault-echo"] .pz-status{display:grid;align-items:center;overflow-wrap:anywhere;min-height:calc(24px + 2.8em)}
+        .solo-pz:is([data-puzzle="vault-echo"],[data-puzzle="twin-orbit"]){container-type:inline-size}
+        :is([data-puzzle="vault-echo"],[data-puzzle="twin-orbit"]) .pz-status{display:grid;align-items:center;overflow-wrap:anywhere;min-height:calc(24px + 2.8em)}
+        @container (max-width:29em){
+          [data-puzzle="twin-orbit"] .pz-status{min-height:calc(24px + 4.2em)}
+        }
+        @container (max-width:21em){
+          [data-puzzle="twin-orbit"] .pz-status{min-height:calc(24px + 5.6em)}
+        }
+        @container (max-width:16em){
+          [data-puzzle="twin-orbit"] .pz-status{min-height:calc(24px + 7em)}
+        }
         @container (max-width:24em){
           [data-puzzle="vault-echo"] .pz-status{min-height:calc(24px + 4.2em)}
         }
