@@ -93,7 +93,7 @@
             s.note=t("Rolled","Résultat")+" "+s.last;
             return;
           }
-          s.note=t("Burned","Perdu")+" −"+s.pot;
+          s.note=t("Rolled 1 · Burned","Résultat 1 · Perdu")+" −"+s.pot;
         }
         s.pot=0;
         s.over=s.points[s.turn]>=45;
@@ -182,7 +182,9 @@
       play(s,i,t){
         const move=this.actions(s,t)[i];
         s.points[s.turn]+=move.gain;
-        s.note=t("Vault","Coffre")+" "+(i+1)+" · "+s.roll+" · +"+move.gain;
+        const first=s.vaults[s.turn][i];
+        s.note=t("Vault","Coffre")+" "+(i+1)+" · "+
+          (first?first+" + "+s.roll+(move.gain>first+s.roll?" (×2)":"")+" · +"+move.gain:t("Die ","Dé ")+s.roll);
         s.vaults[s.turn][i]=move.gain?-1:s.roll;
         s.turn=1-s.turn;
         s.over=++s.count===16;
@@ -213,7 +215,9 @@
       },
       play(s,i,t){
         const move=this.actions(s,t)[i];
-        s.note=move.text;
+        s.note=s.line.length%3===1
+          ?(i?t("Right","Droite"):t("Left","Gauche"))+" "+s.line.at(i?-1:0)+" ×2 · +"+move.gain
+          :move.text;
         s.points[s.turn]+=move.gain;
         if(i)s.line.pop();else s.line.shift();
         s.turn=1-s.turn;
@@ -273,11 +277,9 @@
         function play(i){
           if(!api.active()||!panel.isConnected||s.over||moves[i].disabled)return;
           const player=s.turn;
-          const before=s.points[player];
           const description=game.describe?.(s,i,t);
           game.play(s,i,t);
-          const gain=s.points[player]-before;
-          s.recent.unshift(api.names[player]+" · "+(description??(moves[i].text+(gain?" (+"+gain+")":""))));
+          s.recent.unshift(api.names[player]+" · "+(description??s.note));
           s.recent.length=Math.min(5,s.recent.length);
           api.sound();
           if(!s.over)api.save(s);
