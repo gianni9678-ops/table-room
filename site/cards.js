@@ -140,11 +140,27 @@
       frRules:"Placez chaque dé dans un de vos quatre coffres. Le deuxième dé d’un coffre rapporte la somme des deux dés. Une paire ou un total de 7 double les points. Le meilleur score après huit dés chacun gagne.",
       init:()=>({roll:die(),vaults:[[0,0,0,0],[0,0,0,0]],count:0}),
       view(s,t){return ["⚀⚁⚂⚃⚄⚅"[s.roll-1],t("Die","Dé")+" "+(1+Math.floor(s.count/2))+"/8 · "+t("Choose a vault","Choisissez un coffre")];},
-      actions(s,t){
+      actions(s,t,expert=false){
         return s.vaults[s.turn].map((v,i)=>{
           const gain=vaultGain(v,s.roll);
           const text=v<0?t("Closed","Fermé"):v?"⚀⚁⚂⚃⚄⚅"[v-1]+" → +"+gain:t("Open","Ouvrir");
-          return {text:(i+1)+" · "+text,disabled:v<0,gain,value:v<0?0:vaultValue([v,...s.vaults[s.turn].filter((x,j)=>j!==i&&x>=0)],0,s.roll)};
+          const rest=s.vaults[s.turn].filter((x,j)=>j!==i&&x>=0);
+          let value=v<0?0:vaultValue([v,...rest],0,s.roll);
+          // After placement each player has one forced vault. Count all
+          // final roll pairs, using expected points only to break ties.
+          if(expert&&s.count===13&&v>0){
+            const rival=1-s.turn;
+            const last=s.vaults[rival].find(x=>x>0);
+            const lead=s.points[s.turn]+gain-s.points[rival];
+            let outcome=0;
+            for(let mine=1;mine<=6;mine++){
+              for(let theirs=1;theirs<=6;theirs++){
+                outcome+=Math.sign(lead+vaultGain(rest[0],mine)-vaultGain(last,theirs));
+              }
+            }
+            value+=100*outcome;
+          }
+          return {text:(i+1)+" · "+text,disabled:v<0,gain,value};
         });
       },
       play(s,i,t){
