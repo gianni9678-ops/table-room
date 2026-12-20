@@ -31,6 +31,10 @@
       </style><section class="solo-pz"><div role="status" class="pz-status"></div><div class="pz-grid"></div><div class="pz-actions"></div><div class="pz-history"></div></section>`;
       const find=k=>root.querySelector(".pz-"+k);
       const grid=find("grid"),actions=find("actions"),history=find("history");
+      // A redraw can focus the next tile or Check while Enter is still held.
+      root.onkeydown=event=>{
+        if(event.key==="Enter" && event.repeat)event.preventDefault();
+      };
       let ended=false;
       function show(columns,status){
         find("status").textContent=status;
