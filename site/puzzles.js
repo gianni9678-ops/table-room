@@ -90,10 +90,11 @@
     }});
   }
   game("twin-orbit","Twin Orbit","Orbites jumelles",
-    "Reveal two tiles at a time. Match every pair before your turns run out. After a miss, choose a new tile to hide the previous pair.",
-    "Retourne deux tuiles à la fois. Trouve toutes les paires avant la fin des tours. Après une erreur, choisis une autre tuile pour cacher les deux précédentes.",
+    "Reveal two tiles at a time. Match every pair before your turns run out. After a miss, choose a new tile to hide the previous pair. Use arrow keys to move and Enter to reveal.",
+    "Retourne deux tuiles à la fois. Trouve toutes les paires avant la fin des tours. Après une erreur, choisis une autre tuile pour cacher les deux précédentes. Utilise les flèches pour te déplacer et Entrée pour retourner une tuile.",
     ({t,show,button,finish,initial,save,hard})=>{
-      const n=hard?12:8;
+      const n=hard?12:8,columns=hard?6:4;
+      const arrows={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns};
       const s=initial??{deck:mix([...range(n),...range(n)]),found:[],open:[],left:hard?22:18};
       const symbols=t(["diamond","circle","triangle","star","sun","club","heart","plus","umbrella","music notes","flower","crescent moon"],
         ["losange","cercle","triangle","étoile","soleil","trèfle","cœur","plus","parapluie","notes de musique","fleur","croissant de lune"]);
@@ -113,11 +114,23 @@
         save(s);
         const tiles=[];
         if(s.open.length)message=s.open.map(i=>symbols[s.deck[i]]).join(" + ")+(s.open.length===2?t(" — no match"," — paire différente"):"");
-        show(n===8?4:6,t("Pairs ","Paires ")+s.found.length/2+"/"+n+" · "+t("Turns left ","Tours restants ")+s.left+(message?" · "+message:""));
+        show(columns,t("Pairs ","Paires ")+s.found.length/2+"/"+n+" · "+t("Turns left ","Tours restants ")+s.left+(message?" · "+message:""));
         s.deck.forEach((v,i)=>{
           const found=s.found.includes(i),open=s.open.includes(i);
           const tile=button(found||open?signs[v]:"?",found||open?null:event=>reveal(i,event),found?"on":open?"tip":"");
           tiles.push(tile);
+          if(!tile.disabled){
+            tile.setAttribute("aria-keyshortcuts",Object.keys(arrows).join(" "));
+            tile.onkeydown=e=>{
+              if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!Object.hasOwn(arrows,e.key))return;
+              e.preventDefault();
+              const step=arrows[e.key];
+              for(let j=i+step;tiles[j];j+=step){
+                if(Math.abs(step)===1&&Math.floor(j/columns)!==Math.floor(i/columns))break;
+                if(!tiles[j].disabled){tiles[j].focus();break;}
+              }
+            };
+          }
           const description=found?symbols[v]+t(", matched",", paire trouvée"):open?symbols[v]:t("hidden","cachée");
           tile.setAttribute("aria-label",t("Tile ","Tuile ")+(i+1)+", "+description);
         });
