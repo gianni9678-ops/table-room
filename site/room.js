@@ -195,12 +195,13 @@ function launch(){
  el("featured-title").textContent=titleOf(games[0]);
  el("featured").onclick=()=>openGame(games[0]);
  el("return").onclick=()=>{session++;clearTimeout(roundTimer);el("play").hidden=true;el("lobby").hidden=false;catalogue();const target=cardFor(current)?.querySelector(".primary")||el("search");target.focus({preventScroll:true});target.scrollIntoView({block:"center"})};
- el("options").onsubmit=e=>{
-  e.preventDefault();
+ function startFresh(reuseSettings){
   if(hasSavedRound(current)&&!confirm(t("Replace your saved game with a new round?","Remplacer votre sauvegarde par une nouvelle partie ?")))return;
-  begin(false);
- };
- el("resume").onclick=()=>begin(true);el("again").onclick=()=>begin(false,true);
+  begin(false,reuseSettings);
+ }
+ el("options").onsubmit=e=>{e.preventDefault();startFresh(false)};
+ el("resume").onclick=()=>begin(true);
+ el("again").onclick=()=>startFresh(true);
  el("result-settings").textContent=t("Game options","Options");
  el("result-settings").onclick=()=>openGame(current);
  el("opponent").setAttribute("aria-label",t("Opponent","Adversaire"));
