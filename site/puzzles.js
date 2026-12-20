@@ -322,7 +322,18 @@
         save(s);
         const next=posts.find(i=>!s.path.includes(i)),last=s.path.at(-1);
         const valid=range(total).filter(i=>adjacent(last,i)&&!s.path.includes(i)&&(!posts.includes(i)||i===next)&&(i!==posts.at(-1)||s.path.length===total-1));
-        show(n,s.path.length+"/"+total+" · "+(valid.length?t("Next post ","Prochain poste ")+(posts.indexOf(next)+1):t("Retrace your steps","Reviens en arrière")));
+        // After leaving the current square, the remaining path must stay connected.
+        const remaining=new Set(range(total).filter(i=>!s.path.includes(i)));
+        const stack=valid.slice(0,1);
+        while(stack.length){
+          const square=stack.pop();
+          if(!remaining.delete(square))continue;
+          for(const neighbor of remaining)if(adjacent(square,neighbor))stack.push(neighbor);
+        }
+        const message=!valid.length?t("Retrace your steps","Reviens en arrière"):
+          remaining.size?t("Path split. Undo a move.","Zones séparées. Annule un coup."):
+          t("Next post ","Prochain poste ")+(posts.indexOf(next)+1);
+        show(n,s.path.length+"/"+total+" · "+message);
         const tiles=[];
         function undo(e){s.path.pop();draw(e);}
         for(let i=0;i<total;i++){
