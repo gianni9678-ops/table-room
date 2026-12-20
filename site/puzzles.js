@@ -116,6 +116,7 @@
       const pool=signs.slice(0,hard?7:6),length=hard?5:4;
       const s=initial??{secret:mix(pool.slice()).slice(0,length),guess:[],past:[]};
       const labels=t(["diamond","circle","triangle","star","sun","club","heart"],["losange","cercle","triangle","étoile","soleil","trèfle","cœur"]);
+      const describe=sequence=>sequence.map(v=>labels[pool.indexOf(v)]).join(", ");
       function score({exact,other}){
         return exact+t(" exact",exact>1?" bien placés":" bien placé")+" · "+
           other+t(" misplaced",other>1?" mal placés":" mal placé");
@@ -134,7 +135,8 @@
         const count=remaining+(remaining===1?t(" guess left"," essai restant"):t(" guesses left"," essais restants"));
         const last=s.past[0];
         const feedback=last&&!s.guess.length?t("Last guess","Dernier essai")+" · "+score(last)+" · ":"";
-        show(pool.length,feedback+slots+" · "+count);
+        const order=s.guess.length?" · "+describe(s.guess):"";
+        show(pool.length,feedback+slots+order+" · "+count);
         const choices=pool.map((v,i)=>{
           const selected=s.guess.includes(v);
           const key=button(v,selected||s.guess.length===length?null:e=>{s.guess.push(v);draw(e);},selected?"mark":"");
@@ -162,11 +164,11 @@
           const line=document.createElement("div");
           line.textContent=row.guess+" · "+score(row);
           line.setAttribute("role","group");
-          line.setAttribute("aria-label",row.guess.split(" ").map(v=>labels[pool.indexOf(v)]).join(", ")+line.textContent.slice(row.guess.length));
+          line.setAttribute("aria-label",describe(row.guess.split(" "))+line.textContent.slice(row.guess.length));
           history.append(line);
         }
-        if(s.past[0]?.exact===length)finish(true,t("Vault unlocked! ","Coffre ouvert ! ")+s.secret.join(" "));
-        else if(s.past.length===10)finish(false,t("Secret sequence ","Suite secrète ")+s.secret.join(" "));
+        if(s.past[0]?.exact===length)finish(true,t("Vault unlocked! ","Coffre ouvert ! ")+s.secret.join(" ")+" · "+describe(s.secret));
+        else if(s.past.length===10)finish(false,t("Secret sequence ","Suite secrète ")+s.secret.join(" ")+" · "+describe(s.secret));
       }
       draw();
     });
