@@ -102,8 +102,14 @@
     },
     {
       id:"orchard-auction",title:"Orchard Row",frTitle:"Le verger",category:"cards",
-      rules:"Pick a card from the shared row. Score its number plus 2 per matching symbol you already own. Each missing card is replaced while the deck lasts. Highest total after all 24 cards wins.",
-      frRules:"Choisissez une carte. Marquez sa valeur et 2 points par symbole identique déjà acquis. La pioche remplit les places libres. Le meilleur total après les 24 cartes gagne.",
+      rules:"Each suit has one card of each rank from 1 to 6. Pick a card from the row. It scores its rank plus 2 per card of that suit you already own. With two hearts, the 5 of hearts scores 9. Refill the row until the deck runs out. Highest score after 24 picks wins.",
+      frRules:"Chaque symbole figure sur six cartes numérotées de 1 à 6. Prenez une carte de la rangée. Elle rapporte sa valeur plus 2 points par carte du même symbole déjà en main. Avec deux cœurs, le 5 de cœur vaut 9 points. La rangée se remplit tant que la pioche dure. Le meilleur score après 24 choix gagne.",
+      describe(s,i,t){
+        const card=s.row[i],suit=card%4,rank=1+Math.floor(card/4);
+        const name=t(["spades","hearts","clubs","diamonds"],["pique","cœur","trèfle","carreau"])[suit];
+        const bonus=2*s.sets[s.turn][suit];
+        return rank+t(" of "," de ")+name+t(", bonus ",", prime ")+bonus+", total "+(rank+bonus);
+      },
       init:()=>{const deck=shuffledDeck();return {row:deck.splice(0,4),deck,sets:[[0,0,0,0],[0,0,0,0]]};},
       view(s,t){
         return [t("Harvest","Récolte")+" "+(24-s.row.length-s.deck.length)+"/24",s.sets.map(row=>row.map((n,i)=>"♠♥♣♦"[i]+n).join("  ")).join("   /   ")];
@@ -268,9 +274,10 @@
           if(!api.active()||!panel.isConnected||s.over||moves[i].disabled)return;
           const player=s.turn;
           const before=s.points[player];
+          const description=game.describe?.(s,i,t);
           game.play(s,i,t);
           const gain=s.points[player]-before;
-          s.recent.unshift(api.names[player]+" · "+moves[i].text+(gain?" (+"+gain+")":""));
+          s.recent.unshift(api.names[player]+" · "+(description??(moves[i].text+(gain?" (+"+gain+")":""))));
           s.recent.length=Math.min(5,s.recent.length);
           api.sound();
           if(!s.over)api.save(s);
@@ -279,6 +286,7 @@
         moves.forEach((move,i)=>{
           const button=document.createElement("button");
           button.textContent=move.text;
+          if(game.describe)button.setAttribute("aria-label",game.describe(s,i,t));
           button.disabled=bot||!!move.disabled;
           button.onclick=()=>play(i);
           picks.append(button);
@@ -292,11 +300,12 @@
           const tips=document.createElement("button");
           tips.textContent=t("Suggest action","Suggérer une action");
           tips.onclick=()=>{
-            const best=moves.reduce((pick,m,i)=>!m.disabled&&(pick<0||m.value>moves[pick].value)?i:pick,-1);
+            const options=game.id==="orchard-auction"&&s.deck.length===1?game.actions(s,t,true):moves;
+            const best=options.reduce((pick,m,i)=>!m.disabled&&(pick<0||m.value>options[pick].value)?i:pick,-1);
             if(best>=0){
               const choice=picks.children[best];
               choice.classList.add("suggestion");
-              panel.querySelector("p").textContent=t("Suggested move","Action suggérée")+" · "+choice.textContent;
+              panel.querySelector("p").textContent=t("Suggested move","Action suggérée")+" · "+(game.describe?.(s,best,t)??choice.textContent);
               choice.focus();
             }
           };
