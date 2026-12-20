@@ -300,7 +300,7 @@
           const tips=document.createElement("button");
           tips.textContent=t("Suggest action","Suggérer une action");
           tips.onclick=()=>{
-            const options=game.id==="orchard-auction"&&s.deck.length===1?game.actions(s,t,true):moves;
+            const options=game.actions(s,t,true);
             const best=options.reduce((pick,m,i)=>!m.disabled&&(pick<0||m.value>options[pick].value)?i:pick,-1);
             if(best>=0){
               const choice=picks.children[best];
