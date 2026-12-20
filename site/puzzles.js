@@ -212,7 +212,8 @@
   game("tidal-loom","Tidal Loom","Tissage des marées",
     "Make each row match the symbol on its left. Use the arrows to shift a row right or a column down. The last tile wraps around. Use arrow keys to select a shift, Enter to apply it and Backspace to undo.",
     "Aligne chaque rangée avec son symbole de gauche. Les flèches décalent une rangée vers la droite ou une colonne vers le bas. La dernière case revient au début. Au clavier, utilise les flèches pour choisir un décalage, Entrée pour l’appliquer et Retour arrière pour annuler.",
-    ({t,show,button,finish,initial,save,hard})=>{
+    ({t,show,button,finish,initial,save,hard,history})=>{
+      history.setAttribute("role","status");
       const n=hard?4:3;
       const s=initial??{tiles:range(n*n).map(i=>Math.floor(i/n)),history:[]};
       const line=k=>range(n).map(j=>k<n?k*n+j:j*n+k-n);
@@ -244,12 +245,31 @@
         for(let j=0;j<n;j++)arrow(n+j,"↓",t("Shift down, column ","Décaler vers le bas, colonne ")+(j+1));
         for(let i=0;i<n;i++){
           arrow(i,signs[i]+"→",t("Shift right, row ","Décaler vers la droite, rangée ")+(i+1)+t(", target ",", objectif ")+names[i]);
-          for(const v of s.tiles.slice(i*n,i*n+n))tiles.push(button(signs[v],null,i===v?"tip":""));
+          for(let j=0;j<n;j++){
+            const v=s.tiles[i*n+j],tile=button(signs[v],null,i===v?"tip":"");
+            tile.setAttribute("aria-label",t("Row ","Rangée ")+(i+1)+t(", column ",", colonne ")+(j+1)+", "+names[v]+
+              (i===v?t(", correct",", bien placée"):t(", target ",", objectif ")+names[i]));
+            tiles.push(tile);
+          }
         }
         let undoFocus=2*n;
         controls[2*n]=button(t("Undo","Annuler"),s.history.length?e=>{shift(s.history.pop(),true);draw(e,undoFocus);}:null,"",true);
         button(t("Highlight misplaced tiles","Repérer les erreurs"),()=>{
-          tiles.forEach((tile,i)=>{if(s.tiles[i]!==Math.floor(i/n))tile.classList.add("suggestion");});
+          const rows=[];
+          for(let i=0;i<n;i++){
+            const columns=[];
+            for(let j=0;j<n;j++){
+              if(s.tiles[i*n+j]===i)continue;
+              tiles[i*n+j].classList.add("suggestion");
+              columns.push(j+1);
+            }
+            if(columns.length)rows.push(t("Row ","Rangée ")+(i+1)+
+              (columns.length===1?t(", column ",", colonne "):t(", columns ",", colonnes "))+columns.join(", "));
+          }
+          const hint=document.createElement("div");
+          hint.textContent=t("Misplaced tiles. ","Cases mal placées. ")+rows.join(" · ");
+          history.replaceChildren();
+          history.append(hint);
         },"",true);
         button(t("Reset","Réinitialiser"),e=>{s.tiles=s.original.slice();s.history=[];draw(e);},"",true);
         // Follow the L-shaped edge from the bottom row up to the rightmost column.
