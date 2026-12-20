@@ -16,6 +16,15 @@
       root.innerHTML=`<style>
         .solo-pz{width:min(100%,510px);margin:14px auto;line-height:1.4;text-align:center}
         .solo-pz .pz-status{border-radius:10px;padding:12px;background:#203d40;color:#fff5dc;font-weight:650;margin:10px 0}
+        /* Reserve room for translated feedback so the next tap stays on target. */
+        .solo-pz[data-puzzle="vault-echo"]{container-type:inline-size}
+        [data-puzzle="vault-echo"] .pz-status{display:grid;align-items:center;overflow-wrap:anywhere;min-height:calc(24px + 2.8em)}
+        @container (max-width:24em){
+          [data-puzzle="vault-echo"] .pz-status{min-height:calc(24px + 4.2em)}
+        }
+        @container (max-width:18em){
+          [data-puzzle="vault-echo"] .pz-status{min-height:calc(24px + 5.6em)}
+        }
         .solo-pz .pz-grid{display:grid;gap:clamp(3px,1vw,7px);padding:10px;background:#d7e1d6;border-radius:15px}
         .solo-pz button{cursor:pointer;color:#173e37;background:#fffbf1;border:1px solid #99ac9b;padding:9px;border-radius:9px;font:650 15px/1.1 system-ui;min-width:0}
         .solo-pz .pz-grid button{padding:1px;aspect-ratio:1;font-size:clamp(15px,4.6vw,26px)}
@@ -28,7 +37,7 @@
         .solo-pz .pz-actions{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:10px 0}
         .solo-pz .pz-history{background:#f1ede2;color:#173e37;border-radius:8px;max-height:185px;overflow:auto}
         .solo-pz .pz-history div{padding:7px;border-bottom:1px solid #ccd2c6;font-size:14px}
-      </style><section class="solo-pz"><div role="status" class="pz-status"></div><div class="pz-grid"></div><div class="pz-actions"></div><div class="pz-history"></div></section>`;
+      </style><section class="solo-pz" data-puzzle="${id}"><div role="status" class="pz-status"></div><div class="pz-grid"></div><div class="pz-actions"></div><div class="pz-history"></div></section>`;
       const find=k=>root.querySelector(".pz-"+k);
       const grid=find("grid"),actions=find("actions"),history=find("history");
       // A redraw can focus the next tile or Check while Enter is still held.
