@@ -176,7 +176,10 @@
             }
             value+=100*outcome;
           }
-          return {text:(i+1)+" · "+text,disabled:v<0,gain,value};
+          const label=t("Vault ","Coffre ")+(i+1)+", "+(v<0?text:v===0
+            ?t("Open with die ","Ouvrir avec le dé ")+s.roll
+            :t("die ","dé ")+v+t(" and die "," et dé ")+s.roll+", "+gain+" points");
+          return {text:(i+1)+" · "+text,disabled:v<0,gain,value,label};
         });
       },
       play(s,i,t){
@@ -263,7 +266,10 @@
         });
         const [face,hint]=game.view(s,t);
         const title=panel.querySelector("strong");
-        title.className=face.length===1?"dieface":"";
+        const pip=s.over?0:"⚀⚁⚂⚃⚄⚅".indexOf(face)+1;
+        title.role=pip?"img":null;
+        title.ariaLabel=pip?t("Die ","Dé ")+pip:null;
+        title.className=!s.over&&face.length===1?"dieface":"";
         title.textContent=s.over?t("Round complete","Manche terminée"):face;
         panel.querySelector(".felt span").textContent=s.over?s.note:hint;
         panel.querySelector("p").textContent=s.over?"":[s.note,t("Turn","Tour")+" · "+api.names[s.turn]].filter(Boolean).join(" | ");
@@ -288,7 +294,8 @@
         moves.forEach((move,i)=>{
           const button=document.createElement("button");
           button.textContent=move.text;
-          if(game.describe)button.setAttribute("aria-label",game.describe(s,i,t));
+          const label=move.label??game.describe?.(s,i,t);
+          if(label)button.setAttribute("aria-label",label);
           button.disabled=bot||!!move.disabled;
           button.onclick=()=>play(i);
           picks.append(button);
@@ -307,7 +314,7 @@
             if(best>=0){
               const choice=picks.children[best];
               choice.classList.add("suggestion");
-              panel.querySelector("p").textContent=t("Suggested move","Action suggérée")+" · "+(game.describe?.(s,best,t)??choice.textContent);
+              panel.querySelector("p").textContent=t("Suggested move","Action suggérée")+" · "+(moves[best].label??game.describe?.(s,best,t)??choice.textContent);
               choice.focus();
             }
           };
