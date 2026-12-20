@@ -13,7 +13,8 @@ const t=(en,french)=>fr?french:en;
 const categoryLabels={all:["All games","Tous"],saved:["Saved games","Sauvegardes"],star:["Favorites","Favoris"],strategy:["Strategy","Stratégie"],cards:["Cards","Cartes"],dice:["Dice","Dés"],puzzle:["Puzzles","Casse-têtes"],property:["Trading","Commerce"]};
 const categories=Object.fromEntries(Object.entries(categoryLabels).map(([id,labels])=>[id,t(...labels)]));
 let filter="all",sounds=read("tr-sound",false),audio,current,lastSettings,roundTimer,session=0;
-const favorites=new Set(read("tr-favs",[]));
+const favorites=new Set();
+syncFavorites();
 const classics=[
  ["deed","Deed & District","Deed & District","property","Buy lots, negotiate trades and build up districts. Choose your rules or play a quick match.","Achetez, négociez et construisez des quartiers. Choisissez les règles ou jouez une partie rapide."],
  ["lines","Signal Lines","Lignes de signal","strategy","Connect four marks in any direction on a 5 × 5 grid. Block your rival before they finish a line.","Alignez quatre symboles dans une grille de 5 × 5. Bloquez votre rival."],
@@ -34,10 +35,21 @@ const normalizeSearch=value=>value.normalize("NFD").replace(/\p{M}/gu,"").toLowe
 const rulesOf=g=>t(g.rules,g.frRules);
 const stats=g=>read("tr-stats-"+g.id,{played:0,wins:0});
 const shelfSaves=new Map();
+function syncFavorites(){
+ let stored;
+ try{stored=JSON.parse(localStorage.getItem("tr-favs"))??[]}catch{return false}
+ if(!Array.isArray(stored))return false;
+ const next=new Set(stored);
+ if(next.size===favorites.size&&stored.every(id=>favorites.has(id)))return false;
+ favorites.clear();
+ for(const id of next)favorites.add(id);
+ return true;
+}
 function refreshShelf(key){
+ const starsChanged=(key===null||key==="tr-favs")&&syncFavorites();
  if(el("lobby").hidden)return;
  const changed=games.some(g=>(key===null||key===saveKey(g))&&shelfSaves.get(g.id)!==hasSavedRound(g));
- if(!changed)return;
+ if(!changed&&!starsChanged)return;
  const active=document.activeElement;
  const card=active?.closest("#library .game");
  const selector=active?.matches(".star")?".star":active?.matches(".card-actions button:not(.primary)")?".card-actions button:not(.primary)":".primary";
@@ -68,7 +80,15 @@ function catalogue(){
   item.querySelector("small").textContent=categories[g.category]+(st.played?" · "+st.wins+"/"+st.played+t(" wins"," victoires"):"");
   const star=item.querySelector(".star");
   star.setAttribute("aria-label",t("Favorite ","Favori ")+titleOf(g));
-  star.onclick=()=>{if(favorites.has(g.id))favorites.delete(g.id);else favorites.add(g.id);write("tr-favs",[...favorites]);catalogue();(cardFor(g)?.querySelector(".star")||el("filters").querySelector('[aria-pressed="true"]')).focus({preventScroll:true})};
+  const wasFavorite=favorites.has(g.id);
+  star.onclick=()=>{
+   syncFavorites();
+   if(wasFavorite)favorites.delete(g.id);
+   else favorites.add(g.id);
+   write("tr-favs",[...favorites]);
+   catalogue();
+   (cardFor(g)?.querySelector(".star")||el("filters").querySelector('[aria-pressed="true"]')).focus({preventScroll:true});
+  };
   const play=item.querySelector(".primary");
   play.onclick=()=>openGame(g);
   if(resumable) {
