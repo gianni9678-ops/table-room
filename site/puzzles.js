@@ -330,15 +330,20 @@
         const next=posts.find(i=>!s.path.includes(i)),last=s.path.at(-1);
         const valid=range(total).filter(i=>adjacent(last,i)&&!s.path.includes(i)&&(!posts.includes(i)||i===next)&&(i!==posts.at(-1)||s.path.length===total-1));
         // After leaving the current square, the remaining path must stay connected.
-        const remaining=new Set(range(total).filter(i=>!s.path.includes(i)));
+        const open=range(total).filter(i=>!s.path.includes(i));
+        const remaining=new Set(open);
         const stack=valid.slice(0,1);
         while(stack.length){
           const square=stack.pop();
           if(!remaining.delete(square))continue;
           for(const neighbor of remaining)if(adjacent(square,neighbor))stack.push(neighbor);
         }
+        // Only the next step and the final post can be endpoints of the unvisited path.
+        const ends=open.filter(i=>i!==posts.at(-1)&&open.filter(j=>adjacent(i,j)).length===1);
+        const trapped=ends.length>1||ends.some(i=>!valid.includes(i));
         const message=!valid.length?t("Retrace your steps","Reviens en arrière"):
           remaining.size?t("Path split. Undo a move.","Zones séparées. Annule un coup."):
+          trapped?t("Dead end ahead. Undo a move.","Impasse en vue. Annule un coup."):
           t("Next post ","Prochain poste ")+(posts.indexOf(next)+1);
         show(n,s.path.length+"/"+total+" · "+message);
         const tiles=[];
