@@ -64,12 +64,15 @@
       yields[Math.floor(count/2)]=7;
       return {cells,yields,side:0,last:-1,scores:[0,0]};
     }
+    function touchesLand(state,i){
+      return neighbors[i].some(j=>state.cells[j]===state.side);
+    }
     function moves(state){
-      const {cells,side}=state;
+      const {cells}=state;
       const empty = ids.filter(i=>cells[i]===-1);
       if(tower)return empty.filter(i=>i+n>=count || cells[i+n]!==-1);
       if(bridge)return empty;
-      const adjacent=empty.filter(i=>neighbors[i].some(j=>cells[j]===side));
+      const adjacent=empty.filter(i=>touchesLand(state,i));
       return farm && !adjacent.length ? empty : adjacent;
     }
     function play(state,i){
@@ -181,7 +184,7 @@
       }
       return pick;
     }
-    return {initial,moves,play,result,choose,n,farm,tower,bridge,row,col,distance};
+    return {initial,moves,touchesLand,play,result,choose,n,farm,tower,bridge,row,col,distance};
   }
   function start(api,game){
     const model=engine(game);
@@ -256,6 +259,9 @@
       if(winner===null){
         status.textContent=(fr?"Au tour de ":"Turn · ")+names[state.side]+" · "+available.length+(available.length===1?(fr?" coup possible":" legal move"):(fr?" coups possibles":" legal moves"));
         if(only!==null)status.textContent+=" · "+positionLabel(only);
+        if(model.farm&&!auto&&!available.some(i=>model.touchesLand(state,i))){
+          status.textContent+=fr?" · Aucune parcelle voisine libre. Choisissez toute autre case libre.":" · No open plots next to yours. Choose any free plot.";
+        }
         if(model.tower&&!auto&&available.some(i=>model.row(i)===0)){
           status.textContent+=fr?" · Rangée du haut, bonus de 2 points inclus":" · Top row includes a 2-point bonus";
         }
