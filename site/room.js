@@ -187,6 +187,17 @@ function begin(resume,reuseSettings=false){
  if(settings.tokens[0]===settings.tokens[1])settings.tokens[1]=settings.tokens[0]==="●"?"▲":"●";
  if(settings.bot&&!past&&!reuseSettings)settings.names[1]=t("Bot","Robot");
  lastSettings=settings;
+ // Keep display labels separate from the names in saved rounds.
+ const names=[0,1].map(i=>{
+  const raw=settings.names[i];
+  const fallback=i===1&&settings.bot?t("Bot","Robot"):t("Player ","Joueur ")+(i+1);
+  return typeof raw==="string"&&raw.trim()?raw.trim():fallback;
+ });
+ const nameKey=name=>name.normalize().toLowerCase().replace(/\s+/g," ");
+ if(nameKey(names[0])===nameKey(names[1])){
+  names[0]+=" (1)";
+  if(!settings.bot)names[1]+=" (2)";
+ }
  // Let the first successful save replace the previous round in one write.
  // Clearing it first loses the recoverable save if storage is full.
  el("options").hidden=true;el("end").hidden=true;
@@ -218,7 +229,7 @@ function begin(resume,reuseSettings=false){
  saveWarning.setAttribute("role","alert");
  saveWarning.hidden=true;
  tools.after(saveWarning);
- g.start({...settings,fr,root,active,sound,saved:past?.state??null,
+ g.start({...settings,names,fr,root,active,sound,saved:past?.state??null,
  save(state){
   if(!active())return;
   const saved=write(key,{settings,state,elapsed:Date.now()-started});
@@ -248,7 +259,7 @@ function begin(resume,reuseSettings=false){
    saveWarning.textContent=warnings.join(" ");
    saveWarning.hidden=false;
   }
-  el("result").textContent=g.solo?(winner===0?t("Puzzle solved!","Défi réussi !"):t("Round over","Manche terminée")):winner===-1?t("Draw","Égalité"):settings.names[winner]+t(" wins!"," gagne !");
+  el("result").textContent=g.solo?(winner===0?t("Puzzle solved!","Défi réussi !"):t("Round over","Manche terminée")):winner===-1?t("Draw","Égalité"):names[winner]+t(" wins!"," gagne !");
   el("end").hidden=false;sound();
   // Let the final board render settle before moving focus to the result.
   const finishedSession=session;
