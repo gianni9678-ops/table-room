@@ -291,7 +291,12 @@
           history.replaceChildren();
           history.append(hint);
         },"",true);
-        button(t("Reset","Réinitialiser"),e=>{s.tiles=s.original.slice();s.history=[];draw(e);},"",true);
+        button(t("Reset","Réinitialiser"),s.history.length?e=>{
+          if(!window.confirm(t("Reset this puzzle and erase all your moves?","Réinitialiser ce casse-tête et effacer tous tes coups ?")))return;
+          s.tiles=s.original.slice();
+          s.history=[];
+          draw(e);
+        }:null,"",true);
         // Follow the L-shaped edge from the bottom row up to the rightmost column.
         const edge=controls.slice(0,n).reverse().concat(controls.slice(n,2*n)).filter(c=>!c.disabled);
         edge.forEach((control,index)=>{
