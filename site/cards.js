@@ -281,6 +281,12 @@
         picks.replaceChildren();
         if(s.over){
           api.finish(s.points[0]===s.points[1]?-1:s.points[0]>s.points[1]?0:1);
+          // Focus the result heading so Tab reaches Play again without auto-activating it.
+          if(returnFocus){
+            const result=document.getElementById?.("result")??title;
+            result.tabIndex=-1;
+            result.focus();
+          }
           return;
         }
         const moves=game.actions(s,t,bot&&api.hard);
