@@ -254,7 +254,8 @@
       const history=document.createElement("ol");
       history.className="recent-turns";
       panel.append(history);
-      s.recent??=[];
+      // A damaged move log must not block a saved turn.
+      s.recent=Array.isArray(s.recent)?s.recent.filter(entry=>typeof entry==="string").slice(0,5):[];
       const status=panel.querySelector("p");
       status.tabIndex=-1;
       function paint(returnFocus=false){
