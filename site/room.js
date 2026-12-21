@@ -302,7 +302,14 @@ function launch(){
  for(const [i,k] of ["first","second"].entries()){
   el(k).value=t("Player ","Joueur ")+(i+1);el(k).setAttribute("aria-label",el(k).value);
   const select=el(i?"two":"one");select.setAttribute("aria-label",t("Token ","Pion ")+(i+1));
-  for(const glyph of ["●","▲","★","◆","♥","■"])select.add(new Option(glyph,glyph));
+  for(const [glyph,name] of [
+   ["●",t("Circle","Cercle")],["▲","Triangle"],["★",t("Star","Étoile")],
+   ["◆",t("Diamond","Losange")],["♥",t("Heart","Cœur")],["■",t("Square","Carré")]
+  ]){
+   const option=new Option(glyph,glyph);
+   option.setAttribute("aria-label",name);
+   select.add(option);
+  }
   select.selectedIndex=i;
  }
  el("opponentLabel").textContent=t("Opponent ","Adversaire ");
@@ -313,6 +320,7 @@ function launch(){
  el("opponent").onchange=()=>{
   botLabel.hidden=el("opponent").selectedIndex!==0;
   const bot=el("opponent").selectedIndex===0;
+  el("two").setAttribute("aria-label",bot?botLabel.textContent:t("Token 2","Pion 2"));
   el("second").disabled=bot||!!current?.solo;
   el("first").disabled=!!current?.solo;
   el("second").hidden=bot;
