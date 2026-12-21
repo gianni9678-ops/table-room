@@ -317,7 +317,11 @@ function launch(){
  const botLabel=document.createElement("span");
  botLabel.textContent=t("Bot token","Pion du robot");
  el("two").before(botLabel);
+ const tokenNotice=document.createElement("span");
+ tokenNotice.setAttribute("role","status");
+ el("players").append(tokenNotice);
  el("opponent").onchange=()=>{
+  tokenNotice.textContent="";
   botLabel.hidden=el("opponent").selectedIndex!==0;
   const bot=el("opponent").selectedIndex===0;
   el("two").setAttribute("aria-label",bot?botLabel.textContent:t("Token 2","Pion 2"));
@@ -329,7 +333,14 @@ function launch(){
  for(const id of ["one","two"]){
   el(id).onchange=()=>{
    const other=el(id==="one"?"two":"one");
-   if(other.value===el(id).value)other.selectedIndex=(el(id).selectedIndex+1)%other.options.length;
+   if(other.value!==el(id).value){
+    tokenNotice.textContent="";
+    return;
+   }
+   other.selectedIndex=(el(id).selectedIndex+1)%other.options.length;
+   const shape=other.options[other.selectedIndex].getAttribute("aria-label");
+   const player=id==="two"?t("Player 1","Joueur 1"):botLabel.hidden?t("Player 2","Joueur 2"):t("Bot","Robot");
+   tokenNotice.textContent=t("Duplicate token. New shape for ","Pion en double. Nouvelle forme pour ")+player+" — "+shape+" "+other.value+".";
   };
  }
  el("preferences").onclick=()=>el("consent").showModal();
