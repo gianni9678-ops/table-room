@@ -114,11 +114,16 @@
       if(frost)return moves({...state,side}).length-moves({...state,side:1-side}).length;
       return state.scores[side]-state.scores[1-side];
     }
-    // At most six open plots or foundations, so at most 720 move orders.
-    function finalMargin(state){
+    // Search valuable plots first so weaker replies can be pruned early.
+    function finalMargin(state,alpha=-Infinity,beta=Infinity){
       const options=moves(state);
       if(!options.length)return state.scores[state.side]-state.scores[1-state.side];
-      return Math.max(...options.map(i=>-finalMargin(play(state,i))));
+      if(farm)options.sort((a,b)=>state.yields[b]-state.yields[a]);
+      for(const i of options){
+        alpha=Math.max(alpha,-finalMargin(play(state,i),-beta,-alpha));
+        if(alpha>=beta)break;
+      }
+      return alpha;
     }
     // Prefer faster wins and delay unavoidable losses in short tactical endings.
     function outcome(state,depth){
@@ -155,7 +160,7 @@
         if(safe.length)options=safe;
       }
       if(!hard && Math.random()<.55)return options[Math.floor(Math.random()*options.length)];
-      const solve=hard && !bridge && state.cells.filter(cell=>cell===-1).length<=6;
+      const solve=hard && !bridge && state.cells.filter(cell=>cell===-1).length<=(farm?8:6);
       let best=-Infinity,pick;
       for(const i of options){
         const next=play(state,i);
