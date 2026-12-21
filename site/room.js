@@ -178,7 +178,8 @@ function begin(resume,reuseSettings=false){
  if(settings.tokens[0]===settings.tokens[1])settings.tokens[1]=settings.tokens[0]==="●"?"▲":"●";
  if(settings.bot&&!past&&!reuseSettings)settings.names[1]=t("Bot","Robot");
  lastSettings=settings;
- if(!past)write(key,null);
+ // Let the first successful save replace the previous round in one write.
+ // Clearing it first loses the recoverable save if storage is full.
  el("options").hidden=true;el("end").hidden=true;
  const root=document.createElement("div");
  const tools=document.createElement("div");
