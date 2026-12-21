@@ -28,6 +28,7 @@
     .tactic-grid button:disabled{opacity:1;cursor:default}
     .tactic-grid button:not(:disabled){border-color:#98dbcc;background:#345b60;cursor:pointer}
     .tactic-grid button:not(:disabled):hover,.tactic-grid button:focus-visible{background:#3b756b;outline:2px solid #fff}
+    .tactic-grid button[data-only]{box-shadow:inset 0 0 0 3px #ffdf95}
     .tactic-grid button[data-side="0"]{background:#ffca70;color:#382701}
     .tactic-grid button[data-side="1"]{background:#91dafb;color:#0d354f}
     .tactic-grid button[data-side="2"]{background:#0e2027;color:#788c91}
@@ -209,6 +210,7 @@
       assist.textContent=hintLabel;
       const winner=model.result(state), auto=api.bot && state.side===1;
       const available=model.moves(state);
+      const only=!auto&&winner===null&&available.length===1?available[0]:null;
       const path=model.bridge && winner!==null && winner>=0?new Set():null;
       if(path)model.distance(state,winner,path);
       const direction=side=>fr?(side?"de gauche à droite":"de haut en bas"):(side?"left to right":"top to bottom");
@@ -219,6 +221,7 @@
       });
       if(winner===null){
         status.textContent=(fr?"Au tour de ":"Turn · ")+names[state.side]+" · "+available.length+(available.length===1?(fr?" coup possible":" legal move"):(fr?" coups possibles":" legal moves"));
+        if(only!==null)status.textContent+=" · "+positionLabel(only);
         if(model.bridge)status.textContent+=" · "+direction(state.side);
       }else if(path){
         status.textContent=names[winner]+(fr?" gagne ! Chemin ":" wins! Path ")+direction(winner);
@@ -239,6 +242,7 @@
       state.cells.forEach((owner,i)=>{
         const button=document.createElement("button");
         button.type="button";
+        if(i===only)button.dataset.only="";
         button.dataset.side=String(owner);
         if(state.last===i)button.dataset.last="";
         const marker=owner===2?"×":owner>=0?tokens[owner]:model.farm?state.yields[i]:available.includes(i)?"·":"";
@@ -251,7 +255,7 @@
           model.farm?(fr?"Récolte ":"Harvest ")+marker:(fr?"Case libre":"Empty");
         const linked=path?.has(i);
         if(linked)button.dataset.path="";
-        button.setAttribute("aria-label",position+" · "+detail+(state.last===i?(fr?" · Dernier coup":" · Last move"):"")+(linked?(fr?" · Chemin gagnant":" · Winning path"):""));
+        button.setAttribute("aria-label",position+" · "+(i===only?(fr?"Seul coup possible · ":"Only legal move · "):"")+detail+(state.last===i?(fr?" · Dernier coup":" · Last move"):"")+(linked?(fr?" · Chemin gagnant":" · Winning path"):""));
         button.disabled=winner!==null || auto || !available.includes(i);
         if(!button.disabled){
           button.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown");
