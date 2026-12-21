@@ -160,7 +160,7 @@
         if(safe.length)options=safe;
       }
       if(!hard && Math.random()<.55)return options[Math.floor(Math.random()*options.length)];
-      const solve=hard && !bridge && state.cells.filter(cell=>cell===-1).length<=(farm?8:6);
+      const solve=hard && !bridge && state.cells.filter(cell=>cell===-1).length<=(farm||tower?8:6);
       let best=-Infinity,pick;
       for(const i of options){
         const next=play(state,i);
