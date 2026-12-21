@@ -381,7 +381,11 @@
           while(s.path.length>1&&!posts.includes(s.path.at(-1)))s.path.pop();
           draw(e);
         }:null,"",true);
-        const reset=button(t("Reset","Réinitialiser"),e=>{s.path=[s.route[0]];draw(e);},"",true);
+        const reset=button(t("Reset","Réinitialiser"),s.path.length>1?e=>{
+          if(!window.confirm(t("Erase your route and return to the start?","Effacer ton parcours et revenir au départ ?")))return;
+          s.path=[s.route[0]];
+          draw(e);
+        }:null,"",true);
         const steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-n,ArrowDown:n};
         for(const control of [...tiles,back,post,reset])control.onkeydown=e=>{
           if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
