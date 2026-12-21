@@ -247,6 +247,10 @@
         .trdeck .picks button:disabled{opacity:.58}
       </style><div class="trdeck"><div class="scores"><b></b><b></b></div><div class="felt"><strong></strong><span></span></div><div class="picks"></div><p aria-live="polite"></p></div>`;
       const panel=root.querySelector(".trdeck");
+      // A hint or turn change can move focus while Enter is still held.
+      panel.onkeydown=event=>{
+        if(event.key==="Enter"&&event.repeat)event.preventDefault();
+      };
       const history=document.createElement("ol");
       history.className="recent-turns";
       panel.append(history);
