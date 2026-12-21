@@ -256,6 +256,9 @@
       if(winner===null){
         status.textContent=(fr?"Au tour de ":"Turn · ")+names[state.side]+" · "+available.length+(available.length===1?(fr?" coup possible":" legal move"):(fr?" coups possibles":" legal moves"));
         if(only!==null)status.textContent+=" · "+positionLabel(only);
+        if(model.tower&&!auto&&available.some(i=>model.row(i)===0)){
+          status.textContent+=fr?" · Rangée du haut, bonus de 2 points inclus":" · Top row includes a 2-point bonus";
+        }
         if(model.bridge)status.textContent+=" · "+direction(state.side);
       }else if(path){
         status.textContent=names[winner]+(fr?" gagne ! Chemin ":" wins! Path ")+direction(winner);
@@ -281,11 +284,13 @@
         if(state.last===i)button.dataset.last="";
         const marker=owner===2?"×":owner>=0?tokens[owner]:model.farm?state.yields[i]:available.includes(i)?"·":"";
         const preview=model.tower && !auto && winner===null && available.includes(i);
+        const bonus=preview&&model.row(i)===0
+          ? (fr?" dont 2 points de bonus pour le toit":" including 2 rooftop bonus points") : "";
         const gain=preview?model.play(state,i).scores[state.side]-state.scores[state.side]:null;
         button.textContent=preview?"+"+gain:marker;
         const position=positionLabel(i);
         const detail=owner===2?(fr?"Glace brisée":"Broken ice"):owner>=0?names[owner]:
-          preview?(fr?"Gain de ":"Gain of ")+gain+((fr?gain<=1:gain===1)?" point":" points"):
+          preview?(fr?"Gain de ":"Gain of ")+gain+((fr?gain<=1:gain===1)?" point":" points")+bonus:
           model.farm?(fr?"Récolte ":"Harvest ")+marker:(fr?"Case libre":"Empty");
         const linked=path?.has(i);
         if(linked)button.dataset.path="";
