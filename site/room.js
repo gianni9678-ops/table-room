@@ -33,7 +33,16 @@ function sound(){
 const titleOf=g=>t(...gameNames[g.id]);
 const normalizeSearch=value=>value.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
 const rulesOf=g=>t(g.rules,g.frRules);
-const stats=g=>read("tr-stats-"+g.id,{played:0,wins:0});
+const stats=g=>{
+ const saved=read("tr-stats-"+g.id,{});
+ const st=typeof saved==="object"&&!Array.isArray(saved)?saved:{};
+ const valid=n=>Number.isSafeInteger(n)&&n>=0;
+ if(!valid(st.wins))st.wins=0;
+ if(!valid(st.played))st.played=st.wins;
+ st.wins=Math.min(st.wins,st.played);
+ for(const key of ["bestEasy","bestHard"])if(!valid(st[key]))delete st[key];
+ return st;
+};
 const shelfSaves=new Map();
 function syncFavorites(){
  let stored;
