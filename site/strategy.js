@@ -131,6 +131,17 @@
       }
       return best;
     }
+    // Two distinct finishing tiles cannot both be blocked in one turn.
+    function fork(state,side){
+      if(distance(state,side)!==1||distance(state,1-side)<=1)return false;
+      let found=false;
+      for(const tile of moves(state)){
+        if(result(play({...state,side},tile))!==side)continue;
+        if(found)return true;
+        found=true;
+      }
+      return false;
+    }
     function choose(state,hard){
       let options=moves(state);
       if(!hard && (bridge || frost)){
@@ -149,9 +160,16 @@
       for(const i of options){
         const next=play(state,i);
         let score=solve ? (frost ? -outcome(next,1) : -finalMargin(next)) : rate(next,state.side);
+        if(hard && bridge && result(next)===state.side)return i;
         if(hard && !solve && result(next)===null){
-          const replies=moves(next).map(j=>rate(play(next,j),state.side));
-          score=.1*score+Math.min(...replies);
+          if(bridge&&fork(next,state.side))score=5000;
+          else {
+            const replies=moves(next).map(j=>{
+              const reply=play(next,j);
+              return bridge&&fork(reply,next.side)?-5000:rate(reply,state.side);
+            });
+            score=.1*score+Math.min(...replies);
+          }
         }
         score+=Math.random()*.05;
         if(score>best){best=score;pick=i;}
