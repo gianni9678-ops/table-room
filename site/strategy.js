@@ -120,6 +120,17 @@
       if(!options.length)return state.scores[state.side]-state.scores[1-state.side];
       return Math.max(...options.map(i=>-finalMargin(play(state,i))));
     }
+    // Prefer faster wins and delay unavoidable losses in short tactical endings.
+    function outcome(state,depth){
+      const winner=result(state);
+      if(winner!==null)return winner===-1?0:winner===state.side?10-depth:depth-10;
+      let best=-Infinity;
+      for(const i of moves(state)){
+        best=Math.max(best,-outcome(play(state,i),depth+1));
+        if(best===9-depth)break;
+      }
+      return best;
+    }
     function choose(state,hard){
       let options=moves(state);
       if(!hard && (bridge || frost)){
@@ -133,11 +144,11 @@
         if(safe.length)options=safe;
       }
       if(!hard && Math.random()<.55)return options[Math.floor(Math.random()*options.length)];
-      const solve=hard && (farm || tower) && state.cells.filter(cell=>cell===-1).length<=6;
+      const solve=hard && !bridge && state.cells.filter(cell=>cell===-1).length<=6;
       let best=-Infinity,pick;
       for(const i of options){
         const next=play(state,i);
-        let score=solve?-finalMargin(next):rate(next,state.side);
+        let score=solve ? (frost ? -outcome(next,1) : -finalMargin(next)) : rate(next,state.side);
         if(hard && !solve && result(next)===null){
           const replies=moves(next).map(j=>rate(play(next,j),state.side));
           score=.1*score+Math.min(...replies);
