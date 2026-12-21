@@ -267,7 +267,13 @@
           }
         }
         let undoFocus=2*n;
-        controls[2*n]=button(t("Undo","Annuler"),s.history.length?e=>{shift(s.history.pop(),true);draw(e,undoFocus);}:null,"",true);
+        controls[2*n]=button(t("Undo","Annuler"),s.history.length?e=>{
+          const undone=s.history.pop();
+          shift(undone,true);
+          // If Undo or the selected arrow becomes disabled, return to the shift just reversed.
+          const keepFocus=undoFocus===2*n?s.history.length:changes(undoFocus);
+          draw(e,keepFocus?undoFocus:undone);
+        }:null,"",true);
         button(t("Highlight misplaced tiles","Repérer les erreurs"),()=>{
           const rows=[];
           for(let i=0;i<n;i++){
