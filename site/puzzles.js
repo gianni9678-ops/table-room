@@ -35,11 +35,15 @@
         @container (max-width:16em){
           [data-puzzle="twin-orbit"] .pz-status{min-height:calc(24px + 7em)}
         }
-        @container (max-width:24em){
-          [data-puzzle="vault-echo"] .pz-status{min-height:calc(24px + 4.2em)}
-        }
-        @container (max-width:18em){
+        [data-puzzle="vault-echo"] .pz-status{min-height:calc(24px + 4.2em)}
+        @container (max-width:26em){
           [data-puzzle="vault-echo"] .pz-status{min-height:calc(24px + 5.6em)}
+        }
+        @container (max-width:20em){
+          [data-puzzle="vault-echo"] .pz-status{min-height:calc(24px + 7em)}
+        }
+        @container (max-width:16em){
+          [data-puzzle="vault-echo"] .pz-status{min-height:calc(24px + 8.4em)}
         }
         .solo-pz .pz-grid{display:grid;gap:clamp(3px,1vw,7px);padding:10px;background:#d7e1d6;border-radius:15px}
         .solo-pz button{cursor:pointer;color:#173e37;background:#fffbf1;border:1px solid #99ac9b;padding:9px;border-radius:9px;font:650 15px/1.1 system-ui;min-width:0}
