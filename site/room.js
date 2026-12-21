@@ -250,6 +250,15 @@ function begin(resume,reuseSettings=false){
   }
   el("result").textContent=g.solo?(winner===0?t("Puzzle solved!","Défi réussi !"):t("Round over","Manche terminée")):winner===-1?t("Draw","Égalité"):settings.names[winner]+t(" wins!"," gagne !");
   el("end").hidden=false;sound();
+  // Let the final board render settle before moving focus to the result.
+  const finishedSession=session;
+  queueMicrotask(()=>{
+   if(session!==finishedSession||el("end").hidden||document.hidden)return;
+   const focused=document.activeElement;
+   if(focused&&focused!==document.body&&!el("arena").contains(focused))return;
+   focusHeading("result");
+   el("end").scrollIntoView?.({block:"nearest"});
+  });
  }});
 }
 function launch(){
