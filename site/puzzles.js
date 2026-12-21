@@ -179,7 +179,9 @@
         const last=s.past[0];
         const feedback=last&&!s.guess.length?t("Last guess","Dernier essai")+" · "+score(last)+" · ":"";
         const order=s.guess.length?" · "+describe(s.guess):"";
-        show(pool.length,feedback+slots+order+" · "+count);
+        const duplicate=s.guess.length===length&&s.past.find(row=>row.guess===slots);
+        const prompt=duplicate?t("Already tried. Use Undo.","Déjà essayé. Utilise Annuler.")+" · "+score(duplicate):feedback+slots;
+        show(pool.length,prompt+order+" · "+count);
         const choices=pool.map((v,i)=>{
           const selected=s.guess.includes(v);
           const key=button(v,selected||s.guess.length===length?null:e=>{s.guess.push(v);draw(e);},selected?"mark":"");
@@ -191,7 +193,7 @@
           return key;
         });
         const undo=button(t("Undo","Annuler"),s.guess.length?e=>{s.guess.pop();draw(e);}:null,"",true);
-        const submit=button(t("Check","Vérifier"),s.guess.length===length?check:null,"on",true);
+        const submit=button(t("Check","Vérifier"),s.guess.length===length&&!duplicate?check:null,"on",true);
         const clear=button(t("Clear guess","Effacer"),s.guess.length?e=>{s.guess=[];draw(e);}:null,"",true);
         for(const key of [...choices,undo,submit,clear])key.onkeydown=e=>{
           // Some layouts use Shift to type the printed digits.
@@ -202,7 +204,7 @@
           if(!e.repeat&&!target.disabled)target.click();
         };
         if(event?.detail===0&&s.past.length<10&&s.past[0]?.exact!==length){
-          (submit.disabled?choices.find(key=>!key.disabled):submit).focus();
+          (duplicate?undo:submit.disabled?choices.find(key=>!key.disabled):submit).focus();
         }
         for(const row of s.past){
           const line=document.createElement("div");
