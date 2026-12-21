@@ -220,15 +220,25 @@ function begin(resume,reuseSettings=false){
  },
  finish(winner,{assisted=false}={}){
   if(!active())return;
-  session++;saveWarning.hidden=true;clearTimeout(roundTimer);tick();write(key,null);
+  session++;saveWarning.hidden=true;clearTimeout(roundTimer);tick();
+  const cleared=write(key,null);
   const st=stats(g);st.played++;if(winner===0)st.wins++;
   const duration=Date.now()-started;
+  let bestText="";
   if(g.solo&&winner===0&&!assisted){
    const best=settings.hard?"bestHard":"bestEasy";
    st[best]=Math.min(st[best]??Infinity,duration);
-   elapsed.textContent+=t(" · Best "," · Record ")+Math.floor(st[best]/1000)+" s";
+   bestText=t(" · Best "," · Record ")+Math.floor(st[best]/1000)+" s";
   }
-  write("tr-stats-"+g.id,st);
+  const recorded=write("tr-stats-"+g.id,st);
+  if(recorded)elapsed.textContent+=bestText;
+  if(!cleared||!recorded){
+   const warnings=[];
+   if(!recorded)warnings.push(t("This round didn’t count toward your saved stats.","Cette partie n’a pas été enregistrée dans vos statistiques."));
+   if(!cleared)warnings.push(t("An older save may still appear under Saved games.","Une ancienne sauvegarde peut encore apparaître dans Sauvegardes."));
+   saveWarning.textContent=warnings.join(" ");
+   saveWarning.hidden=false;
+  }
   el("result").textContent=g.solo?(winner===0?t("Puzzle solved!","Défi réussi !"):t("Round over","Manche terminée")):winner===-1?t("Draw","Égalité"):settings.names[winner]+t(" wins!"," gagne !");
   el("end").hidden=false;sound();
  }});
