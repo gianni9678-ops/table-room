@@ -137,7 +137,9 @@
             const replies=this.actions({row,sets,deck:[],turn:1-s.turn});
             value=gain-(replies.length?Math.max(...replies.map(move=>move.value)):0);
           }
-          return {text:"♠♥♣♦"[suit]+" "+rank+" · +"+gain,value,gain};
+          // Only the real position has scores. Recursive replies evaluate margins.
+          const wins=!!s.points&&!s.deck.length&&s.row.length===3&&s.points[s.turn]+value>s.points[1-s.turn];
+          return {text:"♠♥♣♦"[suit]+" "+rank+" · +"+gain,value,gain,wins};
         });
       },
       play(s,i,t){
