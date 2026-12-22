@@ -68,6 +68,12 @@ function start(api,isDisk){
  const model=isDisk?reversi():kalah();
  const translate=(a,b)=>api.fr?b:a;
  const s=api.saved||{board:model.board,p:0,note:"",last:-1};
+ const bonus=["Extra turn","Tour bonus"],pass=["Opponent passes","L’adversaire passe"];
+ // Older saves store the turn message in the language used at the time.
+ function turnNote(){
+  const message=[bonus,pass].find(pair=>pair.includes(s.note));
+  return message?translate(...message):s.note;
+ }
  const root=api.root;
  root.innerHTML='<div class="duel-score"></div><p role="status"></p><div class="duel-board"></div><button class="suggest"></button>';
  const grid=root.querySelector(".duel-board");
@@ -137,9 +143,9 @@ function start(api,isDisk){
   if(!api.active()||!model.moves(s.board,s.p).includes(i))return;
   s.board=model.play(s.board,i,s.p);s.last=i;
   if(!s.board.extra)s.p=1-s.p;
-  s.note=s.board.extra?translate("Extra turn","Tour bonus"):"";
+  s.note=s.board.extra?translate(...bonus):"";
   if(!model.moves(s.board,s.p).length){
-   s.p=1-s.p;s.note=translate("Opponent passes","L’adversaire passe");
+   s.p=1-s.p;s.note=translate(...pass);
   }
   api.sound();draw();
  }
@@ -147,7 +153,7 @@ function start(api,isDisk){
   const legal=model.moves(s.board,s.p),auto=api.bot&&s.p===1;
   const scores=[0,1].map(p=>model.score(s.board,p));
   root.querySelector(".duel-score").textContent=api.names.map((name,p)=>api.tokens[p]+" "+name+"  "+scores[p]).join("     ·     ");
-  root.querySelector("p").textContent=legal.length?[s.note,translate("Turn · ","Tour · ")+api.names[s.p]].filter(Boolean).join(" / "):"";
+  root.querySelector("p").textContent=legal.length?[turnNote(),translate("Turn · ","Tour · ")+api.names[s.p]].filter(Boolean).join(" / "):"";
   const keepFocus=document.activeElement===grid;
   grid.replaceChildren();
   const order=isDisk?range(64):[13,12,11,10,9,8,7,6,0,1,2,3,4,5];
