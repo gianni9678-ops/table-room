@@ -162,19 +162,30 @@
           const text=v<0?t("Closed","Fermé"):v?"⚀⚁⚂⚃⚄⚅"[v-1]+" → +"+gain:t("Open","Ouvrir");
           const rest=s.vaults[s.turn].filter((x,j)=>j!==i&&x>=0);
           let value=v<0?0:vaultValue([v,...rest],0,s.roll);
-          // After placement each player has one forced vault. Count all
-          // final roll pairs, using expected points only to break ties.
-          if(expert&&s.count===13&&v>0){
+          // Score wins minus losses, breaking ties with expected points.
+          if(expert&&(s.count===12||s.count===13)&&v>0){
             const rival=1-s.turn;
-            const last=s.vaults[rival].find(x=>x>0);
+            const open=s.vaults[rival].filter(x=>x>=0);
             const lead=s.points[s.turn]+gain-s.points[rival];
-            let outcome=0;
-            for(let mine=1;mine<=6;mine++){
-              for(let theirs=1;theirs<=6;theirs++){
-                outcome+=Math.sign(lead+vaultGain(rest[0],mine)-vaultGain(last,theirs));
+            function finals(last,cost){
+              let outcome=0;
+              for(let mine=1;mine<=6;mine++){
+                for(let theirs=1;theirs<=6;theirs++){
+                  outcome+=Math.sign(lead-cost+vaultGain(rest[0],mine)-vaultGain(last,theirs));
+                }
+              }
+              return outcome;
+            }
+            if(s.count===13)value+=100*finals(open[0],0);
+            else{
+              // The opponent sees their next roll before choosing a vault.
+              for(let roll=1;roll<=6;roll++){
+                value+=100*(open.length===1?finals(roll,0):Math.min(
+                  finals(open[1],vaultGain(open[0],roll)),
+                  finals(open[0],vaultGain(open[1],roll))
+                ));
               }
             }
-            value+=100*outcome;
           }
           const label=t("Vault ","Coffre ")+(i+1)+", "+(v<0?text:v===0
             ?t("Open with die ","Ouvrir avec le dé ")+s.roll
