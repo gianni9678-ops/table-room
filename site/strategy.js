@@ -308,8 +308,8 @@
       }else{
         status.textContent=winner<0?(fr?"Égalité":"Draw"):names[winner]+(fr?" gagne !":" wins!");
       }
-      if(api.bot && state.side===0 && state.last>=0){
-        status.textContent+=" · "+names[1]+(fr?" a joué · ":" played · ")+positionLabel(state.last);
+      if((!api.bot || state.side===0) && state.last>=0){
+        status.textContent+=" · "+names[1-state.side]+(fr?" a joué · ":" played · ")+positionLabel(state.last);
       }
       suggested=undefined;
       grid.replaceChildren();
