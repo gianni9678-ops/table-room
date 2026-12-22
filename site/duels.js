@@ -22,7 +22,11 @@ function reversi(){
   }
   return flips;
  }
- const moves=(cells,p)=>range(64).filter(i=>captures(cells,i,p).length);
+ function moves(cells,p){
+  const legal=[];
+  for(let i=0;i<64;i++)if(cells[i]===-1&&captures(cells,i,p).length)legal.push(i);
+  return legal;
+ }
  function play(cells,i,p){
   const next=cells.slice();
   for(const j of [i,...captures(cells,i,p)])next[j]=p;
@@ -143,17 +147,23 @@ function start(api,isDisk){
   return best;
  }
  function choose(){
-  const depth=isDisk&&s.board.filter(v=>v===-1).length<=6?6:2;
+  const depth=isDisk&&s.board.filter(v=>v===-1).length<=8?8:2;
   const choices=model.moves(s.board,s.p);
   const remaining=isDisk?0:s.board.reduce((sum,v,i)=>i===6||i===13?sum:sum+v,0);
   // Between deposits, each seed can advance at most five pits.
   const pitDepth=remaining<=6?Infinity:4;
-  function evaluate(i){
+  function evaluate(i,alpha){
    const after=model.play(s.board,i,s.p);
-   if(isDisk)return diskValue(after,1-s.p,depth-1,-Infinity,Infinity);
+   if(isDisk)return diskValue(after,1-s.p,depth-1,alpha,Infinity);
    return pitValue(after,after.extra?s.p:1-s.p,pitDepth,-Infinity,Infinity);
   }
-  return choices.map(i=>({i,value:evaluate(i)})).sort((a,b)=>b.value-a.value)[0].i;
+  // Later moves only need to beat the best score already found.
+  let best=-Infinity,pick;
+  for(const i of choices){
+   const value=evaluate(i,best);
+   if(value>best){best=value;pick=i;}
+  }
+  return pick;
  }
  function take(i){
   if(!api.active()||!model.moves(s.board,s.p).includes(i))return;
