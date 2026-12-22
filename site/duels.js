@@ -190,12 +190,17 @@ function start(api,isDisk){
   if(keepFocus&&!auto&&legal.length)grid.querySelector("button:not(:disabled)").focus();
   hint.disabled=auto||!legal.length;
   const status=root.querySelector("p"),turnText=status.textContent;
+  let suggested;
   hint.onclick=()=>{
    if(hint.disabled||!api.active())return;
-   const i=choose(),target=grid.querySelector('[data-slot="'+i+'"]');
-   target.classList.add("suggestion");
-   status.textContent=turnText+" · "+translate("Suggested move — ","Coup suggéré — ")+position(i);
-   target.focus();
+   if(!suggested){
+    const i=choose(),prefix=translate("Suggested move — ","Coup suggéré — ");
+    suggested=grid.querySelector('[data-slot="'+i+'"]');
+    suggested.classList.add("suggestion");
+    suggested.setAttribute("aria-label",prefix+suggested.getAttribute("aria-label"));
+    status.textContent=turnText+" · "+prefix+position(i);
+   }
+   suggested.focus();
   };
   if(!legal.length){api.finish(Math.sign(scores[0]-scores[1])===0?-1:scores[0]>scores[1]?0:1);return}
   api.save(s);
