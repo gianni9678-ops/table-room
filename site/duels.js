@@ -170,10 +170,40 @@ function start(api,isDisk){
   const keepFocus=document.activeElement===grid;
   grid.replaceChildren();
   const order=isDisk?range(64):[13,12,11,10,9,8,7,6,0,1,2,3,4,5];
+  // Mancala's upper row runs in reverse slot order. Follow the displayed pits.
+  const playable=order.filter(i=>legal.includes(i));
+  const directions=new Map([["ArrowLeft",[-1,0]],["ArrowRight",[1,0]]]);
+  if(isDisk){
+   directions.set("ArrowUp",[0,-1]);
+   directions.set("ArrowDown",[0,1]);
+  }
+  function navigate(event,i){
+   if(!directions.has(event.key)||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||!api.active())return;
+   event.preventDefault();
+   const [dx,dy]=directions.get(event.key);
+   let next=playable[playable.indexOf(i)+dx];
+   if(isDisk){
+    next=undefined;
+    let best=Infinity;
+    for(const j of playable){
+     const x=j%8-i%8,y=Math.floor(j/8)-Math.floor(i/8);
+     const forward=x*dx+y*dy;
+     if(forward<=0)continue;
+     // Prefer the same row or column, then the closest parallel one.
+     const score=Math.abs(x*dy-y*dx)*8+forward;
+     if(score<best){best=score;next=j;}
+    }
+   }
+   if(next!==undefined)grid.children[order.indexOf(next)].focus();
+  }
   for(const i of order){
    const button=document.createElement("button"),v=s.board[i];
    button.dataset.slot=i;
    button.disabled=auto||!legal.includes(i);
+   if(!button.disabled){
+    button.setAttribute("aria-keyshortcuts",[...directions.keys()].join(" "));
+    button.onkeydown=event=>navigate(event,i);
+   }
    button.className=isDisk?(v===0?"gold":v===1?"blue":""):i===6||i===13?"bank":i<6?"gold":"blue";
    button.textContent=isDisk?(v<0?legal.includes(i)?"·":"":api.tokens[v]):String(v);
    const detail=isDisk?(v<0?(legal.includes(i)?translate("legal move","coup possible"):translate("empty","vide")):api.names[v]):
