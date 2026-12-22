@@ -62,11 +62,20 @@ function refreshShelf(key){
  const active=document.activeElement;
  const card=active?.closest("#library .game");
  const selector=active?.matches(".star")?".star":active?.matches(".card-actions button:not(.primary)")?".card-actions button:not(.primary)":".primary";
- const inside=el("library").contains(active);
+ const shelf=el("library");
+ const inside=shelf.contains(active);
+ const slot=card?Array.from(shelf.children).indexOf(card):0;
  catalogue();
  if(inside){
   const next=card&&cardFor({id:card.dataset.game});
-  (next?.querySelector(selector)||next?.querySelector(".primary")||el("search")).focus({preventScroll:true});
+  const retained=next?.querySelector(selector)||next?.querySelector(".primary");
+  if(retained)retained.focus({preventScroll:true});
+  else{
+   // Stay near the removed card, or offer Show all games on an empty shelf.
+   const nearby=shelf.children[slot]||shelf.lastElementChild;
+   const target=nearby?.querySelector(".primary")||nearby?.querySelector("button");
+   target?.focus();
+  }
  }
 }
 function catalogue(){
