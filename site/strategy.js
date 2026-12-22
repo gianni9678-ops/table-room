@@ -225,6 +225,16 @@
         const tile=grid.children[suggested];
         const summary=model.tower||model.farm?tile.getAttribute("aria-label"):positionLabel(suggested);
         let outcomeText="";
+        if(model.bridge){
+          const next=model.play(state,suggested);
+          if(model.result(next)===state.side){
+            outcomeText=fr?" · Chemin gagnant":" · Winning connection";
+          }else if(model.distance(state,next.side)===1){
+            outcomeText=model.distance(next,next.side)>1
+              ?(fr?" · Bloque la victoire immédiate de l’adversaire":" · Blocks an immediate win")
+              :(fr?" · L’adversaire peut encore gagner au prochain coup":" · Opponent can still win next turn");
+          }
+        }
         if(game.id==="frostwalk"){
           const replies=model.moves(model.play(state,suggested)).length;
           if(!replies)outcomeText=fr?" · Coup gagnant, adversaire bloqué":" · Winning move, opponent trapped";
