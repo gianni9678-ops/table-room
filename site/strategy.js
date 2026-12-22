@@ -197,7 +197,8 @@
     const assist=document.createElement("button");
     assist.style.maxWidth="100%";
     assist.style.whiteSpace="normal";
-    const hintLabel=fr?"Suggérer un coup":"Suggest move";
+    const hintLabel=fr?"Suggérer un coup (H)":"Suggest move (H)";
+    assist.setAttribute("aria-keyshortcuts","H");
     let suggested;
     assist.onclick=()=>{
       if(assist.disabled||!api.active())return;
@@ -220,7 +221,13 @@
         event.preventDefault();
         return;
       }
-      if(!api.active()||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!directions.has(event.key))return;
+      if(!api.active()||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+      if(event.key==="h"||event.key==="H"){
+        event.preventDefault();
+        if(!event.repeat)assist.onclick();
+        return;
+      }
+      if(!directions.has(event.key))return;
       event.preventDefault();
       const [dx,dy]=directions.get(event.key);
       let next=i,best=Infinity;
