@@ -89,7 +89,20 @@ function start(api,isDisk){
    (i<6?i+1:13-i)+translate(" from the left"," à partir de la gauche");
  }
  const hint=root.querySelector(".suggest");
- hint.textContent=translate("Show a strong move","Suggérer un coup");
+ hint.textContent=translate("Show a strong move (H)","Suggérer un coup (H)");
+ hint.setAttribute("aria-keyshortcuts","H");
+ grid.onkeydown=event=>{
+  // A held Enter can follow focus to the next player's tile.
+  if(event.key==="Enter"&&event.repeat){
+   event.preventDefault();
+   return;
+  }
+  if(event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||hint.disabled||!api.active())return;
+  if(event.key==="h"||event.key==="H"){
+   event.preventDefault();
+   if(!event.repeat)hint.click();
+  }
+ };
  // A forced pass consumes no placement. Only the final disc count decides a finished game.
  function diskValue(board,turn,left,alpha,beta){
   let moves=model.moves(board,turn);
