@@ -223,7 +223,8 @@
       if(suggested===undefined){
         suggested=model.choose(state,true);
         const tile=grid.children[suggested];
-        assist.textContent=hintLabel+" · "+positionLabel(suggested);
+        const summary=model.tower||model.farm?tile.getAttribute("aria-label"):positionLabel(suggested);
+        assist.textContent=hintLabel+" · "+summary;
         tile.classList.add("suggestion");
         tile.setAttribute("aria-label",(fr?"Coup suggéré · ":"Suggested move · ")+tile.getAttribute("aria-label"));
       }
