@@ -79,7 +79,11 @@
         const target = 45 - s.points[s.turn];
         const stop = expert ? emberBank(target,45-s.points[1-s.turn],s.pot) : s.pot>=target;
         const moves = [{text:t("Roll","Lancer"),value: stop ? 0 : 2}];
-        if(s.pot) moves.push({text:t("Bank","Encaisser")+" +"+s.pot,value:1,wins:s.pot>=target});
+        if(s.pot){
+          const wins=s.pot>=target;
+          const text=wins?t("Bank to win","Encaisser pour gagner"):t("Bank","Encaisser");
+          moves.push({text:text+" +"+s.pot,value:1,wins});
+        }
         return moves;
       },
       play(s,i,t) {
@@ -328,7 +332,8 @@
         });
         if(returnFocus){
           // Keep keyboard navigation inside the game unless the player moved away.
-          const target=bot ? status : picks.querySelector("button:enabled");
+          const bankWin=game.id==="ember-run"&&moves[1]?.wins;
+          const target=bot ? status : bankWin ? picks.children[1] : picks.querySelector("button:enabled");
           target?.focus();
         }
         if(!bot){
