@@ -155,7 +155,7 @@
       return false;
     }
     function shortEnding(state){
-      if(!frost)return state.cells.filter(cell=>cell===-1).length<=8;
+      if(!frost)return state.cells.filter(cell=>cell===-1).length<=(tower?10:8);
       // Both players leave broken ice behind, so unreachable tiles stay unreachable.
       const reachable=new Set();
       for(const side of [0,1]){
