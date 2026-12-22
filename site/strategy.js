@@ -154,6 +154,19 @@
       }
       return false;
     }
+    function shortEnding(state){
+      if(!frost)return state.cells.filter(cell=>cell===-1).length<=8;
+      // Both players leave broken ice behind, so unreachable tiles stay unreachable.
+      const reachable=new Set();
+      for(const side of [0,1]){
+        for(const i of moves({...state,side}))reachable.add(i);
+      }
+      for(const i of reachable){
+        if(reachable.size>8)return false;
+        for(const j of neighbors[i])if(state.cells[j]===-1)reachable.add(j);
+      }
+      return true;
+    }
     function choose(state,hard){
       let options=moves(state);
       if(!hard && (bridge || frost)){
@@ -167,7 +180,7 @@
         if(safe.length)options=safe;
       }
       if(!hard && Math.random()<.55)return options[Math.floor(Math.random()*options.length)];
-      const solve=hard && state.cells.filter(cell=>cell===-1).length<=(frost?6:8);
+      const solve=hard && shortEnding(state);
       const cache=solve&&bridge?new Map():null;
       let best=-Infinity,pick;
       for(const i of options){
