@@ -137,7 +137,7 @@ function catalogue(){
    t("Tap a star to add a favorite.","Touchez une étoile pour ajouter un favori.");
   reset.type="button";
   reset.textContent=t("Show all games","Voir tous les jeux");
-  reset.onclick=()=>{el("search").value="";el("filters").firstElementChild.click();el("search").focus()};
+  reset.onclick=()=>{el("search").value="";el("filters").firstElementChild.click();el("filters").firstElementChild.focus()};
   panel.append(note,reset);
   el("library").append(panel);
  }
@@ -296,7 +296,16 @@ function launch(){
  volume();el("sound").onclick=()=>{sounds=!sounds;write("tr-sound",sounds);volume();sound()};
  el("featured-title").textContent=titleOf(games[0]);
  el("featured").onclick=()=>openGame(games[0]);
- el("return").onclick=()=>{session++;clearTimeout(roundTimer);el("play").hidden=true;el("lobby").hidden=false;catalogue();const target=cardFor(current)?.querySelector(".primary")||el("search");target.focus({preventScroll:true});target.scrollIntoView({block:"center"})};
+ el("return").onclick=()=>{
+  session++;clearTimeout(roundTimer);
+  el("play").hidden=true;el("lobby").hidden=false;catalogue();
+  // A finished game disappears from Saved. Avoid opening the phone keyboard.
+  const shelf=el("library");
+  const target=cardFor(current)?.querySelector(".primary")||
+   shelf.querySelector(".primary")||shelf.querySelector("button")||el("filters").firstElementChild;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:"center"});
+ };
  function startFresh(reuseSettings){
   if(hasSavedRound(current)&&!confirm(t("Replace your saved game with a new round?","Remplacer votre sauvegarde par une nouvelle partie ?")))return;
   begin(false,reuseSettings);
