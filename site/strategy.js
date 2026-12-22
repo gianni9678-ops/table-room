@@ -129,14 +129,18 @@
       return alpha;
     }
     // Prefer faster wins and delay unavoidable losses in short tactical endings.
-    function outcome(state,depth){
+    function outcome(state,depth,cache){
+      // Within a Riverlink turn, identical boards have the same depth and side.
+      const key=cache&&state.cells.join("");
+      if(cache?.has(key))return cache.get(key);
       const winner=result(state);
       if(winner!==null)return winner===-1?0:winner===state.side?10-depth:depth-10;
       let best=-Infinity;
       for(const i of moves(state)){
-        best=Math.max(best,-outcome(play(state,i),depth+1));
+        best=Math.max(best,-outcome(play(state,i),depth+1,cache));
         if(best===9-depth)break;
       }
+      cache?.set(key,best);
       return best;
     }
     // Two distinct finishing tiles cannot both be blocked in one turn.
@@ -163,11 +167,12 @@
         if(safe.length)options=safe;
       }
       if(!hard && Math.random()<.55)return options[Math.floor(Math.random()*options.length)];
-      const solve=hard && !bridge && state.cells.filter(cell=>cell===-1).length<=(farm||tower?8:6);
+      const solve=hard && state.cells.filter(cell=>cell===-1).length<=(frost?6:8);
+      const cache=solve&&bridge?new Map():null;
       let best=-Infinity,pick;
       for(const i of options){
         const next=play(state,i);
-        let score=solve ? (frost ? -outcome(next,1) : -finalMargin(next)) : rate(next,state.side);
+        let score=solve ? ((frost || bridge) ? -outcome(next,1,cache) : -finalMargin(next)) : rate(next,state.side);
         if(hard && bridge && result(next)===state.side)return i;
         if(hard && !solve && result(next)===null){
           if(bridge&&fork(next,state.side))score=5000;
