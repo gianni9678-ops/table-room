@@ -306,6 +306,13 @@ function launch(){
  el("again").onclick=()=>startFresh(true);
  el("result-settings").textContent=t("Game options","Options");
  el("result-settings").onclick=()=>openGame(current);
+ const shelfButton=document.createElement("button");
+ shelfButton.type="button";
+ shelfButton.textContent=el("return").textContent;
+ shelfButton.onclick=el("return").onclick;
+ shelfButton.style.display="block";
+ shelfButton.style.marginTop="12px";
+ el("result-settings").after(shelfButton);
  el("opponent").setAttribute("aria-label",t("Opponent","Adversaire"));
  el("difficulty").setAttribute("aria-label",t("Difficulty","Difficulté"));
  el("opponent").options[1].textContent=t("Same screen","Même écran");
