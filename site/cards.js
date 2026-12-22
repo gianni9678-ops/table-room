@@ -213,7 +213,9 @@
         }
         return (s.line.length===1?[0]:[0,1]).map(i=>{
           const gain=s.line.at(i?-1:0)*(s.line.length%3===1?2:1);
-          return {text:(i?t("Right","Droite"):t("Left","Gauche"))+" +"+gain,gain,value:gain-best(i?0:1,s.line.length-1-i)};
+          const value=gain-best(i?0:1,s.line.length-1-i);
+          const wins=s.line.length===3&&s.points[s.turn]+value>s.points[1-s.turn];
+          return {text:(i?t("Right","Droite"):t("Left","Gauche"))+" +"+gain,gain,value,wins};
         });
       },
       play(s,i,t){
