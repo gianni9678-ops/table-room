@@ -245,6 +245,12 @@
         if(!event.repeat)assist.onclick();
         return;
       }
+      if(event.key==="Home"||event.key==="End"){
+        event.preventDefault();
+        const index=event.key==="Home"?0:available.length-1;
+        grid.children[available[index]].focus();
+        return;
+      }
       if(!directions.has(event.key))return;
       event.preventDefault();
       const [dx,dy]=directions.get(event.key);
@@ -328,7 +334,7 @@
         button.setAttribute("aria-label",position+" · "+(i===only?(fr?"Seul coup possible · ":"Only legal move · "):"")+detail+(state.last===i?(fr?" · Dernier coup":" · Last move"):"")+(linked?(fr?" · Chemin gagnant":" · Winning path"):""));
         button.disabled=winner!==null || auto || !available.includes(i);
         if(!button.disabled){
-          button.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown");
+          button.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown Home End H");
           button.onkeydown=event=>navigate(event,i,available);
         }
         button.onclick=event=>take(i,event?.detail===0?i:undefined);
