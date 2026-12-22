@@ -125,7 +125,7 @@ function start(api,isDisk){
   }
   return best;
  }
- // Search five sowings, keeping the same side in control on bonus moves.
+ // Search five sowings normally. With six or fewer seeds in play, search to the final sweep.
  function pitValue(board,turn,left,alpha,beta){
   const margin=model.rate(board,s.p);
   const moves=model.moves(board,turn);
@@ -145,10 +145,13 @@ function start(api,isDisk){
  function choose(){
   const depth=isDisk&&s.board.filter(v=>v===-1).length<=6?6:2;
   const choices=model.moves(s.board,s.p);
+  const remaining=isDisk?0:s.board.reduce((sum,v,i)=>i===6||i===13?sum:sum+v,0);
+  // Between deposits, each seed can advance at most five pits.
+  const pitDepth=remaining<=6?Infinity:4;
   function evaluate(i){
    const after=model.play(s.board,i,s.p);
    if(isDisk)return diskValue(after,1-s.p,depth-1,-Infinity,Infinity);
-   return pitValue(after,after.extra?s.p:1-s.p,4,-Infinity,Infinity);
+   return pitValue(after,after.extra?s.p:1-s.p,pitDepth,-Infinity,Infinity);
   }
   return choices.map(i=>({i,value:evaluate(i)})).sort((a,b)=>b.value-a.value)[0].i;
  }
