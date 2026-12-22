@@ -264,7 +264,7 @@
         .trdeck .picks button{background:#ffebba;color:#273b33;border:1px solid #a9844d;min-height:58px;flex:1;min-width:110px;font-weight:750;border-radius:10px}
         .trdeck .picks button:enabled:hover{background:#ffcf72;transform:translateY(-2px)}
         .trdeck .picks button:disabled{opacity:.58}
-      </style><div class="trdeck"><div class="scores"><b></b><b></b></div><div class="felt"><strong></strong><span></span></div><div class="picks"></div><p aria-live="polite"></p></div>`;
+      </style><div class="trdeck"><div class="scores"><b></b><b></b></div><div class="felt"><strong></strong><span></span></div><div class="picks"></div><p aria-live="polite" aria-atomic="true" style="overflow-wrap:anywhere"></p></div>`;
       const panel=root.querySelector(".trdeck");
       // A hint or turn change can move focus while Enter is still held.
       panel.onkeydown=event=>{
@@ -277,7 +277,7 @@
       s.recent=Array.isArray(s.recent)?s.recent.filter(entry=>typeof entry==="string").slice(0,5):[];
       const status=panel.querySelector("p");
       status.tabIndex=-1;
-      function paint(returnFocus=false){
+      function paint(returnFocus=false,lastMove=s.note){
         history.replaceChildren(...s.recent.map(text=>{
           const item=document.createElement("li");
           item.textContent=text;
@@ -295,8 +295,9 @@
         title.ariaLabel=pip?t("Die ","Dé ")+pip:null;
         title.className=!s.over&&face.length===1?"dieface":"";
         title.textContent=s.over?t("Round complete","Manche terminée"):face;
-        panel.querySelector(".felt span").textContent=s.over?s.note:hint;
-        panel.querySelector("p").textContent=s.over?"":[s.note,t("Turn","Tour")+" · "+api.names[s.turn]].filter(Boolean).join(" | ");
+        panel.querySelector(".felt span").textContent=s.over?"":hint;
+        const next=s.over?t("Final score","Score final")+" · "+s.points.join(" – "):t("Turn","Tour")+" · "+api.names[s.turn];
+        status.textContent=[lastMove,next].filter(Boolean).join(" | ");
         const picks=panel.querySelector(".picks");
         picks.replaceChildren();
         if(s.over){
@@ -319,7 +320,7 @@
           s.recent.length=Math.min(5,s.recent.length);
           api.sound();
           if(!s.over)api.save(s);
-          paint(bot ? document.activeElement===status : document.activeElement===picks.children[i]);
+          paint(bot ? document.activeElement===status : document.activeElement===picks.children[i],s.recent[0]);
         }
         moves.forEach((move,i)=>{
           const button=document.createElement("button");
