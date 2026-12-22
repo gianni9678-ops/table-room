@@ -224,9 +224,16 @@
         suggested=model.choose(state,true);
         const tile=grid.children[suggested];
         const summary=model.tower||model.farm?tile.getAttribute("aria-label"):positionLabel(suggested);
-        assist.textContent=hintLabel+" · "+summary;
+        let outcomeText="";
+        if(game.id==="frostwalk"){
+          const replies=model.moves(model.play(state,suggested)).length;
+          if(!replies)outcomeText=fr?" · Coup gagnant, adversaire bloqué":" · Winning move, opponent trapped";
+          else outcomeText=(fr?" · Adversaire · ":" · Opponent · ")+replies+
+            (replies===1?(fr?" coup possible":" legal move"):(fr?" coups possibles":" legal moves"));
+        }
+        assist.textContent=hintLabel+" · "+summary+outcomeText;
         tile.classList.add("suggestion");
-        tile.setAttribute("aria-label",(fr?"Coup suggéré · ":"Suggested move · ")+tile.getAttribute("aria-label"));
+        tile.setAttribute("aria-label",(fr?"Coup suggéré · ":"Suggested move · ")+tile.getAttribute("aria-label")+outcomeText);
       }
       grid.children[suggested].focus();
     };
