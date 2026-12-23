@@ -116,7 +116,7 @@
       },
       init:()=>{const deck=shuffledDeck();return {row:deck.splice(0,4),deck,sets:[[0,0,0,0],[0,0,0,0]]};},
       view(s,t){
-        return [t("Harvest","Récolte")+" "+(24-s.row.length-s.deck.length)+"/24",s.sets.map(row=>row.map((n,i)=>"♠♥♣♦"[i]+n).join("  ")).join("   /   ")];
+        return [t("Harvest","Récolte")+" "+(24-s.row.length-s.deck.length)+"/24",""];
       },
       actions(s,t,expert=false){
         let replacement;
@@ -273,6 +273,7 @@
         .trdeck .felt strong{display:block;font:700 clamp(20px,4vw,32px) Georgia,serif;white-space:pre-wrap}
         .trdeck .felt strong.dieface{font:70px/1 sans-serif}
         .trdeck .felt span{display:block;margin-top:12px;line-height:1.6}
+        .trdeck .felt .suit-counts{display:block;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
         .trdeck .picks button{background:#ffebba;color:#273b33;border:1px solid #a9844d;min-height:58px;flex:1;min-width:110px;font-weight:750;border-radius:10px}
         .trdeck .picks button:enabled:hover{background:#ffcf72;transform:translateY(-2px)}
         .trdeck .picks button:focus-visible{outline:3px solid #244e44;outline-offset:2px}
@@ -349,7 +350,19 @@
         title.ariaLabel=pip?t("Die ","Dé ")+pip:null;
         title.className=!s.over&&face.length===1?"dieface":"";
         title.textContent=s.over?t("Round complete","Manche terminée"):face;
-        panel.querySelector(".felt span").textContent=s.over?"":hint;
+        const detail=panel.querySelector(".felt span");
+        detail.textContent=s.over?"":hint;
+        if(game.id==="orchard-auction"&&!s.over){
+          const suits=t(["spades","hearts","clubs","diamonds"],["pique","cœur","trèfle","carreau"]);
+          detail.replaceChildren(...s.sets.map((counts,p)=>{
+            const row=document.createElement("span");
+            row.className="suit-counts";
+            row.textContent=api.tokens[p]+" "+api.names[p]+" · "+counts.map((n,i)=>"♠♥♣♦"[i]+n).join("  ");
+            row.setAttribute("role","img");
+            row.setAttribute("aria-label",t("Player ","Joueur ")+(p+1)+", "+api.names[p]+", "+counts.map((n,i)=>suits[i]+" "+n).join(", "));
+            return row;
+          }));
+        }
         const next=s.over?t("Final score","Score final")+" · "+s.points.join(" – "):t("Turn","Tour")+" · "+api.names[s.turn];
         status.textContent=[localMove(lastMove),next].filter(Boolean).join(" | ");
         dismissHint=null;
