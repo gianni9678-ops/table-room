@@ -270,6 +270,18 @@
         const values=indices.map(i=>s.tiles[i]);
         indices.forEach((i,j)=>s.tiles[i]=values[(j+(reverse?1:n-1))%n]);
       }
+      const validBoard=board=>Array.isArray(board)&&board.length===n*n&&
+        range(n).every(symbol=>board.filter(v=>v===symbol).length===n);
+      if(initial&&!validBoard(s.tiles)){
+        // Replay only a complete log. A recovered log may omit earlier moves.
+        if(!validBoard(s.original)||s.historyRecovered||!s.history.every(validShift)){
+          show(n+1,t("Cannot rebuild this board. Your save is unchanged. Start a new game to play.",
+            "Impossible de reconstruire la grille. Ta sauvegarde reste intacte. Lance une nouvelle partie pour jouer."));
+          return;
+        }
+        s.tiles=s.original.slice();
+        for(const k of s.history)shift(k);
+      }
       const solved=()=>s.tiles.every((v,i)=>v===Math.floor(i/n));
       if(!initial){
         for(let i=0;i<(hard?12:6);i++)shift(pick(range(n*2).filter(changes)));
@@ -347,8 +359,7 @@
         }
         highlight.setAttribute("aria-keyshortcuts","H Escape");
         highlight.onkeydown=e=>{hintKey(e);};
-        const intact=Array.isArray(s.original)&&s.original.length===n*n&&
-            range(n).every(symbol=>s.original.filter(v=>v===symbol).length===n);
+        const intact=validBoard(s.original);
         const checkpoint=s.historyRecovered&&!intact;
         const canReset=s.history.length||(s.historyRecovered&&intact);
         button(checkpoint?t("Return to recovered board","Revenir à la grille récupérée"):t("Reset","Réinitialiser"),canReset?e=>{
