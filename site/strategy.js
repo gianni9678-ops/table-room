@@ -244,10 +244,23 @@
     assist.style.whiteSpace="normal";
     const hintLabel=fr?"Suggérer un coup (H)":"Suggest move (H)";
     assist.setAttribute("aria-keyshortcuts","H");
-    let suggested;
+    let suggested,originalLabel,hintOrigin;
+    function hideHint(){
+      const tile=grid.children[suggested];
+      tile.classList.remove("suggestion");
+      tile.setAttribute("aria-label",originalLabel);
+      suggested=undefined;
+      assist.textContent=hintLabel;
+      hintOrigin.focus();
+    }
     assist.onclick=()=>{
       if(assist.disabled||!api.active())return;
+      if(suggested!==undefined)return hideHint();
+      showHint(assist);
+    };
+    function showHint(origin){
       if(suggested===undefined){
+        hintOrigin=origin;
         suggested=model.choose(state,true);
         const tile=grid.children[suggested];
         const summary=model.tower||model.farm?tile.getAttribute("aria-label"):positionLabel(suggested);
@@ -268,12 +281,13 @@
           else outcomeText=(fr?" · Adversaire · ":" · Opponent · ")+replies+
             (replies===1?(fr?" coup possible":" legal move"):(fr?" coups possibles":" legal moves"));
         }
-        assist.textContent=hintLabel+" · "+summary+outcomeText;
+        originalLabel=tile.getAttribute("aria-label");
+        assist.textContent=(fr?"Masquer l’indice":"Hide hint")+" · "+summary+outcomeText;
         tile.classList.add("suggestion");
         tile.setAttribute("aria-label",(fr?"Coup suggéré · ":"Suggested move · ")+tile.getAttribute("aria-label")+outcomeText);
       }
       grid.children[suggested].focus();
-    };
+    }
     root.querySelector(".tactic-wrap").append(assist);
     const status=root.querySelector("p");
     status.tabIndex=-1;
@@ -285,9 +299,14 @@
         return;
       }
       if(!api.active()||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+      if(event.key==="Escape"&&suggested!==undefined){
+        event.preventDefault();
+        hideHint();
+        return;
+      }
       if(event.key==="h"||event.key==="H"){
         event.preventDefault();
-        if(!event.repeat)assist.onclick();
+        if(!event.repeat)showHint(grid.children[i]);
         return;
       }
       if(event.key==="Home"||event.key==="End"){
