@@ -171,7 +171,8 @@
           const rest=s.vaults[s.turn].filter((x,j)=>j!==i&&x>=0);
           let value=v<0?0:vaultValue([v,...rest],0,s.roll);
           // Score wins minus losses, breaking ties with expected points.
-          if(expert&&(s.count===12||s.count===13)&&v>0){
+          let wins=false;
+          if((s.count===13||(expert&&s.count===12))&&v>0){
             const rival=1-s.turn;
             const open=s.vaults[rival].filter(x=>x>=0);
             const lead=s.points[s.turn]+gain-s.points[rival];
@@ -184,7 +185,12 @@
               }
               return outcome;
             }
-            if(s.count===13)value+=100*finals(open[0],0);
+            if(s.count===13){
+              const outcome=finals(open[0],0);
+              // Only override easy mode randomness if all 36 roll pairs win.
+              wins=outcome===36;
+              if(expert||wins)value+=100*outcome;
+            }
             else{
               // The opponent sees their next roll before choosing a vault.
               for(let roll=1;roll<=6;roll++){
@@ -198,7 +204,7 @@
           const label=t("Vault ","Coffre ")+(i+1)+", "+(v<0?text:v===0
             ?t("Open with die ","Ouvrir avec le dé ")+s.roll
             :t("die ","dé ")+v+t(" and die "," et dé ")+s.roll+", "+gain+" points");
-          return {text:(i+1)+" · "+text,disabled:v<0,gain,value,label};
+          return {text:(i+1)+" · "+text,disabled:v<0,gain,value,label,wins};
         });
       },
       play(s,i,t){
