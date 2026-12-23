@@ -258,6 +258,7 @@
       history.setAttribute("role","status");
       const n=hard?4:3;
       const s=initial??{tiles:range(n*n).map(i=>Math.floor(i/n)),history:[]};
+      const validShift=k=>Number.isInteger(k)&&k>=0&&k<2*n;
       const line=k=>range(n).map(j=>k<n?k*n+j:j*n+k-n);
       const changes=k=>new Set(line(k).map(i=>s.tiles[i])).size>1;
       function shift(k,reverse=false){
@@ -296,6 +297,10 @@
         }
         let undoFocus=2*n;
         controls[2*n]=button(t("Undo","Annuler"),s.history.length?e=>{
+          if(!validShift(s.history.at(-1))){
+            history.textContent=t("Cannot undo this saved move. Your board is unchanged.","Impossible d’annuler ce coup enregistré. Ta grille reste intacte.");
+            return;
+          }
           const undone=s.history.pop();
           shift(undone,true);
           // If Undo or the selected arrow becomes disabled, return to the shift just reversed.
@@ -345,7 +350,7 @@
           if(intact)s.tiles=s.original.slice();
           else{
             // Recover a missing starting board by reversing the recorded shifts.
-            if(!s.history.every(k=>Number.isInteger(k)&&k>=0&&k<2*n)){
+            if(!s.history.every(validShift)){
               history.textContent=t("Cannot restore the starting board. Your moves are unchanged.","Impossible de restaurer la grille de départ. Tes coups sont conservés.");
               return;
             }
