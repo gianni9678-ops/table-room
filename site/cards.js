@@ -263,12 +263,32 @@
         .trdeck .felt span{display:block;margin-top:12px;line-height:1.6}
         .trdeck .picks button{background:#ffebba;color:#273b33;border:1px solid #a9844d;min-height:58px;flex:1;min-width:110px;font-weight:750;border-radius:10px}
         .trdeck .picks button:enabled:hover{background:#ffcf72;transform:translateY(-2px)}
+        .trdeck .picks button:focus-visible{outline:3px solid #244e44;outline-offset:2px}
         .trdeck .picks button:disabled{opacity:.58}
       </style><div class="trdeck"><div class="scores"><b></b><b></b></div><div class="felt"><strong></strong><span></span></div><div class="picks"></div><p aria-live="polite" aria-atomic="true" style="overflow-wrap:anywhere"></p></div>`;
       const panel=root.querySelector(".trdeck");
       // A hint or turn change can move focus while Enter is still held.
       panel.onkeydown=event=>{
         if(event.key==="Enter"&&event.repeat)event.preventDefault();
+      };
+      const picks=panel.querySelector(".picks");
+      picks.setAttribute("role","group");
+      picks.setAttribute("aria-label",t("Actions, use left and right arrows","Actions, utilisez les flèches gauche et droite"));
+      picks.onkeydown=e=>{
+        if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+        const enabled=Array.from(picks.children).filter(button=>!button.disabled);
+        const index=enabled.indexOf(e.target);
+        if(index<0)return;
+        let next;
+        switch(e.key){
+          case "ArrowLeft":next=(index+enabled.length-1)%enabled.length;break;
+          case "ArrowRight":next=(index+1)%enabled.length;break;
+          case "Home":next=0;break;
+          case "End":next=enabled.length-1;break;
+          default:return;
+        }
+        e.preventDefault();
+        enabled[next].focus();
       };
       const history=document.createElement("ol");
       history.className="recent-turns";
@@ -314,7 +334,6 @@
         panel.querySelector(".felt span").textContent=s.over?"":hint;
         const next=s.over?t("Final score","Score final")+" · "+s.points.join(" – "):t("Turn","Tour")+" · "+api.names[s.turn];
         status.textContent=[localMove(lastMove),next].filter(Boolean).join(" | ");
-        const picks=panel.querySelector(".picks");
         picks.replaceChildren();
         if(s.over){
           api.finish(s.points[0]===s.points[1]?-1:s.points[0]>s.points[1]?0:1);
