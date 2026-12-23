@@ -184,7 +184,8 @@
         const feedback=last&&!s.guess.length?t("Last guess","Dernier essai")+" · "+score(last)+" · ":"";
         const order=s.guess.length?" · "+describe(s.guess):"";
         const duplicate=s.guess.length===length&&s.past.find(row=>row.guess===slots);
-        const prompt=duplicate?t("Already tried. Use Undo.","Déjà essayé. Utilise Annuler.")+" · "+score(duplicate):feedback+slots;
+        const attempt=row=>t("Guess ","Essai ")+(s.past.length-s.past.indexOf(row));
+        const prompt=duplicate?attempt(duplicate)+" · "+t("Already tried. Use Undo.","Déjà essayé. Utilise Annuler.")+" · "+score(duplicate):feedback+slots;
         show(pool.length,prompt+order+" · "+count);
         const choices=pool.map((v,i)=>{
           const selected=s.guess.includes(v);
@@ -212,9 +213,10 @@
         }
         for(const row of s.past){
           const line=document.createElement("div");
-          line.textContent=row.guess+" · "+score(row);
+          const prefix=attempt(row)+" · ";
+          line.textContent=prefix+row.guess+" · "+score(row);
           line.setAttribute("role","group");
-          line.setAttribute("aria-label",describe(row.guess.split(" "))+line.textContent.slice(row.guess.length));
+          line.setAttribute("aria-label",prefix+describe(row.guess.split(" "))+" · "+score(row));
           history.append(line);
         }
         if(s.past[0]?.exact===length)finish(true,t("Vault unlocked! ","Coffre ouvert ! ")+s.secret.join(" ")+" · "+describe(s.secret));
