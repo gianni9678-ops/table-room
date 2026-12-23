@@ -201,7 +201,7 @@
         const undo=button(t("Undo","Annuler"),s.guess.length?e=>{s.guess.pop();draw(e);}:null,"",true);
         const submit=button(t("Check","Vérifier"),s.guess.length===length&&!duplicate?check:null,"on",true);
         const clear=button(t("Clear guess","Effacer"),s.guess.length?e=>{s.guess=[];draw(e);}:null,"",true);
-        for(const key of [...choices,undo,submit,clear])key.onkeydown=e=>{
+        const guessShortcut=e=>{
           // Some layouts use Shift to type the printed digits.
           if(e.altKey||e.metaKey||e.ctrlKey||(e.shiftKey&&e.key==="Backspace"))return;
           const target=e.key==="Backspace"?undo:/^[1-7]$/.test(e.key)?choices[Number(e.key)-1]:null;
@@ -209,6 +209,7 @@
           e.preventDefault();
           if(!e.repeat&&!target.disabled)target.click();
         };
+        for(const key of [...choices,undo,submit,clear])key.onkeydown=guessShortcut;
         if(event?.detail===0&&s.past.length<10&&s.past[0]?.exact!==length){
           (duplicate?undo:submit.disabled?choices.find(key=>!key.disabled):submit).focus();
         }
@@ -225,6 +226,7 @@
           line.setAttribute("aria-label",prefix+describe(row.guess.split(" "))+" · "+score(row));
           line.tabIndex=index===0?0:-1;
           line.onkeydown=e=>{
+            if(e.key==="Backspace"||/^[1-7]$/.test(e.key))return guessShortcut(e);
             if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
             const rows=history.children;
             let next;
