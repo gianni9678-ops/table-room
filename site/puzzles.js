@@ -56,6 +56,7 @@
         .solo-pz button:enabled:active{transform:scale(.94)}
         .solo-pz .pz-actions{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:10px 0}
         .solo-pz .pz-history{background:#f1ede2;color:#173e37;border-radius:8px;max-height:185px;overflow:auto}
+        .solo-pz .pz-history div:focus-visible{outline:3px solid #243f39;outline-offset:-3px}
         .solo-pz .pz-history div{padding:7px;border-bottom:1px solid #ccd2c6;font-size:14px}
       </style><section class="solo-pz" data-puzzle="${id}"><div role="status" class="pz-status"></div><div class="pz-grid"></div><div class="pz-actions"></div><div class="pz-history"></div></section>`;
       const find=k=>root.querySelector(".pz-"+k);
@@ -211,12 +212,35 @@
         if(event?.detail===0&&s.past.length<10&&s.past[0]?.exact!==length){
           (duplicate?undo:submit.disabled?choices.find(key=>!key.disabled):submit).focus();
         }
-        for(const row of s.past){
+        if(s.past.length){
+          history.setAttribute("role","region");
+          history.setAttribute("aria-label",t("Guess history, use up and down arrows","Historique des essais, utilisez les flèches haut et bas"));
+          history.scrollTop=0;
+        }
+        for(const [index,row] of s.past.entries()){
           const line=document.createElement("div");
           const prefix=attempt(row)+" · ";
           line.textContent=prefix+row.guess+" · "+score(row);
           line.setAttribute("role","group");
           line.setAttribute("aria-label",prefix+describe(row.guess.split(" "))+" · "+score(row));
+          line.tabIndex=index===0?0:-1;
+          line.onkeydown=e=>{
+            if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+            const rows=history.children;
+            let next;
+            switch(e.key){
+              case "ArrowUp":next=index-1;break;
+              case "ArrowDown":next=index+1;break;
+              case "Home":next=0;break;
+              case "End":next=rows.length-1;break;
+              default:return;
+            }
+            e.preventDefault();
+            if(!rows[next])return;
+            line.tabIndex=-1;
+            rows[next].tabIndex=0;
+            rows[next].focus();
+          };
           history.append(line);
         }
         if(s.past[0]?.exact===length)finish(true,t("Vault unlocked! ","Coffre ouvert ! ")+s.secret.join(" ")+" · "+describe(s.secret));
