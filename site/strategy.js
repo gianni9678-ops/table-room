@@ -183,6 +183,14 @@
           const forks=options.filter(i=>fork(play(state,i),state.side));
           if(forks.length)options=forks;
         }
+        // Avoid giving the opponent two winning crossings when a defense exists.
+        if(bridge && options.length>1 && distance(state,1-state.side)===2){
+          const defenses=options.filter(i=>{
+            const next=play(state,i);
+            return !moves(next).some(j=>fork(play(next,j),next.side));
+          });
+          if(defenses.length)options=defenses;
+        }
         // With six reachable tiles left, avoid forced traps but vary winning routes.
         if(frost && options.length>1 && shortEnding(state,6)){
           const winning=options.filter(i=>outcome(play(state,i),1)<0);
