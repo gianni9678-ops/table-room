@@ -142,8 +142,10 @@
             value=gain-(replies.length?Math.max(...replies.map(move=>move.value)):0);
           }
           // Only the real position has scores. Recursive replies evaluate margins.
-          const wins=!!s.points&&!s.deck.length&&s.row.length===3&&s.points[s.turn]+value>s.points[1-s.turn];
-          return {text:"♠♥♣♦"[suit]+" "+rank+" · +"+gain,value,gain,wins};
+          const finalRow=!!s.points&&!s.deck.length&&s.row.length<=3;
+          const wins=finalRow&&s.points[s.turn]+value>s.points[1-s.turn];
+          const draws=finalRow&&s.points[s.turn]+value===s.points[1-s.turn];
+          return {text:"♠♥♣♦"[suit]+" "+rank+" · +"+gain,value,gain,wins,draws};
         });
       },
       play(s,i,t){
@@ -232,7 +234,8 @@
           const gain=s.line.at(i?-1:0)*(s.line.length%3===1?2:1);
           const value=gain-best(i?0:1,s.line.length-1-i);
           const wins=s.line.length<=3&&s.points[s.turn]+value>s.points[1-s.turn];
-          return {text:(i?t("Right","Droite"):t("Left","Gauche"))+" +"+gain,gain,value,wins};
+          const draws=s.line.length<=3&&s.points[s.turn]+value===s.points[1-s.turn];
+          return {text:(i?t("Right","Droite"):t("Left","Gauche"))+" +"+gain,gain,value,wins,draws};
         });
       },
       play(s,i,t){
@@ -408,7 +411,7 @@
         if(bot){
           const possible=moves.map((m,i)=>i).filter(i=>!moves[i].disabled);
           const best=possible.reduce((a,b)=>moves[a].value>=moves[b].value?a:b);
-          setTimeout(()=>play(api.hard||moves[best].wins?best:possible[random(possible.length)]),550);
+          setTimeout(()=>play(api.hard||moves[best].wins||moves[best].draws?best:possible[random(possible.length)]),550);
         }
       }
       if(!s.over)api.save(s);
