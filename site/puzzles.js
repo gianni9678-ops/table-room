@@ -258,6 +258,10 @@
       history.setAttribute("role","status");
       const n=hard?4:3;
       const s=initial??{tiles:range(n*n).map(i=>Math.floor(i/n)),history:[]};
+      if(!Array.isArray(s.history)){
+        s.history=[];
+        s.historyRecovered=true;
+      }
       const validShift=k=>Number.isInteger(k)&&k>=0&&k<2*n;
       const line=k=>range(n).map(j=>k<n?k*n+j:j*n+k-n);
       const changes=k=>new Set(line(k).map(i=>s.tiles[i])).size>1;
@@ -276,7 +280,7 @@
       function draw(event,previous){
         save(s);
         const misplaced=s.tiles.filter((v,i)=>v!==Math.floor(i/n)).length;
-        show(n+1,t("Moves ","Coups ")+s.history.length+t(" · Misplaced tiles "," · Cases mal placées ")+misplaced);
+        show(n+1,(s.historyRecovered?t("Moves since recovery ","Coups depuis la reprise "):t("Moves ","Coups "))+s.history.length+t(" · Misplaced tiles "," · Cases mal placées ")+misplaced);
         const controls=[],tiles=[];
         function arrow(k,label,description){
           const enabled=changes(k);
@@ -343,10 +347,14 @@
         }
         highlight.setAttribute("aria-keyshortcuts","H Escape");
         highlight.onkeydown=e=>{hintKey(e);};
-        button(t("Reset","Réinitialiser"),s.history.length?e=>{
-          if(!window.confirm(t("Reset this puzzle and erase all your moves?","Réinitialiser ce casse-tête et effacer tous tes coups ?")))return;
-          const intact=Array.isArray(s.original)&&s.original.length===n*n&&
+        const intact=Array.isArray(s.original)&&s.original.length===n*n&&
             range(n).every(symbol=>s.original.filter(v=>v===symbol).length===n);
+        const checkpoint=s.historyRecovered&&!intact;
+        const canReset=s.history.length||(s.historyRecovered&&intact);
+        button(checkpoint?t("Return to recovered board","Revenir à la grille récupérée"):t("Reset","Réinitialiser"),canReset?e=>{
+          const prompt=checkpoint?t("Undo all moves since recovery?","Annuler tous les coups depuis la reprise ?"):
+            t("Reset this puzzle and erase all your moves?","Réinitialiser ce casse-tête et effacer tous tes coups ?");
+          if(!window.confirm(prompt))return;
           if(intact)s.tiles=s.original.slice();
           else{
             // Recover a missing starting board by reversing the recorded shifts.
@@ -355,8 +363,9 @@
               return;
             }
             for(let i=s.history.length-1;i>=0;i--)shift(s.history[i],true);
-            s.original=s.tiles.slice();
+            if(!checkpoint)s.original=s.tiles.slice();
           }
+          if(!checkpoint)delete s.historyRecovered;
           s.history=[];
           draw(e);
         }:null,"",true);
@@ -385,7 +394,7 @@
           const key=controls[previous];
           (key&&!key.disabled?key:controls.find(c=>!c.disabled)).focus();
         }
-        if(solved())finish(true,t("Rows aligned in ","Rangées alignées en ")+s.history.length+t(" moves!"," coups !"));
+        if(solved())finish(true,s.historyRecovered?t("Rows aligned!","Rangées alignées !"):t("Rows aligned in ","Rangées alignées en ")+s.history.length+t(" moves!"," coups !"));
       }
       draw();
     });
