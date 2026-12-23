@@ -340,7 +340,18 @@
         highlight.onkeydown=e=>{hintKey(e);};
         button(t("Reset","Réinitialiser"),s.history.length?e=>{
           if(!window.confirm(t("Reset this puzzle and erase all your moves?","Réinitialiser ce casse-tête et effacer tous tes coups ?")))return;
-          s.tiles=s.original.slice();
+          const intact=Array.isArray(s.original)&&s.original.length===n*n&&
+            range(n).every(symbol=>s.original.filter(v=>v===symbol).length===n);
+          if(intact)s.tiles=s.original.slice();
+          else{
+            // Recover a missing starting board by reversing the recorded shifts.
+            if(!s.history.every(k=>Number.isInteger(k)&&k>=0&&k<2*n)){
+              history.textContent=t("Cannot restore the starting board. Your moves are unchanged.","Impossible de restaurer la grille de départ. Tes coups sont conservés.");
+              return;
+            }
+            for(let i=s.history.length-1;i>=0;i--)shift(s.history[i],true);
+            s.original=s.tiles.slice();
+          }
           s.history=[];
           draw(e);
         }:null,"",true);
