@@ -302,7 +302,17 @@
           const keepFocus=undoFocus===2*n?s.history.length:changes(undoFocus);
           draw(e,keepFocus?undoFocus:undone);
         }:null,"",true);
-        button(t("Highlight misplaced tiles","Repérer les erreurs"),()=>{
+        let highlighted=false;
+        const highlightLabel=t("Highlight misplaced tiles (H)","Repérer les erreurs (H)");
+        const highlight=button(highlightLabel,()=>{
+          highlighted=!highlighted;
+          if(!highlighted){
+            for(const tile of tiles)tile.classList.remove("suggestion");
+            history.replaceChildren();
+            highlight.textContent=highlightLabel;
+            return;
+          }
+          highlight.textContent=t("Hide highlights (H)","Masquer les indices (H)");
           const rows=[];
           for(let i=0;i<n;i++){
             const columns=[];
@@ -319,6 +329,15 @@
           history.replaceChildren();
           history.append(hint);
         },"",true);
+        function hintKey(e){
+          if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return false;
+          if(e.key!=="h"&&e.key!=="H"&&!(highlighted&&e.key==="Escape"))return false;
+          e.preventDefault();
+          if(!e.repeat)highlight.click();
+          return true;
+        }
+        highlight.setAttribute("aria-keyshortcuts","H Escape");
+        highlight.onkeydown=e=>{hintKey(e);};
         button(t("Reset","Réinitialiser"),s.history.length?e=>{
           if(!window.confirm(t("Reset this puzzle and erase all your moves?","Réinitialiser ce casse-tête et effacer tous tes coups ?")))return;
           s.tiles=s.original.slice();
@@ -330,6 +349,7 @@
         edge.forEach((control,index)=>{
           control.onkeydown=e=>{
             if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||control.disabled)return;
+            if(hintKey(e))return;
             if(e.key==="Backspace"){
               e.preventDefault();
               if(!e.repeat&&!controls[2*n].disabled){
