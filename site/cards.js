@@ -167,7 +167,10 @@
       actions(s,t,expert=false){
         return s.vaults[s.turn].map((v,i)=>{
           const gain=vaultGain(v,s.roll);
-          const text=v<0?t("Closed","Fermé"):v?"⚀⚁⚂⚃⚄⚅"[v-1]+" → +"+gain:t("Open","Ouvrir");
+          const doubled=gain>v+s.roll;
+          const bonus=doubled?(v===s.roll?t(", pair, double points",", paire, points doublés"):
+            t(", sum of seven, double points",", somme de sept, points doublés")):"";
+          const text=v<0?t("Closed","Fermé"):v?"⚀⚁⚂⚃⚄⚅"[v-1]+(doubled?" ×2 +":" → +")+gain:t("Open","Ouvrir");
           const rest=s.vaults[s.turn].filter((x,j)=>j!==i&&x>=0);
           let value=v<0?0:vaultValue([v,...rest],0,s.roll);
           // Score wins minus losses, breaking ties with expected points.
@@ -203,7 +206,7 @@
           }
           const label=t("Vault ","Coffre ")+(i+1)+", "+(v<0?text:v===0
             ?t("Open with die ","Ouvrir avec le dé ")+s.roll
-            :t("die ","dé ")+v+t(" and die "," et dé ")+s.roll+", "+gain+" points");
+            :t("die ","dé ")+v+t(" and die "," et dé ")+s.roll+bonus+", "+gain+" points");
           return {text:(i+1)+" · "+text,disabled:v<0,gain,value,label,wins};
         });
       },
