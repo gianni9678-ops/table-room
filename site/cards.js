@@ -240,11 +240,14 @@
           );
         }
         return (s.line.length===1?[0]:[0,1]).map(i=>{
-          const gain=s.line.at(i?-1:0)*(s.line.length%3===1?2:1);
+          const card=s.line.at(i?-1:0),double=s.line.length%3===1;
+          const gain=card*(double?2:1);
           const value=gain-best(i?0:1,s.line.length-1-i);
           const wins=s.line.length<=3&&s.points[s.turn]+value>s.points[1-s.turn];
           const draws=s.line.length<=3&&s.points[s.turn]+value===s.points[1-s.turn];
-          return {text:(i?t("Right","Droite"):t("Left","Gauche"))+" +"+gain,gain,value,wins,draws};
+          const text=(i?t("Right","Droite"):t("Left","Gauche"))+" +"+gain;
+          const label=text+t(", card ",", carte ")+card+(double?t(", double points",", points doublés"):"");
+          return {text,label,gain,value,wins,draws};
         });
       },
       play(s,i,t){
@@ -346,9 +349,11 @@
         const [face,hint]=game.view(s,t);
         const title=panel.querySelector("strong");
         const pip=s.over?0:"⚀⚁⚂⚃⚄⚅".indexOf(face)+1;
-        title.role=pip?"img":null;
-        title.ariaLabel=pip?t("Die ","Dé ")+pip:null;
-        title.className=!s.over&&face.length===1?"dieface":"";
+        const cards=!s.over&&game.id==="tidal-take";
+        title.role=pip||cards?"img":null;
+        title.ariaLabel=cards?(s.line.length===1?t("Last card ","Dernière carte "):
+          t("Cards from left to right, ","Cartes de gauche à droite, "))+s.line.join(", "):pip?t("Die ","Dé ")+pip:null;
+        title.className=!cards&&!s.over&&face.length===1?"dieface":"";
         title.textContent=s.over?t("Round complete","Manche terminée"):face;
         const detail=panel.querySelector(".felt span");
         detail.textContent=s.over?"":hint;
