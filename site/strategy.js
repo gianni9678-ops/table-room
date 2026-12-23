@@ -75,11 +75,14 @@
       const adjacent=empty.filter(i=>touchesLand(state,i));
       return farm && !adjacent.length ? empty : adjacent;
     }
+    function pointsAt(state,i,side){
+      if(farm)return state.yields[i];
+      return neighbors[i].filter(j=>state.cells[j]===side).length+(row(i)===0?2:0);
+    }
     function play(state,i){
       const {side}=state, cells=state.cells.slice(), scores=state.scores.slice();
       if(frost)cells[cells.indexOf(side)]=2;
-      if(farm)scores[side]+=state.yields[i];
-      if(tower)scores[side]+=neighbors[i].filter(j=>cells[j]===side).length+(row(i)===0?2:0);
+      if(farm||tower)scores[side]+=pointsAt(state,i,side);
       cells[i]=side;
       return {...state,side:1-side,last:i,cells,scores};
     }
@@ -226,7 +229,7 @@
       }
       return pick;
     }
-    return {initial,moves,touchesLand,play,result,choose,n,farm,tower,bridge,row,col,distance};
+    return {initial,moves,touchesLand,pointsAt,play,result,choose,n,farm,tower,bridge,row,col,distance};
   }
   function start(api,game){
     const model=engine(game);
@@ -352,6 +355,10 @@
       }
       if((!api.bot || state.side===0) && state.last>=0){
         status.textContent+=" · "+names[1-state.side]+(fr?" a joué · ":" played · ")+positionLabel(state.last);
+        if(model.farm||model.tower){
+          const points=model.pointsAt(state,state.last,1-state.side);
+          status.textContent+=" · +"+points+((fr?points<=1:points===1)?" point":" points");
+        }
       }
       suggested=undefined;
       grid.replaceChildren();
@@ -365,7 +372,7 @@
         const preview=model.tower && !auto && winner===null && available.includes(i);
         const bonus=preview&&model.row(i)===0
           ? (fr?" dont 2 points de bonus pour le toit":" including 2 rooftop bonus points") : "";
-        const gain=preview?model.play(state,i).scores[state.side]-state.scores[state.side]:null;
+        const gain=preview?model.pointsAt(state,i,state.side):null;
         button.textContent=preview?"+"+gain:marker;
         const position=positionLabel(i);
         const detail=owner===2?(fr?"Glace brisée":"Broken ice"):owner>=0?names[owner]:
