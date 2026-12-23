@@ -179,6 +179,12 @@
         }
         if(safe.length)options=safe;
       }
+      // Keep casual play varied among moves that preserve a win or draw.
+      if(!hard && (farm || tower) && state.cells.filter(cell=>cell===-1).length<=3){
+        const outcomes=options.map(i=>Math.sign(-finalMargin(play(state,i))));
+        const bestOutcome=Math.max(...outcomes);
+        options=options.filter((_,index)=>outcomes[index]===bestOutcome);
+      }
       if(!hard && Math.random()<.55)return options[Math.floor(Math.random()*options.length)];
       const solve=hard && shortEnding(state);
       const cache=solve&&bridge?new Map():null;
