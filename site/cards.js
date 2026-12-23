@@ -273,6 +273,21 @@
       const history=document.createElement("ol");
       history.className="recent-turns";
       panel.append(history);
+      // Translate only recognized move suffixes. Names and stored history stay intact.
+      function localMove(text){
+        if(typeof text!=="string")return text;
+        const words=[
+          ["Banked","Encaissé"],["Rolled","Résultat"],["Burned","Perdu"],
+          ["Vault","Coffre"],["Die","Dé"],["Left","Gauche"],["Right","Droite"],
+          ["Picked","Choix"],["of","de"],["bonus","prime"],["spades","pique"],
+          ["hearts","cœur"],["clubs","trèfle"],["diamonds","carreau"]
+        ];
+        const suffix=/(^| · )((?:Banked|Encaissé) \+\d+|(?:Rolled|Résultat) \d(?: · (?:Burned|Perdu) −\d+)?|(?:Vault|Coffre) \d · (?:(?:Die|Dé) \d|\d \+ \d(?: \(×2\))? · \+\d+)|(?:Left|Gauche|Right|Droite) (?:\d ×2 · )?\+\d+|(?:Picked|Choix) [♠♥♣♦] \d · \+\d+|\d (?:of|de) \p{L}+, (?:bonus|prime) \d+, total \d+)$/u;
+        return text.replace(suffix,(_,sep,move)=>sep+move.replace(/\p{L}+/gu,word=>{
+          const pair=words.find(parts=>parts.includes(word));
+          return pair?t(...pair):word;
+        }));
+      }
       // A damaged move log must not block a saved turn.
       const restoredMove=Array.isArray(s.recent)&&typeof s.recent[0]==="string"?s.recent[0]:null;
       s.recent=Array.isArray(s.recent)?s.recent.filter(entry=>typeof entry==="string").slice(0,5):[];
@@ -281,7 +296,7 @@
       function paint(returnFocus=false,lastMove=restoredMove||s.note){
         history.replaceChildren(...s.recent.map(text=>{
           const item=document.createElement("li");
-          item.textContent=text;
+          item.textContent=localMove(text);
           return item;
         }));
         const bot=api.bot&&s.turn===1;
@@ -298,7 +313,7 @@
         title.textContent=s.over?t("Round complete","Manche terminée"):face;
         panel.querySelector(".felt span").textContent=s.over?"":hint;
         const next=s.over?t("Final score","Score final")+" · "+s.points.join(" – "):t("Turn","Tour")+" · "+api.names[s.turn];
-        status.textContent=[lastMove,next].filter(Boolean).join(" | ");
+        status.textContent=[localMove(lastMove),next].filter(Boolean).join(" | ");
         const picks=panel.querySelector(".picks");
         picks.replaceChildren();
         if(s.over){
