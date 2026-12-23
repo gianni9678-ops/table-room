@@ -178,6 +178,11 @@
           if(!moves(next).some(j=>result(play(next,j))===next.side))safe.push(i);
         }
         if(safe.length)options=safe;
+        // Two winning crossings guarantee a finish even after one is blocked.
+        if(bridge && options.length>1 && distance(state,state.side)===2){
+          const forks=options.filter(i=>fork(play(state,i),state.side));
+          if(forks.length)options=forks;
+        }
         // With six reachable tiles left, avoid forced traps but vary winning routes.
         if(frost && options.length>1 && shortEnding(state,6)){
           const winning=options.filter(i=>outcome(play(state,i),1)<0);
