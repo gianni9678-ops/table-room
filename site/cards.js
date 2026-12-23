@@ -274,8 +274,14 @@
       const picks=panel.querySelector(".picks");
       picks.setAttribute("role","group");
       picks.setAttribute("aria-label",t("Actions, use left and right arrows","Actions, utilisez les flèches gauche et droite"));
+      let dismissHint;
       picks.onkeydown=e=>{
         if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+        if(e.key==="Escape"&&dismissHint){
+          e.preventDefault();
+          dismissHint();
+          return;
+        }
         const enabled=Array.from(picks.children).filter(button=>!button.disabled);
         const index=enabled.indexOf(e.target);
         if(index<0)return;
@@ -334,6 +340,7 @@
         panel.querySelector(".felt span").textContent=s.over?"":hint;
         const next=s.over?t("Final score","Score final")+" · "+s.points.join(" – "):t("Turn","Tour")+" · "+api.names[s.turn];
         status.textContent=[localMove(lastMove),next].filter(Boolean).join(" | ");
+        dismissHint=null;
         picks.replaceChildren();
         if(s.over){
           api.finish(s.points[0]===s.points[1]?-1:s.points[0]>s.points[1]?0:1);
@@ -374,14 +381,25 @@
         }
         if(!bot){
           const tips=document.createElement("button");
-          tips.textContent=t("Suggest action","Suggérer une action");
+          const label=t("Suggest action","Suggérer une action");
+          tips.textContent=label;
           tips.onclick=()=>{
+            if(dismissHint)return dismissHint();
             const options=game.actions(s,t,true);
             const best=options.reduce((pick,m,i)=>!m.disabled&&(pick<0||m.value>options[pick].value)?i:pick,-1);
             if(best>=0){
               const choice=picks.children[best];
               choice.classList.add("suggestion");
-              panel.querySelector("p").textContent=t("Suggested move","Action suggérée")+" · "+(moves[best].label??game.describe?.(s,best,t)??choice.textContent);
+              const previous=status.textContent;
+              tips.textContent=t("Hide hint","Masquer l’indice");
+              dismissHint=()=>{
+                dismissHint=null;
+                choice.classList.remove("suggestion");
+                tips.textContent=label;
+                status.textContent=previous;
+                tips.focus();
+              };
+              status.textContent=next+" | "+t("Suggested move","Action suggérée")+" · "+(moves[best].label??game.describe?.(s,best,t)??choice.textContent);
               choice.focus();
             }
           };
