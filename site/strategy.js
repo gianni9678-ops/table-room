@@ -243,7 +243,7 @@
     assist.style.maxWidth="100%";
     assist.style.whiteSpace="normal";
     const hintLabel=fr?"Suggérer un coup (H)":"Suggest move (H)";
-    assist.setAttribute("aria-keyshortcuts","H");
+    assist.setAttribute("aria-keyshortcuts","H Escape");
     let suggested,originalLabel,hintOrigin;
     function hideHint(){
       const tile=grid.children[suggested];
@@ -258,6 +258,17 @@
       if(suggested!==undefined)return hideHint();
       showHint(assist);
     };
+    function hintKey(event,origin){
+      if(assist.disabled||!api.active()||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return false;
+      if(event.key!=="h"&&event.key!=="H"&&!(event.key==="Escape"&&suggested!==undefined))return false;
+      event.preventDefault();
+      if(!event.repeat){
+        if(suggested===undefined)showHint(origin);
+        else hideHint();
+      }
+      return true;
+    }
+    assist.onkeydown=event=>{hintKey(event,assist);};
     function showHint(origin){
       if(suggested===undefined){
         hintOrigin=origin;
@@ -299,16 +310,7 @@
         return;
       }
       if(!api.active()||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-      if(event.key==="Escape"&&suggested!==undefined){
-        event.preventDefault();
-        hideHint();
-        return;
-      }
-      if(event.key==="h"||event.key==="H"){
-        event.preventDefault();
-        if(!event.repeat)showHint(grid.children[i]);
-        return;
-      }
+      if(hintKey(event,grid.children[i]))return;
       if(event.key==="Home"||event.key==="End"){
         event.preventDefault();
         const index=event.key==="Home"?0:available.length-1;
@@ -402,7 +404,7 @@
         button.setAttribute("aria-label",position+" · "+(i===only?(fr?"Seul coup possible · ":"Only legal move · "):"")+detail+(state.last===i?(fr?" · Dernier coup":" · Last move"):"")+(linked?(fr?" · Chemin gagnant":" · Winning path"):""));
         button.disabled=winner!==null || auto || !available.includes(i);
         if(!button.disabled){
-          button.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown Home End H");
+          button.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown Home End H Escape");
           button.onkeydown=event=>navigate(event,i,available);
         }
         button.onclick=event=>take(i,event?.detail===0?i:undefined);
