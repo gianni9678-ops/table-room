@@ -201,7 +201,7 @@
         }
       }
       // Keep casual play varied among moves that preserve a win or draw.
-      if(!hard && (farm || tower) && state.cells.filter(cell=>cell===-1).length<=3){
+      if(!hard && (farm || tower) && state.cells.filter(cell=>cell===-1).length<=5){
         const outcomes=options.map(i=>Math.sign(-finalMargin(play(state,i))));
         const bestOutcome=Math.max(...outcomes);
         options=options.filter((_,index)=>outcomes[index]===bestOutcome);
