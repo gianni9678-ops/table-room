@@ -335,6 +335,7 @@
       s.recent=Array.isArray(s.recent)?s.recent.filter(entry=>typeof entry==="string").slice(0,5):[];
       const status=panel.querySelector("p");
       status.tabIndex=-1;
+      let preferredAction=-1;
       function paint(returnFocus=false,lastMove=restoredMove||s.note){
         history.replaceChildren(...s.recent.map(text=>{
           const item=document.createElement("li");
@@ -385,6 +386,8 @@
         const moves=game.actions(s,t,bot&&api.hard);
         function play(i){
           if(!api.active()||!panel.isConnected||s.over||moves[i].disabled)return;
+          // Keep a stable side or vault across the bot turn, never a changing card slot.
+          if(!bot&&api.bot&&(game.id==="tidal-take"||game.id==="sky-vault"))preferredAction=i;
           const player=s.turn;
           const description=game.describe?.(s,i,t);
           game.play(s,i,t);
@@ -406,7 +409,8 @@
         if(returnFocus){
           // Keep keyboard navigation inside the game unless the player moved away.
           const bankWin=game.id==="ember-run"&&moves[1]?.wins;
-          const target=bot ? status : bankWin ? picks.children[1] : picks.querySelector("button:enabled");
+          const previous=moves[preferredAction]&&!moves[preferredAction].disabled?picks.children[preferredAction]:null;
+          const target=bot ? status : bankWin ? picks.children[1] : previous??picks.querySelector("button:enabled");
           target?.focus();
         }
         if(!bot){
