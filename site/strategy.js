@@ -238,6 +238,10 @@
     root.innerHTML='<style>'+css+'</style><div class="tactic-wrap"><div class="tactic-tally"><span></span><span></span></div><p role="status" aria-atomic="true"></p><div class="tactic-grid"></div></div>';
     const grid=root.querySelector(".tactic-grid");
     grid.classList.add(game.id);
+    grid.setAttribute("role","group");
+    grid.setAttribute("aria-label",fr?
+      "Plateau. Flèches pour se déplacer. Page précédente et Page suivante pour parcourir les coups possibles.":
+      "Board. Use arrows to move or Page Up and Page Down to cycle through legal moves.");
     grid.style.gridTemplateColumns="repeat("+model.n+",minmax(0,1fr))";
     const assist=document.createElement("button");
     assist.style.maxWidth="100%";
@@ -311,6 +315,13 @@
       }
       if(!api.active()||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
       if(hintKey(event,grid.children[i]))return;
+      if(event.key==="PageUp"||event.key==="PageDown"){
+        event.preventDefault();
+        const step=event.key==="PageDown"?1:-1;
+        const index=(available.indexOf(i)+step+available.length)%available.length;
+        grid.children[available[index]].focus();
+        return;
+      }
       if(event.key==="Home"||event.key==="End"){
         event.preventDefault();
         const index=event.key==="Home"?0:available.length-1;
@@ -383,6 +394,7 @@
       }
       suggested=undefined;
       grid.replaceChildren();
+      let tabStop;
       state.cells.forEach((owner,i)=>{
         const button=document.createElement("button");
         button.type="button";
@@ -404,7 +416,15 @@
         button.setAttribute("aria-label",position+" · "+(i===only?(fr?"Seul coup possible · ":"Only legal move · "):"")+detail+(state.last===i?(fr?" · Dernier coup":" · Last move"):"")+(linked?(fr?" · Chemin gagnant":" · Winning path"):""));
         button.disabled=winner!==null || auto || !available.includes(i);
         if(!button.disabled){
-          button.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown Home End H Escape");
+          // One Tab stop per board, including after hints and bot replies.
+          tabStop??=button;
+          button.tabIndex=button===tabStop?0:-1;
+          button.onfocus=()=>{
+            tabStop.tabIndex=-1;
+            tabStop=button;
+            button.tabIndex=0;
+          };
+          button.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown Home End PageUp PageDown H Escape");
           button.onkeydown=event=>navigate(event,i,available);
         }
         button.onclick=event=>take(i,event?.detail===0?i:undefined);
