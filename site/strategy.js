@@ -181,6 +181,12 @@
           if(!moves(next).some(j=>result(play(next,j))===next.side))safe.push(i);
         }
         if(safe.length)options=safe;
+        // Keep every forced crossing available late in casual Riverlink games.
+        if(bridge && options.length>1 && shortEnding(state)){
+          const cache=new Map();
+          const winning=options.filter(i=>outcome(play(state,i),1,cache)<0);
+          if(winning.length)options=winning;
+        }
         // Two winning crossings guarantee a finish even after one is blocked.
         if(bridge && options.length>1 && distance(state,state.side)===2){
           const forks=options.filter(i=>fork(play(state,i),state.side));
