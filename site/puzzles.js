@@ -457,7 +457,15 @@
           const tile=button(label,action,current?"tip":used?"on":valid.includes(i)?"mark":"");
           tiles.push(tile);
           const detail=current?t(", current",", actuelle"):used?t(", visited",", visitée"):action?t(", available",", disponible"):"";
-          tile.setAttribute("aria-label",t("Square ","Case ")+(i+1)+(posts.includes(i)?t(" post "," poste ")+label:"")+detail);
+          const position=t("Row ","Ligne ")+(Math.floor(i/n)+1)+t(", column ",", colonne ")+(i%n+1);
+          let labelText=position+(posts.includes(i)?t(", post ",", poste ")+label:"")+detail;
+          if(current && action){
+            labelText+=t(". Activate to undo.",". Activer pour annuler.");
+            const directions=valid.map(j=>j===i-1?t("left","gauche"):j===i+1?t("right","droite"):
+              j<i?t("up","haut"):t("down","bas"));
+            if(directions.length)labelText+=t(" Available moves · "," Coups possibles · ")+directions.join(", ");
+          }
+          tile.setAttribute("aria-label",labelText);
         }
         const back=button(t("Undo","Annuler"),s.path.length>1?undo:null,"",true);
         const post=button(t("Back to last post","Dernier poste"),s.path.length>1?e=>{
