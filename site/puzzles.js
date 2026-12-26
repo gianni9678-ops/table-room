@@ -411,8 +411,8 @@
     });
 
   game("ridge-post","Ridge Post","Postes des crêtes",
-    "Start at 1. Visit every square once, moving up, down, left or right. Reach numbered posts in order and finish on the last post. Tap the current square to backtrack. On a keyboard, use the arrows to move and Backspace to undo.",
-    "Pars de 1. Passe une fois par case, sans diagonale. Suis les postes dans l’ordre et termine au dernier. Touche la case actuelle pour reculer. Au clavier, utilise les flèches pour avancer et Retour arrière pour annuler.",
+    "Start at 1. Visit every square once, moving up, down, left or right. Reach numbered posts in order and finish on the last post. Tap the current square to backtrack. On a keyboard, use the arrows to move and Backspace to undo. Page Up and Page Down preview moves without playing them.",
+    "Pars de 1. Passe une fois par case, sans diagonale. Suis les postes dans l’ordre et termine au dernier. Touche la case actuelle pour reculer. Au clavier, utilise les flèches pour avancer et Retour arrière pour annuler. Page précédente et Page suivante permettent d’examiner les coups sans jouer.",
     ({t,show,button,finish,initial,save,hard})=>{
       const n=hard?6:5,total=n*n;
       const adjacent=(a,b)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n))===1;
@@ -496,15 +496,28 @@
           draw(e);
         }:null,"",true);
         const steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-n,ArrowDown:n};
-        for(const control of [...tiles,back,post,reset])control.onkeydown=e=>{
+        for(const control of [...tiles,back,post,reset]){
+          if(!control.disabled)control.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown Backspace PageUp PageDown");
+          control.onkeydown=navigate;
+        }
+        function navigate(e){
           if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+          if(e.key==="PageDown" || e.key==="PageUp"){
+            e.preventDefault();
+            const index=valid.indexOf(tiles.indexOf(e.currentTarget));
+            const forward=e.key==="PageDown";
+            const start=index<0?(forward?-1:0):index;
+            const next=valid.length?valid[(start+(forward?1:-1)+valid.length)%valid.length]:last;
+            tiles[next].focus();
+            return;
+          }
           if(e.key!=="Backspace"&&!Object.hasOwn(steps,e.key))return;
           e.preventDefault();
           if(e.repeat)return;
           const dest=last+steps[e.key];
           if(e.key==="Backspace")back.click();
           else if(valid.includes(dest))tiles[dest].click();
-        };
+        }
         if(event?.detail===0&&s.path.length<total)tiles[s.path.length===1?valid[0]:last].focus();
         if(s.path.length===total)finish(true,t("All posts connected!","Tous les postes reliés !"));
       }
