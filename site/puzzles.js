@@ -137,10 +137,18 @@
               if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!Object.hasOwn(arrows,e.key))return;
               e.preventDefault();
               const step=arrows[e.key];
-              for(let j=i+step;tiles[j];j+=step){
-                if(Math.abs(step)===1&&Math.floor(j/columns)!==Math.floor(i/columns))break;
-                if(!tiles[j].disabled){tiles[j].focus();break;}
-              }
+              // Prefer a straight move, then the nearest occupied row or column of hidden tiles.
+              let best=Infinity,target;
+              tiles.forEach((candidate,j)=>{
+                if(candidate.disabled)return;
+                const x=j%columns-i%columns,y=Math.floor(j/columns)-Math.floor(i/columns);
+                const horizontal=Math.abs(step)===1;
+                const forward=(horizontal?x:y)*Math.sign(step);
+                if(forward<=0)return;
+                const score=Math.abs(horizontal?y:x)*columns+forward;
+                if(score<best){best=score;target=candidate;}
+              });
+              target?.focus();
             };
           }
           const description=found?symbols[v]+t(", matched",", paire trouvée"):open?symbols[v]:t("hidden","cachée");
