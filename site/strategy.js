@@ -235,7 +235,7 @@
       }
       return pick;
     }
-    return {initial,moves,touchesLand,pointsAt,play,result,choose,n,farm,tower,bridge,row,col,distance};
+    return {initial,moves,touchesLand,pointsAt,play,result,choose,fork,n,farm,tower,bridge,row,col,distance};
   }
   function start(api,game){
     const model=engine(game);
@@ -299,6 +299,10 @@
             outcomeText=model.distance(next,next.side)>1
               ?(fr?" · Bloque la victoire immédiate de l’adversaire":" · Blocks an immediate win")
               :(fr?" · L’adversaire peut encore gagner au prochain coup":" · Opponent can still win next turn");
+          }else if(model.fork(next,state.side)){
+            outcomeText=fr?" · Deux cases gagnantes, victoire garantie au prochain tour":" · Two open crossings guarantee a win next turn";
+          }else if(model.distance(next,state.side)===1){
+            outcomeText=fr?" · Menace de gagner au prochain tour":" · Threatens a win next turn";
           }
         }
         if(game.id==="frostwalk"){
