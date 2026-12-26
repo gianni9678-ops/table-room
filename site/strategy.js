@@ -286,6 +286,11 @@
         const tile=grid.children[suggested];
         const summary=model.tower||model.farm?tile.getAttribute("aria-label"):positionLabel(suggested);
         let outcomeText="";
+        if(model.farm || model.tower){
+          const total=state.scores[state.side]+model.pointsAt(state,suggested,state.side);
+          outcomeText=(fr?" · Total après ce coup · ":" · Total after this move · ")+total+
+            ((fr?total<=1:total===1)?" point":" points");
+        }
         if(model.bridge){
           const next=model.play(state,suggested);
           if(model.result(next)===state.side){
