@@ -322,6 +322,17 @@
           shift(k,false,replay);
         }
         if(replay.some((v,i)=>v!==s.tiles[i]))undoBoundary=s.history.length;
+        // Trust only moves that reproduce the saved board from the recovery point.
+        const cp=s.undoCheckpoint;
+        if(undoBoundary && Number.isInteger(cp?.index) && cp.index>0 &&
+           cp.index<s.history.length && validBoard(cp.tiles)){
+          const moves=s.history.slice(cp.index);
+          if(moves.every(validShift)){
+            const board=cp.tiles.slice();
+            for(const k of moves)shift(k,false,board);
+            if(board.every((v,i)=>v===s.tiles[i]))undoBoundary=cp.index;
+          }
+        }
       }
       const solved=()=>s.tiles.every((v,i)=>v===Math.floor(i/n));
       if(!initial){
@@ -337,7 +348,11 @@
         const controls=[],tiles=[];
         function arrow(k,label,description){
           const enabled=changes(k);
-          const key=button(label,enabled?e=>{shift(k);s.history.push(k);draw(e,k);}:null,enabled?"on":"mark");
+          const key=button(label,enabled?e=>{
+            if(undoBoundary && s.history.length===undoBoundary)
+              s.undoCheckpoint={index:undoBoundary,tiles:s.tiles.slice()};
+            shift(k);s.history.push(k);draw(e,k);
+          }:null,enabled?"on":"mark");
           key.setAttribute("aria-label",description+", "+line(k).map(i=>names[s.tiles[i]]).join(", "));
           controls[k]=key;
         }
@@ -361,6 +376,7 @@
             return;
           }
           const undone=s.history.pop();
+          if(s.history.length===undoBoundary)delete s.undoCheckpoint;
           shift(undone,true);
           // If Undo or the selected arrow becomes disabled, return to the shift just reversed.
           const keepFocus=undoFocus===2*n?s.history.length>undoBoundary:changes(undoFocus);
@@ -428,6 +444,7 @@
             if(!checkpoint)s.original=s.tiles.slice();
           }
           undoBoundary=0;
+          delete s.undoCheckpoint;
           if(!checkpoint)delete s.historyRecovered;
           s.history=[];
           draw(e);
