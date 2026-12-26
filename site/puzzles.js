@@ -384,8 +384,16 @@
           if(!e.repeat)highlight.click();
           return true;
         }
-        highlight.setAttribute("aria-keyshortcuts","H Escape");
-        highlight.onkeydown=e=>{hintKey(e);};
+        const undo=controls[2*n];
+        for(const control of [highlight,undo]){
+          control.setAttribute("aria-keyshortcuts","H Escape Backspace");
+          control.onkeydown=e=>{
+            if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+            if(hintKey(e)||e.key!=="Backspace")return;
+            e.preventDefault();
+            if(!e.repeat&&!undo.disabled)undo.click();
+          };
+        }
         const intact=validBoard(s.original);
         const checkpoint=s.historyRecovered&&!intact;
         const canReset=s.history.length||(s.historyRecovered&&intact);
