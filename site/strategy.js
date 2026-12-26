@@ -137,11 +137,11 @@
       const key=cache&&state.cells.join("");
       if(cache?.has(key))return cache.get(key);
       const winner=result(state);
-      if(winner!==null)return winner===-1?0:winner===state.side?10-depth:depth-10;
+      if(winner!==null)return winner===-1?0:winner===state.side?12-depth:depth-12;
       let best=-Infinity;
       for(const i of moves(state)){
         best=Math.max(best,-outcome(play(state,i),depth+1,cache));
-        if(best===9-depth)break;
+        if(best===11-depth)break;
       }
       cache?.set(key,best);
       return best;
@@ -165,7 +165,7 @@
         for(const i of moves({...state,side}))reachable.add(i);
       }
       for(const i of reachable){
-        if(reachable.size>8)return false;
+        if(reachable.size>10)return false;
         for(const j of neighbors[i])if(state.cells[j]===-1)reachable.add(j);
       }
       return true;
@@ -200,7 +200,7 @@
           });
           if(defenses.length)options=defenses;
         }
-        // With eight reachable tiles left, avoid forced traps but vary winning routes.
+        // With ten reachable tiles left, avoid forced traps but vary winning routes.
         if(frost && options.length>1 && shortEnding(state)){
           const winning=options.filter(i=>outcome(play(state,i),1)<0);
           if(winning.length)options=winning;
