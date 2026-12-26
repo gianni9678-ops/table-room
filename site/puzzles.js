@@ -158,8 +158,8 @@
     });
 
   game("vault-echo","Vault Echo","Écho du coffre",
-    "Find the secret sequence of different symbols. Each guess reports how many are in the right spot and how many belong elsewhere. Focus a puzzle button, then type a symbol’s number to select it. Backspace undoes the last pick.",
-    "Trouve la suite secrète de symboles différents. Chaque essai indique combien sont à la bonne place et combien sont mal placés. Quand un bouton du jeu est sélectionné, tape le numéro du symbole ou utilise Retour arrière pour annuler.",
+    "Find the secret sequence of different symbols. Each guess reports how many are in the right spot and how many belong elsewhere. Focus a puzzle button, then type a symbol’s number to select it. Backspace undoes the last pick. On a puzzle button, Delete clears the current guess.",
+    "Trouve la suite secrète de symboles différents. Chaque essai indique combien sont à la bonne place et combien sont mal placés. Quand un bouton du jeu est sélectionné, tape le numéro du symbole ou utilise Retour arrière pour annuler. Sur un bouton du jeu, Suppr efface l’essai en cours.",
     ({t,show,button,finish,initial,save,hard,history})=>{
       const pool=signs.slice(0,hard?7:6),length=hard?5:4;
       const s=initial??{secret:mix(pool.slice()).slice(0,length),guess:[],past:[]};
@@ -201,7 +201,14 @@
         const undo=button(t("Undo","Annuler"),s.guess.length?e=>{s.guess.pop();draw(e);}:null,"",true);
         const submit=button(t("Check","Vérifier"),s.guess.length===length&&!duplicate?check:null,"on",true);
         const clear=button(t("Clear guess","Effacer"),s.guess.length?e=>{s.guess=[];draw(e);}:null,"",true);
+        clear.setAttribute("aria-keyshortcuts","Delete");
+        undo.setAttribute("aria-keyshortcuts","Backspace");
         const guessShortcut=e=>{
+          if(e.key==="Delete" && !e.defaultPrevented && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.isComposing){
+            e.preventDefault();
+            if(!e.repeat && !clear.disabled)clear.click();
+            return;
+          }
           // Some layouts use Shift to type the printed digits.
           if(e.altKey||e.metaKey||e.ctrlKey||(e.shiftKey&&e.key==="Backspace"))return;
           const target=e.key==="Backspace"?undo:/^[1-7]$/.test(e.key)?choices[Number(e.key)-1]:null;
