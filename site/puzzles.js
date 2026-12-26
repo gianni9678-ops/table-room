@@ -443,9 +443,26 @@
         // Only the next step and the final post can be endpoints of the unvisited path.
         const ends=open.filter(i=>i!==posts.at(-1)&&open.filter(j=>adjacent(i,j)).length===1);
         const trapped=ends.length>1||ends.some(i=>!valid.includes(i));
+        // Each consecutive pair must connect without crossing any other post.
+        function blockedPost(){
+          let from=last;
+          for(const target of posts.filter(i=>!s.path.includes(i))){
+            const reachable=new Set([from]);
+            for(const square of reachable){
+              for(const i of open){
+                if(adjacent(square,i) && (i===target || !posts.includes(i)))reachable.add(i);
+              }
+              if(reachable.has(target))break;
+            }
+            if(!reachable.has(target))return true;
+            from=target;
+          }
+          return false;
+        }
         const message=!valid.length?t("Retrace your steps","Reviens en arrière"):
           remaining.size?t("Path split. Undo a move.","Zones séparées. Annule un coup."):
           trapped?t("Dead end ahead. Undo a move.","Impasse en vue. Annule un coup."):
+          blockedPost()?t("Post blocked. Undo a move.","Poste bloqué. Annule un coup."):
           t("Next post ","Prochain poste ")+(posts.indexOf(next)+1);
         show(n,s.path.length+"/"+total+" · "+message);
         const tiles=[];
