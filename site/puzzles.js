@@ -292,10 +292,10 @@
       const validShift=k=>Number.isInteger(k)&&k>=0&&k<2*n;
       const line=k=>range(n).map(j=>k<n?k*n+j:j*n+k-n);
       const changes=k=>new Set(line(k).map(i=>s.tiles[i])).size>1;
-      function shift(k,reverse=false){
+      function shift(k,reverse=false,board=s.tiles){
         const indices=line(k);
-        const values=indices.map(i=>s.tiles[i]);
-        indices.forEach((i,j)=>s.tiles[i]=values[(j+(reverse?1:n-1))%n]);
+        const values=indices.map(i=>board[i]);
+        indices.forEach((i,j)=>board[i]=values[(j+(reverse?1:n-1))%n]);
       }
       const validBoard=board=>Array.isArray(board)&&board.length===n*n&&
         range(n).every(symbol=>board.filter(v=>v===symbol).length===n);
@@ -312,6 +312,16 @@
       // A different board with no recorded moves cannot be a fresh start.
       if(initial && !s.history.length && validBoard(s.original) && s.tiles.some((v,i)=>v!==s.original[i])){
         s.historyRecovered=true;
+      }
+      // Keep inconsistent records intact, but only undo shifts made after resuming.
+      let undoBoundary=0;
+      if(initial && !s.historyRecovered && s.history.length && validBoard(s.original)){
+        const replay=s.original.slice();
+        for(const k of s.history){
+          if(!validShift(k)){undoBoundary=s.history.length;break;}
+          shift(k,false,replay);
+        }
+        if(replay.some((v,i)=>v!==s.tiles[i]))undoBoundary=s.history.length;
       }
       const solved=()=>s.tiles.every((v,i)=>v===Math.floor(i/n));
       if(!initial){
@@ -343,7 +353,9 @@
           }
         }
         let undoFocus=2*n;
-        controls[2*n]=button(t("Undo","Annuler"),s.history.length?e=>{
+        const canUndo=s.history.length>undoBoundary;
+        const undoLabel=undoBoundary&&!canUndo?t("Undo unavailable · incomplete history","Annulation indisponible · historique incomplet"):t("Undo","Annuler");
+        controls[2*n]=button(undoLabel,canUndo?e=>{
           if(!validShift(s.history.at(-1))){
             history.textContent=t("Cannot undo this saved move. Your board is unchanged.","Impossible d’annuler ce coup enregistré. Ta grille reste intacte.");
             return;
@@ -351,7 +363,7 @@
           const undone=s.history.pop();
           shift(undone,true);
           // If Undo or the selected arrow becomes disabled, return to the shift just reversed.
-          const keepFocus=undoFocus===2*n?s.history.length:changes(undoFocus);
+          const keepFocus=undoFocus===2*n?s.history.length>undoBoundary:changes(undoFocus);
           draw(e,keepFocus?undoFocus:undone);
         }:null,"",true);
         let highlighted=false;
@@ -415,6 +427,7 @@
             for(let i=s.history.length-1;i>=0;i--)shift(s.history[i],true);
             if(!checkpoint)s.original=s.tiles.slice();
           }
+          undoBoundary=0;
           if(!checkpoint)delete s.historyRecovered;
           s.history=[];
           draw(e);
