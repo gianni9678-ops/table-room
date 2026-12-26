@@ -31,7 +31,7 @@ jobs:
           python - <<'PY'
           import functools
           import http.server
-                    import pathlib
+          import pathlib
           import threading
           from playwright.sync_api import sync_playwright, expect
 
