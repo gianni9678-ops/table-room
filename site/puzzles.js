@@ -309,6 +309,10 @@
         s.tiles=s.original.slice();
         for(const k of s.history)shift(k);
       }
+      // A different board with no recorded moves cannot be a fresh start.
+      if(initial && !s.history.length && validBoard(s.original) && s.tiles.some((v,i)=>v!==s.original[i])){
+        s.historyRecovered=true;
+      }
       const solved=()=>s.tiles.every((v,i)=>v===Math.floor(i/n));
       if(!initial){
         for(let i=0;i<(hard?12:6);i++)shift(pick(range(n*2).filter(changes)));
