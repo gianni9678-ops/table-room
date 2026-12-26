@@ -370,34 +370,36 @@
         const detail=model.bridge?(i?" ↔":" ↕"):model.tower||model.farm?" · "+state.scores[i]:"";
         el.textContent=tokens[i]+" "+names[i]+detail;
       });
+      let message;
       if(winner===null){
-        status.textContent=(fr?"Au tour de ":"Turn · ")+names[state.side]+" · "+available.length+(available.length===1?(fr?" coup possible":" legal move"):(fr?" coups possibles":" legal moves"));
-        if(only!==null)status.textContent+=" · "+positionLabel(only);
+        message=(fr?"Au tour de ":"Turn · ")+names[state.side]+" · "+available.length+(available.length===1?(fr?" coup possible":" legal move"):(fr?" coups possibles":" legal moves"));
+        if(only!==null)message+=" · "+positionLabel(only);
         if(model.farm&&!auto&&!available.some(i=>model.touchesLand(state,i))){
-          status.textContent+=fr?" · Aucune parcelle voisine libre. Choisissez toute autre case libre.":" · No open plots next to yours. Choose any free plot.";
+          message+=fr?" · Aucune parcelle voisine libre. Choisissez toute autre case libre.":" · No open plots next to yours. Choose any free plot.";
         }
         if(model.tower&&!auto&&available.some(i=>model.row(i)===0)){
-          status.textContent+=fr?" · Rangée du haut, bonus de 2 points inclus":" · Top row includes a 2-point bonus";
+          message+=fr?" · Rangée du haut, bonus de 2 points inclus":" · Top row includes a 2-point bonus";
         }
-        if(model.bridge)status.textContent+=" · "+direction(state.side);
+        if(model.bridge)message+=" · "+direction(state.side);
       }else if(path){
-        status.textContent=names[winner]+(fr?" gagne ! Chemin ":" wins! Path ")+direction(winner);
+        message=names[winner]+(fr?" gagne ! Chemin ":" wins! Path ")+direction(winner);
       }else if(model.tower||model.farm){
         const [a,b]=state.scores,margin=Math.abs(a-b);
         const score=Math.max(a,b)+"–"+Math.min(a,b);
         const unit=margin===1?" point":" points";
-        status.textContent=winner<0?(fr?"Égalité · ":"Draw · ")+score:
+        message=winner<0?(fr?"Égalité · ":"Draw · ")+score:
           names[winner]+(fr?" gagne par ":" wins by ")+margin+unit+" · "+score;
       }else{
-        status.textContent=winner<0?(fr?"Égalité":"Draw"):names[winner]+(fr?" gagne !":" wins!");
+        message=winner<0?(fr?"Égalité":"Draw"):names[winner]+(fr?" gagne !":" wins!");
       }
-      if((!api.bot || state.side===0) && state.last>=0){
-        status.textContent+=" · "+names[1-state.side]+(fr?" a joué · ":" played · ")+positionLabel(state.last);
+      if((winner!==null || !auto) && state.last>=0){
+        message+=" · "+names[1-state.side]+(fr?" a joué · ":" played · ")+positionLabel(state.last);
         if(model.farm||model.tower){
           const points=model.pointsAt(state,state.last,1-state.side);
-          status.textContent+=" · +"+points+((fr?points<=1:points===1)?" point":" points");
+          message+=" · +"+points+((fr?points<=1:points===1)?" point":" points");
         }
       }
+      status.textContent=message;
       suggested=undefined;
       grid.replaceChildren();
       let tabStop;
