@@ -279,8 +279,8 @@
     });
 
   game("tidal-loom","Tidal Loom","Tissage des marées",
-    "Make each row match the symbol on its left. Use the arrows to shift a row right or a column down. The last tile wraps around. Use arrow keys to select a shift, Enter to apply it and Backspace to undo.",
-    "Aligne chaque rangée avec son symbole de gauche. Les flèches décalent une rangée vers la droite ou une colonne vers le bas. La dernière case revient au début. Au clavier, utilise les flèches pour choisir un décalage, Entrée pour l’appliquer et Retour arrière pour annuler.",
+    "Make each row match the symbol on its left. Use the arrows to shift a row right or a column down. The last tile wraps around. Use arrow keys to select a shift, Enter to apply it and Backspace to undo. Home and End jump to the first and last available arrows.",
+    "Aligne chaque rangée avec son symbole de gauche. Les flèches décalent une rangée vers la droite ou une colonne vers le bas. La dernière case revient au début. Au clavier, utilise les flèches pour choisir un décalage, Entrée pour l’appliquer et Retour arrière pour annuler. Début et Fin vont à la première et à la dernière flèche disponible.",
     ({t,show,button,finish,initial,save,hard,history})=>{
       history.setAttribute("role","status");
       const n=hard?4:3;
@@ -452,8 +452,14 @@
         // Follow the L-shaped edge from the bottom row up to the rightmost column.
         const edge=controls.slice(0,n).reverse().concat(controls.slice(n,2*n)).filter(c=>!c.disabled);
         edge.forEach((control,index)=>{
+          control.setAttribute("aria-keyshortcuts","ArrowUp ArrowRight ArrowDown ArrowLeft Home End H Escape Backspace");
           control.onkeydown=e=>{
-            if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||control.disabled)return;
+            if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||control.disabled)return;
+            if(e.key==="Home"||e.key==="End"){
+              e.preventDefault();
+              edge[e.key==="Home"?0:edge.length-1].focus();
+              return;
+            }
             if(hintKey(e))return;
             if(e.key==="Backspace"){
               e.preventDefault();
