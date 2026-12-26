@@ -225,6 +225,8 @@
           else {
             const replies=moves(next).map(j=>{
               const reply=play(next,j);
+              // Reward a forced trap only if every reply leaves a winning move.
+              if(frost && moves(reply).some(k=>result(play(reply,k))===state.side))return 5000;
               return bridge&&fork(reply,next.side)?-5000:rate(reply,state.side);
             });
             score=.1*score+Math.min(...replies);
