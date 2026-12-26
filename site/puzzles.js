@@ -126,7 +126,10 @@
         save(s);
         const tiles=[];
         if(s.open.length)message=s.open.map(i=>symbols[s.deck[i]]).join(" + ")+(s.open.length===2?t(" — no match"," — paire différente"):"");
-        show(columns,t("Pairs ","Paires ")+s.found.length/2+"/"+n+" · "+t("Turns left ","Tours restants ")+s.left+(message?" · "+message:""));
+        const won=s.found.length===2*n;
+        const score=t("Pairs ","Paires ")+s.found.length/2+"/"+n;
+        const detail=message?" · "+message:"";
+        show(columns,score+" · "+t("Turns left ","Tours restants ")+s.left+detail);
         s.deck.forEach((v,i)=>{
           const found=s.found.includes(i),open=s.open.includes(i);
           const tile=button(found||open?signs[v]:"?",found||open?null:event=>reveal(i,event),found?"on":open?"tip":"");
@@ -156,8 +159,10 @@
           tile.setAttribute("aria-label",position+", "+description);
         });
         if(s.open.length===2)button(t("Hide pair","Masquer la paire"),event=>{const last=s.open[1];s.open=[];draw(event?.detail===0?last:-1);},"",true);
-        if(s.found.length===2*n)finish(true,t("All pairs found!","Toutes les paires trouvées !"));
-        else if(!s.left)finish(false,t("Out of turns.","Plus de tours."));
+        if(won || !s.left){
+          const result=won?t("All pairs found!","Toutes les paires trouvées !"):t("Out of turns.","Plus de tours.");
+          finish(won,result+" · "+score+detail);
+        }
         else if(after>=0){
           const ordered=tiles.slice(after+1).concat(tiles.slice(0,after+1));
           ordered.find(tile=>!tile.disabled)?.focus();
