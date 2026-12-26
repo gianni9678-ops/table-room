@@ -306,10 +306,14 @@
           }
         }
         if(game.id==="frostwalk"){
-          const replies=model.moves(model.play(state,suggested)).length;
+          const next=model.play(state,suggested), options=model.moves(next);
+          const replies=options.length;
           if(!replies)outcomeText=fr?" · Coup gagnant, adversaire bloqué":" · Winning move, opponent trapped";
           else outcomeText=(fr?" · Adversaire · ":" · Opponent · ")+replies+
             (replies===1?(fr?" coup possible":" legal move"):(fr?" coups possibles":" legal moves"));
+          if(options.some(i=>model.result(model.play(next,i))===next.side)){
+            outcomeText+=fr?" · L’adversaire peut te bloquer au prochain coup":" · Opponent can trap you next move";
+          }
         }
         originalLabel=tile.getAttribute("aria-label");
         assist.textContent=(fr?"Masquer l’indice":"Hide hint")+" · "+summary+outcomeText;
