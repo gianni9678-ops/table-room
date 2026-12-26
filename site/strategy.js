@@ -157,7 +157,7 @@
       }
       return false;
     }
-    function shortEnding(state,frostLimit=8){
+    function shortEnding(state){
       if(!frost)return state.cells.filter(cell=>cell===-1).length<=(tower?10:farm?9:8);
       // Both players leave broken ice behind, so unreachable tiles stay unreachable.
       const reachable=new Set();
@@ -165,7 +165,7 @@
         for(const i of moves({...state,side}))reachable.add(i);
       }
       for(const i of reachable){
-        if(reachable.size>frostLimit)return false;
+        if(reachable.size>8)return false;
         for(const j of neighbors[i])if(state.cells[j]===-1)reachable.add(j);
       }
       return true;
@@ -200,8 +200,8 @@
           });
           if(defenses.length)options=defenses;
         }
-        // With six reachable tiles left, avoid forced traps but vary winning routes.
-        if(frost && options.length>1 && shortEnding(state,6)){
+        // With eight reachable tiles left, avoid forced traps but vary winning routes.
+        if(frost && options.length>1 && shortEnding(state)){
           const winning=options.filter(i=>outcome(play(state,i),1)<0);
           if(winning.length)options=winning;
         }
