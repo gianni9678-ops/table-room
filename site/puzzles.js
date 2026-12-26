@@ -152,7 +152,8 @@
             };
           }
           const description=found?symbols[v]+t(", matched",", paire trouvée"):open?symbols[v]:t("hidden","cachée");
-          tile.setAttribute("aria-label",t("Tile ","Tuile ")+(i+1)+", "+description);
+          const position=t("Row ","Ligne ")+(Math.floor(i/columns)+1)+t(", column ",", colonne ")+(i%columns+1);
+          tile.setAttribute("aria-label",position+", "+description);
         });
         if(s.open.length===2)button(t("Hide pair","Masquer la paire"),event=>{const last=s.open[1];s.open=[];draw(event?.detail===0?last:-1);},"",true);
         if(s.found.length===2*n)finish(true,t("All pairs found!","Toutes les paires trouvées !"));
