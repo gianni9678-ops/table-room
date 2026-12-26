@@ -98,7 +98,7 @@
         root.querySelectorAll(".solo-pz button").forEach(b=>b.disabled=true);
         api.finish(win?0:1);
       }
-      play({t,show,button,finish,history,save:api.save,initial:api.saved,hard:api.hard});
+      play({t,show,button,finish,history,status:find("status"),save:api.save,initial:api.saved,hard:api.hard});
     }});
   }
   game("twin-orbit","Twin Orbit","Orbites jumelles",
@@ -160,7 +160,7 @@
   game("vault-echo","Vault Echo","Écho du coffre",
     "Find the secret sequence of different symbols. Each guess reports how many are in the right spot and how many belong elsewhere. Focus a puzzle button, then type a symbol’s number to select it. Backspace undoes the last pick. On a puzzle button, Delete clears the current guess.",
     "Trouve la suite secrète de symboles différents. Chaque essai indique combien sont à la bonne place et combien sont mal placés. Quand un bouton du jeu est sélectionné, tape le numéro du symbole ou utilise Retour arrière pour annuler. Sur un bouton du jeu, Suppr efface l’essai en cours.",
-    ({t,show,button,finish,initial,save,hard,history})=>{
+    ({t,show,button,finish,initial,save,hard,history,status})=>{
       const pool=signs.slice(0,hard?7:6),length=hard?5:4;
       const s=initial??{secret:mix(pool.slice()).slice(0,length),guess:[],past:[]};
       const labels=t(["diamond","circle","triangle","star","sun","club","heart"],["losange","cercle","triangle","étoile","soleil","trèfle","cœur"]);
@@ -204,7 +204,8 @@
         clear.setAttribute("aria-keyshortcuts","Delete");
         undo.setAttribute("aria-keyshortcuts","Backspace");
         const guessShortcut=e=>{
-          if(e.key==="Delete" && !e.defaultPrevented && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.isComposing){
+          if(e.isComposing||e.defaultPrevented)return;
+          if(e.key==="Delete" && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey){
             e.preventDefault();
             if(!e.repeat && !clear.disabled)clear.click();
             return;
@@ -214,7 +215,12 @@
           const target=e.key==="Backspace"?undo:/^[1-7]$/.test(e.key)?choices[Number(e.key)-1]:null;
           if(!target)return;
           e.preventDefault();
-          if(!e.repeat&&!target.disabled)target.click();
+          if(e.repeat)return;
+          if(!target.disabled)target.click();
+          else if(target!==undo && s.guess.length<length){
+            const symbol=labels[Number(e.key)-1];
+            status.textContent=slots+" · "+symbol+t(" already selected. Choose another."," · Symbole déjà sélectionné. Choisis-en un autre.")+" · "+count;
+          }
         };
         for(const key of [...choices,undo,submit,clear])key.onkeydown=guessShortcut;
         if(event?.detail===0&&s.past.length<10&&s.past[0]?.exact!==length){
