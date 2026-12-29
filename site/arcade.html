@@ -35,8 +35,8 @@ button:focus-visible,a:focus-visible{outline:4px solid #d28b00;outline-offset:1p
 <p id="rules"></p>
 <p id="status" role="status"></p>
 <p id="saveWarning" role="alert" hidden></p>
-<div id="board"></div>
 <div class="row" id="mineTools"><button id="flag" type="button"></button></div>
+<div id="board"></div>
 <div class="row" id="mergeTools">
 <button type="button" data-dir="left">←</button><button type="button" data-dir="up">↑</button>
 <button type="button" data-dir="down">↓</button><button type="button" data-dir="right">→</button>
@@ -121,7 +121,7 @@ const params=new URLSearchParams(location.search);
 const rawRead=k=>{try{return localStorage.getItem(k)}catch{return null}};
 let french=(params.get("lang")||(()=>{try{return JSON.parse(rawRead("tr-lang"))}catch{return "en"}})())==="fr";
 let game=params.get("game")==="merge"?"merge":"mines",flagging=false,focus=0;
-const original={},damaged={};
+const original={},damaged={},unsaved={};
 const t=(en,fr)=>french?fr:en;
 function load(id,valid,fresh){
  const raw=rawRead("tr-arcade-"+id);
@@ -151,8 +151,14 @@ function permission(){
 }
 function save(){
  const raw=JSON.stringify(game==="mines"?mines:merge);
- try{localStorage.setItem("tr-arcade-"+game,raw);original[game]=raw;$("saveWarning").hidden=true}
- catch(e){$("saveWarning").hidden=false;$("saveWarning").textContent=t("Could not save. Keep this tab open.","Sauvegarde impossible. Gardez cet onglet ouvert.")}
+ try{localStorage.setItem("tr-arcade-"+game,raw);original[game]=raw;unsaved[game]=false}
+ catch(e){unsaved[game]=true}
+ showSaveWarning();
+}
+function showSaveWarning(){
+ const pending=[unsaved.mines&&t("Mine Finder","Chasse aux mines"),unsaved.merge&&t("Merge Tiles","Fusion de tuiles")].filter(Boolean);
+ $("saveWarning").hidden=!pending.length;
+ $("saveWarning").textContent=pending.length?pending.join(" / ")+" · "+t("Could not save. Keep this tab open.","Sauvegarde impossible. Gardez cet onglet ouvert."):"";
 }
 function syncUrl(){
  const url=new URL(location.href);
@@ -166,6 +172,7 @@ function paint(){
  $("home").textContent=t("All games","Tous les jeux");
  $("home").href="index.html";
  syncUrl();
+ showSaveWarning();
  $("lang").textContent=french?"English":"Français";
  $("title").textContent=isMines?t("Mine Finder","Chasse aux mines"):t("Merge Tiles","Fusion de tuiles");
  $("tabMines").textContent=t("Mine Finder","Chasse aux mines");
@@ -186,20 +193,24 @@ function paint(){
    const b=document.createElement("button"),open=mines.open.includes(i),flag=mines.flags.includes(i),boom=mines.over==="lost"&&mines.mines.includes(i);
    const n=around(i).filter(a=>mines.mines.includes(a)).length;
    b.type="button";b.className=open?"open":"";b.tabIndex=i===focus?0:-1;
+   b.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown F");
+   b.onfocus=()=>{board.children[focus].tabIndex=-1;focus=i;b.tabIndex=0};
    b.textContent=boom?"✹":flag?"⚑":open&&n?n:"";
    b.setAttribute("aria-label",t("Row ","Rangée ")+(Math.floor(i/W)+1)+t(", column ",", colonne ")+(i%W+1)+", "+
     (boom?t("mine","mine"):flag?t("flagged","drapeau"):open?n+t(" mines nearby"," mines voisines"):t("closed","fermée")));
    b.onclick=()=>act(i,flagging);
    b.oncontextmenu=e=>{e.preventDefault();act(i,true)};
    b.onkeydown=e=>{
-    if(e.key.toLowerCase()==="f"){act(i,true);return}
+    if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key.toLowerCase()==="f"){e.preventDefault();if(!e.repeat)act(i,true);return}
     const next={ArrowLeft:i%W?i-1:i,ArrowRight:i%W<W-1?i+1:i,ArrowUp:i>=W?i-W:i,ArrowDown:i<N-W?i+W:i}[e.key];
     if(next===undefined)return;
-    e.preventDefault();b.tabIndex=-1;focus=next;board.children[next].tabIndex=0;board.children[next].focus();
+    e.preventDefault();board.children[next].focus();
    };
    board.append(b);
   }
-  $("status").textContent=mines.over==="won"?t("You won!","Gagné !"):mines.over==="lost"?t("Boom. Try again.","Boum. Réessayez."):t("Flags: ","Drapeaux : ")+mines.flags.length+" / "+MINES;
+  const progress=t("Safe squares: ","Cases sûres : ")+mines.open.length+" / "+(N-MINES);
+  $("status").textContent=(mines.over==="won"?t("You won!","Gagné !"):mines.over==="lost"?t("Boom. Try again.","Boum. Réessayez."):t("Flags: ","Drapeaux : ")+mines.flags.length+" / "+MINES+(flagging?t(" · Flag mode"," · Mode drapeau"):""))+" · "+progress;
  }else{
   for(const v of merge.cells){const d=document.createElement("div");d.textContent=v||"";d.className=v?"full":"";board.append(d)}
   $("status").textContent=t("Score: ","Pointage : ")+merge.score+
@@ -207,6 +218,12 @@ function paint(){
  }
 }
 function act(i,flag){
+ const marked=mines.flags.includes(i);
+ if(mines.over||mines.open.includes(i)||(flag?!marked&&mines.flags.length>=MINES:marked)){
+  // No-op clicks must not replace saves, but may retry a previously failed write.
+  if(unsaved[game]&&permission())save();
+  return;
+ }
  if(!permission())return;
  focus=i;
  if(flag)toggleFlag(mines,i);else reveal(mines,i);
@@ -226,6 +243,8 @@ $("new").onclick=()=>{
 };
 document.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>play(b.dataset.dir));
 document.addEventListener("keydown",e=>{
+ if(e.repeat&&(e.key==="Enter"||e.key===" ")&&e.target?.tagName==="BUTTON"){e.preventDefault();return}
+ if(e.isComposing)return;
  if(game==="merge"&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();play(e.key.slice(5).toLowerCase())}
 });
 let start=null;
