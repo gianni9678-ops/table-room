@@ -1,0 +1,20 @@
+.trArc{width:min(100%,420px);margin:1rem auto;text-align:center;overflow-wrap:anywhere}
+.trArc .mat{display:grid;background:#19384a;border-radius:18px;padding:2.5%;gap:3px;margin:14px 0;box-shadow:0 5px #0c2432}
+.trArc .mat>*{display:grid;place-items:center;aspect-ratio:1;width:100%;min-width:0;min-height:0;padding:0;margin:0;border:0;border-radius:16%;background:#64c5b5;color:#173347;box-shadow:inset 0 -3px #0002;font:bold clamp(14px,4vw,21px) system-ui}
+.trArc .mat>div{font-size:clamp(16px,6vw,30px)}
+.trArc .mat .open{background:#fff2d6;box-shadow:none}
+.trArc .mat .v1{color:#1566a5}.trArc .mat .v2{color:#147254}.trArc .mat .v3{color:#b23e29}
+.trArc .mat .coral,.trArc .pad [aria-pressed=true]{background:#ff9877;color:#162c40}
+.trArc .pad button{margin:4px;min-height:46px;min-width:46px;font-size:18px}
+.trArc .dots{gap:0}
+.trArc .dots>*{background:transparent;box-shadow:none;opacity:1;transform:none}
+.trArc .dots .pin:before{content:'';width:38%;aspect-ratio:1;border-radius:50%;background:#fff1cc}
+.trArc .dots button:before{content:'';width:172%;height:19%;background:#607787;border-radius:8px;justify-self:center}
+.trArc .dots .v:before{height:172%;width:19%;align-self:center}
+.trArc .dots [data-p="1"]:before,.trArc .dots .box[data-p="1"]{background:#72e2c7}
+.trArc .dots [data-p="2"]:before,.trArc .dots .box[data-p="2"]{background:#ff9877}
+.trArc .dots button:enabled:hover:before{background:white}
+.trArc button:focus-visible{outline:3px solid #ffc545;outline-offset:1px;z-index:2}
+.trArc .mat>*{min-inline-size:0;min-block-size:0;box-sizing:border-box}
+.trArc .dots button{position:relative;overflow:visible}
+.trArc .dots button:before{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}

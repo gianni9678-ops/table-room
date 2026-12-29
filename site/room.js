@@ -129,7 +129,7 @@ function catalogue(){
    settings.onclick=()=>openGame(g);
    const actions=document.createElement("div");
    actions.className="card-actions";
-   actions.append(play,settings);
+   actions.append(play);if(!g.arcade)actions.append(settings);
    item.append(actions);
   }
   play.setAttribute("aria-label",play.textContent+" · "+titleOf(g));
@@ -152,12 +152,18 @@ function catalogue(){
  }
 }
 function saveKey(g){
+ if(g.arcade)return "tr-arcade-"+g.arcade;
  if(!g.classic)return "tr-save-"+g.id;
  return g.id==="deed"?"deed-district-v1":"tr-round-"+g.id;
 }
+function intactRound(g,p){
+ const pair=a=>Array.isArray(a)&&a.length===2&&a.every(x=>typeof x==="string")
+ return !!p&&typeof p.state==="object"&&p.state!==null&&pair(p.settings?.names)&&pair(p.settings.tokens)&&
+ (!g.valid||g.valid(p.state,p.settings.hard))
+}
 function hasSavedRound(g){
  const saved=read(saveKey(g),null);
- if(!g.classic)return !!saved;
+ if(g.arcade)return g.arcadeValid(saved);if(!g.classic)return intactRound(g,saved);
  return !!saved&&!saved.finished&&saved.phase!=="done";
 }
 function cardFor(g){return Array.from(el("library").children).find(card=>card.dataset.game===g.id)}
@@ -167,20 +173,33 @@ function focusHeading(id){
  target.focus({preventScroll:true});
 }
 function openGame(g,resume=false){
+ if(g.arcade){location.href="arcade.html?game="+g.arcade+"&lang="+t("en","fr");return}
  if(g.classic){location.href="classics.html?game="+g.id+"&lang="+t("en","fr");return}
  current=g;session++;clearTimeout(roundTimer);
  el("lobby").hidden=true;el("play").hidden=false;
  el("gameTitle").textContent=titleOf(g);el("rules").textContent=rulesOf(g);
  el("options").hidden=false;el("players").hidden=!!g.solo;
  el("arena").replaceChildren();el("end").hidden=true;
- el("resume").hidden=!read("tr-save-"+g.id,null);
+ el("resume").hidden=!hasSavedRound(g);
  el("opponent").onchange();
  focusHeading("gameTitle");window.scrollTo(0,0);
  if(resume)begin(true);
 }
 function begin(resume,reuseSettings=false){
  const g=current,key="tr-save-"+g.id;
- const past=resume?read(key,null):null;
+ const prior=read(key,null)
+ let damaged=false
+ try{
+  const raw=localStorage.getItem(key)
+  damaged=raw!==null&&raw!=="null"&&!intactRound(g,prior)
+  if(damaged){
+   if(resume||!confirm(t("Damaged save. Keep a backup and start over?","Sauvegarde endommagée. Garder une copie et recommencer ?")))return
+   localStorage.setItem(key+"-backup-"+Date.now(),raw)
+  }
+ }catch{
+  if(damaged){alert(t("Backup failed. Original kept.","Copie impossible. Original conservé."));return}
+ }
+ const past=resume?prior:null;
  if(resume && (past?.state==null || !Array.isArray(past.settings?.tokens) || !Array.isArray(past.settings?.names))){
   const notice=document.createElement("p");
   notice.tabIndex=-1;

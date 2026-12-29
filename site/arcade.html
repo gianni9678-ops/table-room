@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Table Room Arcade</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:12px;font-family:system-ui,sans-serif;background:#f6f2e9;color:#1d2a24}
+main{max-width:420px;margin:auto;text-align:center}
+nav,.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+button,a.home{min-height:44px;min-width:44px;padding:8px 14px;border:2px solid #24533f;border-radius:10px;background:#fff;color:#1d2a24;font:600 1rem system-ui,sans-serif;text-decoration:none;cursor:pointer}
+a.home{display:inline-flex;align-items:center}
+button[aria-pressed="true"]{background:#24533f;color:#fff}
+button:focus-visible,a:focus-visible{outline:4px solid #d28b00;outline-offset:1px}
+#board{display:grid;gap:3px;margin:auto;touch-action:manipulation}
+#board.mines{grid-template-columns:repeat(8,1fr)}
+#board.mines button{min-width:0;min-height:0;aspect-ratio:1;padding:0;border-width:1px;border-radius:5px;background:#9fc2ae}
+#board.mines button.open{background:#fff}
+#board.merge{grid-template-columns:repeat(4,1fr);gap:8px;touch-action:none}
+#board.merge div{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:#fff;border:2px solid #cbbf9f;font-size:1.5rem;font-weight:700}
+#board.merge div.full{background:#f2d48a}
+#board.merge div{min-width:0;font-size:clamp(12px,5vw,24px);overflow-wrap:anywhere}
+#board.mines button{color:#153d2d;font-size:clamp(12px,4vw,18px)}
+#saveWarning{color:#8d291c;font-weight:600}
+
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="row"><a class="home" id="home" href="index.html"></a><button id="lang" type="button"></button></div>
+<h1 id="title"></h1>
+<nav><button id="tabMines" type="button"></button><button id="tabMerge" type="button"></button></nav>
+<p id="rules"></p>
+<p id="status" role="status"></p>
+<p id="saveWarning" role="alert" hidden></p>
+<div id="board"></div>
+<div class="row" id="mineTools"><button id="flag" type="button"></button></div>
+<div class="row" id="mergeTools">
+<button type="button" data-dir="left">←</button><button type="button" data-dir="up">↑</button>
+<button type="button" data-dir="down">↓</button><button type="button" data-dir="right">→</button>
+</div>
+<div class="row"><button id="new" type="button"></button></div>
+</main>
+<script id="logic">
+const W=8,N=64,MINES=10;
+function around(i){
+ const r=Math.floor(i/W),c=i%W,out=[];
+ for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)
+  if(y>=0&&y<W&&x>=0&&x<W&&(y!==r||x!==c))out.push(y*W+x);
+ return out;
+}
+function newMines(){return{mines:[],open:[],flags:[],over:""}}
+function reveal(s,i,rand=Math.random){
+ if(s.over||s.flags.includes(i)||s.open.includes(i))return s;
+ if(!s.mines.length){
+  const safe=new Set([i,...around(i)]),pool=[...Array(N).keys()].filter(n=>!safe.has(n));
+  while(s.mines.length<MINES)s.mines.push(pool.splice(Math.floor(rand()*pool.length),1)[0]);
+ }
+ if(s.mines.includes(i)){s.over="lost";return s}
+ const todo=[i];
+ while(todo.length){
+  const n=todo.pop();
+  if(s.open.includes(n)||s.flags.includes(n))continue;
+  s.open.push(n);
+  if(!around(n).some(a=>s.mines.includes(a)))todo.push(...around(n));
+ }
+ if(s.open.length===N-MINES)s.over="won";
+ return s;
+}
+function toggleFlag(s,i){
+ if(s.over||s.open.includes(i)||(!s.flags.includes(i)&&s.flags.length>=MINES))return s;
+ s.flags=s.flags.includes(i)?s.flags.filter(f=>f!==i):[...s.flags,i];
+ return s;
+}
+function validMines(s){
+ const list=a=>Array.isArray(a)&&new Set(a).size===a.length&&a.every(n=>Number.isInteger(n)&&n>=0&&n<N);
+ if(!s||!list(s.mines)||!list(s.open)||!list(s.flags)||!["","won","lost"].includes(s.over))return false;
+ if(s.mines.length!==MINES&&(s.mines.length||s.open.length||s.over))return false;
+ if(s.open.some(n=>s.mines.includes(n)||s.flags.includes(n)))return false;
+ return (s.over==="won")===(s.open.length===N-MINES);
+}
+function slideLine(line){
+ const v=line.filter(Boolean),out=[];let gain=0;
+ for(let i=0;i<v.length;i++){
+  if(v[i]===v[i+1]){out.push(v[i]*2);gain+=v[i]*2;i++}
+  else out.push(v[i]);
+ }
+ while(out.length<4)out.push(0);
+ return{out,gain};
+}
+function addTile(cells,rand){
+ const free=cells.map((v,i)=>v?-1:i).filter(i=>i>=0);
+ if(free.length)cells[free[Math.floor(rand()*free.length)]]=rand()<0.9?2:4;
+}
+function newMerge(rand=Math.random){
+ const cells=Array(16).fill(0);addTile(cells,rand);addTile(cells,rand);
+ return{cells,score:0};
+}
+function move(s,dir,rand=Math.random){
+ const cells=s.cells.slice();let gain=0;
+ for(let k=0;k<4;k++){
+  const idx=[0,1,2,3].map(j=>dir==="left"?k*4+j:dir==="right"?k*4+3-j:dir==="up"?j*4+k:(3-j)*4+k);
+  const r=slideLine(idx.map(i=>s.cells[i]));
+  idx.forEach((i,j)=>cells[i]=r.out[j]);gain+=r.gain;
+ }
+ if(cells.every((v,i)=>v===s.cells[i]))return s;
+ addTile(cells,rand);
+ return{cells,score:s.score+gain};
+}
+function stuck(c){return c.every((v,i)=>v&&(i%4===3||v!==c[i+1])&&(i>11||v!==c[i+4]))}
+function validMerge(s){
+ return !!s&&Array.isArray(s.cells)&&s.cells.length===16&&Number.isSafeInteger(s.score)&&s.score>=0&&
+  s.cells.every(v=>v===0||(Number.isSafeInteger(v)&&v>=2&&Number.isInteger(Math.log2(v))))&&s.cells.some(Boolean);
+}
+</script>
+<script id="ui">
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const rawRead=k=>{try{return localStorage.getItem(k)}catch{return null}};
+let french=(params.get("lang")||(()=>{try{return JSON.parse(rawRead("tr-lang"))}catch{return "en"}})())==="fr";
+let game=params.get("game")==="merge"?"merge":"mines",flagging=false,focus=0;
+const original={},damaged={};
+const t=(en,fr)=>french?fr:en;
+function load(id,valid,fresh){
+ const raw=rawRead("tr-arcade-"+id);
+ original[id]=raw;
+ if(raw!==null){
+  try{const s=JSON.parse(raw);if(valid(s))return s}catch(e){}
+  damaged[id]=true;
+ }
+ return fresh();
+}
+let mines=load("mines",validMines,newMines);
+let merge=load("merge",validMerge,newMerge);
+function permission(){
+ const key="tr-arcade-"+game,raw=rawRead(key);
+ if(raw!==original[game]){
+  alert(t("This save changed in another tab. Reload before playing.","Sauvegarde modifiée dans un autre onglet. Rechargez la page."));
+  return false;
+ }
+ if(damaged[game]){
+  if(!confirm(t("This save is damaged. Keep a backup and start over?","Sauvegarde endommagée. Garder une copie et recommencer ?")))return false;
+  try{localStorage.setItem(key+"-backup-"+Date.now(),raw)}catch(e){
+   alert(t("Backup failed. Your original save was kept.","Copie impossible. Sauvegarde originale conservée."));return false;
+  }
+  damaged[game]=false;
+ }
+ return true;
+}
+function save(){
+ const raw=JSON.stringify(game==="mines"?mines:merge);
+ try{localStorage.setItem("tr-arcade-"+game,raw);original[game]=raw;$("saveWarning").hidden=true}
+ catch(e){$("saveWarning").hidden=false;$("saveWarning").textContent=t("Could not save. Keep this tab open.","Sauvegarde impossible. Gardez cet onglet ouvert.")}
+}
+function syncUrl(){
+ const url=new URL(location.href);
+ url.searchParams.set("game",game);
+ url.searchParams.set("lang",french?"fr":"en");
+ try{history.replaceState(null,"",url)}catch(e){}
+}
+function paint(){
+ const isMines=game==="mines",board=$("board");
+ document.documentElement.lang=french?"fr":"en";
+ $("home").textContent=t("All games","Tous les jeux");
+ $("home").href="index.html";
+ syncUrl();
+ $("lang").textContent=french?"English":"Français";
+ $("title").textContent=isMines?t("Mine Finder","Chasse aux mines"):t("Merge Tiles","Fusion de tuiles");
+ $("tabMines").textContent=t("Mine Finder","Chasse aux mines");
+ $("tabMerge").textContent=t("Merge Tiles","Fusion de tuiles");
+ $("tabMines").setAttribute("aria-pressed",isMines);
+ $("tabMerge").setAttribute("aria-pressed",!isMines);
+ $("rules").textContent=isMines?
+  t("Open every safe square. A number counts the mines touching it. Use Flag mode, right-click or the F key to mark a mine.","Ouvrez toutes les cases sûres. Un chiffre indique les mines voisines. Marquez une mine avec le mode drapeau, le clic droit ou la touche F."):
+  t("Swipe or use the arrows. Equal tiles merge. Try to reach 2048.","Glissez ou utilisez les flèches. Les tuiles égales fusionnent. Visez 2048.");
+ $("new").textContent=t("New game","Nouvelle partie");
+ $("flag").textContent=t("Flag mode","Mode drapeau");
+ $("flag").setAttribute("aria-pressed",flagging);
+ $("mineTools").hidden=!isMines;$("mergeTools").hidden=isMines;
+ ["left","up","down","right"].forEach((d,i)=>document.querySelector('[data-dir="'+d+'"]').setAttribute("aria-label",t(d,["gauche","haut","bas","droite"][i])));
+ board.className=game;board.replaceChildren();
+ if(isMines){
+  for(let i=0;i<N;i++){
+   const b=document.createElement("button"),open=mines.open.includes(i),flag=mines.flags.includes(i),boom=mines.over==="lost"&&mines.mines.includes(i);
+   const n=around(i).filter(a=>mines.mines.includes(a)).length;
+   b.type="button";b.className=open?"open":"";b.tabIndex=i===focus?0:-1;
+   b.textContent=boom?"✹":flag?"⚑":open&&n?n:"";
+   b.setAttribute("aria-label",t("Row ","Rangée ")+(Math.floor(i/W)+1)+t(", column ",", colonne ")+(i%W+1)+", "+
+    (boom?t("mine","mine"):flag?t("flagged","drapeau"):open?n+t(" mines nearby"," mines voisines"):t("closed","fermée")));
+   b.onclick=()=>act(i,flagging);
+   b.oncontextmenu=e=>{e.preventDefault();act(i,true)};
+   b.onkeydown=e=>{
+    if(e.key.toLowerCase()==="f"){act(i,true);return}
+    const next={ArrowLeft:i%W?i-1:i,ArrowRight:i%W<W-1?i+1:i,ArrowUp:i>=W?i-W:i,ArrowDown:i<N-W?i+W:i}[e.key];
+    if(next===undefined)return;
+    e.preventDefault();b.tabIndex=-1;focus=next;board.children[next].tabIndex=0;board.children[next].focus();
+   };
+   board.append(b);
+  }
+  $("status").textContent=mines.over==="won"?t("You won!","Gagné !"):mines.over==="lost"?t("Boom. Try again.","Boum. Réessayez."):t("Flags: ","Drapeaux : ")+mines.flags.length+" / "+MINES;
+ }else{
+  for(const v of merge.cells){const d=document.createElement("div");d.textContent=v||"";d.className=v?"full":"";board.append(d)}
+  $("status").textContent=t("Score: ","Pointage : ")+merge.score+
+   (stuck(merge.cells)?t(". No moves left.",". Aucun coup possible."):merge.cells.some(v=>v>=2048)?t(". You reached 2048!",". Vous avez atteint 2048 !"):"");
+ }
+}
+function act(i,flag){
+ if(!permission())return;
+ focus=i;
+ if(flag)toggleFlag(mines,i);else reveal(mines,i);
+ save();paint();$("board").children[i].focus();
+}
+function play(dir){if(!permission())return;const next=move(merge,dir);if(next!==merge){merge=next;save();paint()}}
+$("tabMines").onclick=()=>{game="mines";paint()};
+$("tabMerge").onclick=()=>{game="merge";paint()};
+$("lang").onclick=()=>{french=!french;try{localStorage.setItem("tr-lang",JSON.stringify(french?"fr":"en"))}catch(e){}paint()};
+$("flag").onclick=()=>{flagging=!flagging;paint()};
+$("new").onclick=()=>{
+ const busy=game==="mines"?(mines.open.length||mines.flags.length)&&!mines.over:original.merge!==null&&!stuck(merge.cells);
+ if(busy&&!confirm(t("Discard this game and start again?","Abandonner cette partie et recommencer ?")))return;
+ if(!permission())return;
+ if(game==="mines")mines=newMines();else merge=newMerge();
+ focus=0;save();paint();
+};
+document.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>play(b.dataset.dir));
+document.addEventListener("keydown",e=>{
+ if(game==="merge"&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();play(e.key.slice(5).toLowerCase())}
+});
+let start=null;
+$("board").addEventListener("pointerdown",e=>{if(game!=="merge")return;start=[e.clientX,e.clientY,e.pointerId];$("board").setPointerCapture(e.pointerId)});
+$("board").addEventListener("pointerup",e=>{
+ if(game!=="merge"||!start||start[2]!==e.pointerId)return;
+ const x=e.clientX-start[0],y=e.clientY-start[1];start=null;
+ if(Math.max(Math.abs(x),Math.abs(y))<30)return;
+ play(Math.abs(x)>Math.abs(y)?(x>0?"right":"left"):(y>0?"down":"up"));
+});
+$("board").addEventListener("pointercancel",()=>{start=null});
+paint();
+</script>
+</body>
+</html>

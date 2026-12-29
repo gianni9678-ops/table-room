@@ -1,5 +1,8 @@
 // Public labels use the same IDs as saved games, favorites and statistics.
 const gameNames = Object.freeze({
+  minefinder:["Mine Finder","Démineur"],
+  mergetiles:["Merge Tiles","Fusion de tuiles"],
+  dotsboxes:["Dots and Boxes","Points et carrés"],
   deed: ["Property Trading", "Commerce immobilier"],
   lines: ["Four in a Row", "Quatre en ligne"],
   lights: ["Lights Puzzle", "Casse-tête des lumières"],
