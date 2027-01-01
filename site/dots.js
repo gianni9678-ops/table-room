@@ -15,6 +15,44 @@ function panel({root},n){
 const edges=range(81).filter(i=>i%2)
 const centers=range(81).filter(i=>Math.floor(i/9)%2&&i%9%2)
 const sides=i=>[i-9,i+9,i-1,i+1]
+// The last twelve edges fit in a small bitmask. Each unfinished box
+// contributes the mask of its missing edges; closing it grants another move.
+// Value is the future box margin for the player about to move, so only a
+// non-scoring edge switches perspective. Memoization caps work at 4096 states.
+function endgame(free){
+ const n=free.length,full=(1<<n)-1
+ const touching=free.map(()=>[])
+ for(const box of centers){
+  const missing=sides(box).reduce((mask,e)=>{
+   const i=free.indexOf(e)
+   return i<0?mask:mask|(1<<i)
+  },0)
+  for(let i=0;i<n;i++)if(missing&(1<<i))touching[i].push(missing)
+ }
+ const memo=new Int8Array(full+1).fill(127)
+ memo[0]=0
+ function value(mask){
+  if(memo[mask]!==127)return memo[mask]
+  let best=-17
+  for(let bits=mask;bits;bits&=bits-1){
+   const bit=bits&-bits,i=31-Math.clz32(bit),next=mask^bit
+   let gain=0
+   for(const box of touching[i])if(!(next&box))gain++
+   const future=value(next),score=gain?gain+future:-future
+   if(score>best)best=score
+  }
+  return memo[mask]=best
+ }
+ const best=value(full),choices=[]
+ for(let i=0;i<n;i++){
+  const next=full^(1<<i)
+  let gain=0
+  for(const box of touching[i])if(!(next&box))gain++
+  const future=value(next)
+  if((gain?gain+future:-future)===best)choices.push(free[i])
+ }
+ return choices[Math.floor(Math.random()*choices.length)]
+}
 function boxes(c){
  const {msg,mat,button}=panel(c,9),s=c.saved||{moves:[]}
  mat.classList.add('dots')
@@ -61,10 +99,16 @@ function boxes(c){
   })
   if(done){c.finish(score[0]===score[1]?-1:Number(score[1]>score[0]));return}
   c.save(s)
-  if(c.bot&&turn)setTimeout(()=>play(edges.filter(i=>!owner[i]).map(i=>[value(i),i]).sort((a,b)=>b[0]-a[0])[0][1]),400)
+  if(c.bot&&turn)setTimeout(()=>{
+   if(!c.active())return
+   const free=edges.filter(i=>!owner[i])
+   if(!free.length)return
+   const i=c.hard&&free.length<=12?endgame(free):free.map(i=>[value(i),i]).sort((a,b)=>b[0]-a[0])[0][1]
+   play(i)
+  },400)
  }
  draw()
 }
 
-registerGame({id:"dotsboxes",title:"Dots and Boxes",frTitle:"Points et carrés",art:"⊞",start:boxes,category:"strategy",rules:"Join dots and complete boxes. Claim the most to win.",frRules:"Reliez les points et fermez le plus de carrés.",valid:s=>Array.isArray(s.moves)&&s.moves.length<40&&new Set(s.moves).size===s.moves.length&&s.moves.every(i=>edges.includes(i))})
+registerGame({id:"dotsboxes",title:"Dots and Boxes",frTitle:"Points et carrés",art:"⊞",start:boxes,category:"strategy",rules:"Join dots and complete boxes. Completing a box gives you another turn. Claim the most to win.",frRules:"Reliez les points. Chaque carré fermé vous donne un autre tour. Fermez le plus de carrés pour gagner.",valid:s=>Array.isArray(s.moves)&&s.moves.length<40&&new Set(s.moves).size===s.moves.length&&s.moves.every(i=>edges.includes(i))})
 })()
